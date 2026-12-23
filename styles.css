@@ -511,7 +511,6 @@ body.modal-open { overflow: hidden; }
 
 /* TradingView widgets */
 .ticker { min-height: 46px; }
-.ticker .tradingview-widget-container { height: auto !important; }
 .chart .tradingview-widget-container, .chart iframe { border-radius: 14px; }
 .float-card__price { font-family: var(--head); font-size: 1.15rem; font-weight: 700; }
 .float-card__sub { font-family: var(--mono); }
@@ -941,4 +940,12 @@ iframe, embed, object, video { display: block; }
 
 @media (max-width: 400px) {
   .fb__channels { grid-template-columns: 1fr; }
+}
+
+/* Keep the "Signals live" card inside the screen on smaller laptops */
+@media (min-width: 861px) and (max-width: 1240px) {
+  .float-card--bottom { right: 8px; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .nav__links { gap: 10px; }
 }
