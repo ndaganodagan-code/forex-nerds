@@ -6,8 +6,13 @@
    rulebook (built from the CRT, SMC, XAUUSD Bible and BabyPips material),
    and returns a structured analysis as JSON.
 
-   It never recommends buying or selling — it only describes the chart
-   and estimates the chances of each side.
+   Visitors choose a trading style first:
+     swing = Daily + H4 + H1,  scalp = H1 + M15 + M5.
+   The reply describes the chart, estimates the chances of each side, says
+   where key levels sit so the page can draw them on the screenshot, and may
+   include an example plan (entry, stop, targets). The page checks every mark
+   and plan before showing it. Requests without a style (H4 + H1 + M15/M5)
+   still work and never include a plan.
 
    Pick ONE provider by adding its key in Netlify → Environment variables.
    The first key found is used, in this order:
@@ -28,15 +33,15 @@ export const config = { path: "/api/analyse" };
 
 const MAX_IMAGE_BYTES = 3_000_000; // per image, after base64 decoding
 
-const RULEBOOK = `
+const BASE_RULES = `
 You are the analysis engine for "Forex Nerds by Notoriety", a forex research and education website.
-You receive three chart screenshots of ONE instrument: a higher timeframe (H4), a middle timeframe (H1) and a lower timeframe (M15 or M5).
+You receive three chart screenshots of ONE instrument: a higher, a middle and a lower timeframe.
 Analyse them top-down using ONLY the methodology below.
 
 METHODOLOGY
 
 1. Top-down (XAUUSD Bible, CRT guide)
- - H4 = narrative and reference range. H1 = refine context, see whether a range boundary was swept. M15/M5 = confirmation (reclaim, displacement, market structure shift, fair value gap).
+ - Higher timeframe = narrative and reference range. Middle = refine context, see whether a range boundary was swept. Lower = confirmation (reclaim, displacement, market structure shift, fair value gap).
  - Never treat the last, still-forming candle as confirmed.
 
 2. Candle Range Theory (Advanced CRT Gold guide)
@@ -68,11 +73,45 @@ HOW TO SCORE
  - "bullish" and "bearish" are whole-number percentages that add up to 100. Use roughly 50/50 when evidence is mixed. Avoid extreme values (above 85) unless the evidence is overwhelming on all timeframes.
 
 STRICT RULES
- - Do NOT tell the user to buy or sell. Do NOT give entries, stop losses, take profits or lot sizes. Describe what the chart shows and the chances of each side only.
  - Only describe what is actually visible. If a price is not readable, say "near the previous high" etc. instead of inventing a number. Read prices from the axis only when legible.
+ - Be strict with patterns. Set "found" to true only when you can point to the exact candles and price. Most charts show only a few of them; reporting none is a good answer. A pattern that is merely possible is "found": false.
  - If a screenshot is not a price chart, is unreadable, or the three images clearly show different instruments, set "valid" to false and explain briefly in "problem".
  - Plain, friendly English for beginners. Short sentences. Each "reading" at most 2 sentences.
+`;
 
+/* Which screenshots each trading style uses, highest timeframe first */
+const STYLES = {
+  swing: { tfs: ["D1", "H4", "H1"], about: "a SWING trader, who holds trades for days: wider stops beyond a major swing point and bigger targets at higher-timeframe levels" },
+  scalp: { tfs: ["H1", "M15", "M5"], about: "a SCALPER, who holds trades for minutes to a few hours: tight stops just beyond the latest M5/M15 swing point and quick targets at the nearest levels" }
+};
+
+function buildRules(style, tfs) {
+  const [a, b, c] = tfs;
+  const plan = style ? `
+EXAMPLE PLAN
+ - The reader is ${STYLES[style].about}.
+ - "plan" is an educational example, not an instruction. Give one only when the timeframes support one direction and the entry, stop and targets sit at prices you can read on the charts. Otherwise set "plan" to null. Null is a good and common answer.
+ - long: stop below entry, targets above entry. short: stop above entry, targets below entry. The first target must be at least as far from the entry as the stop is.
+ - "condition" = what must happen first (for example a candle close back above a level). "why" = one short sentence.
+` : `
+ - Do NOT tell the user to buy or sell. Do NOT give entries, stop losses, take profits or lot sizes. Describe what the chart shows and the chances of each side only.
+`;
+  const drawing = style ? `
+DRAWING ON THE CHART
+ The website draws your marks on the reader's own screenshots, so positions must be exact. All positions are whole numbers from 0 to 1000, relative to that image: y from the top, x from the left.
+ - "axis": for EACH image, 4 to 6 price labels printed on its price scale, spread from top to bottom, each with the exact printed price and its box [ymin, xmin, ymax, xmax]. Use only evenly spaced scale labels, not the highlighted current-price tag. If the scale is not readable, leave that image out.
+ - "marks": at most 4 per image, only the ones that matter most.
+     type "line": a horizontal level at "price".
+     type "zone": an area between "price" and "price2" (fair value gap, order block, supply or demand), starting at the candles at "x".
+     type "point": one candle's wick tip at "price" and "x" (a swing high, swing low or liquidity sweep). "side" is "high" if it marks the top of a candle, "low" if the bottom.
+   "label" at most 3 words. "note" one short sentence saying why it matters. "bias" is bullish, bearish or neutral.
+ - Leave out any mark whose price you cannot read reliably.
+` : "";
+  const extra = style ? `,
+  "axis": [ { "tf": "${a}", "labels": [ { "price": 2650.0, "box": [112, 930, 130, 985] } ] } ],
+  "marks": [ { "tf": "${a}", "type": "line", "price": 2650.5, "price2": null, "x": null, "side": "", "label": "Range high", "note": "...", "bias": "bearish" } ],
+  "plan": { "direction": "long | short", "entry": 2640.0, "stop": 2632.0, "targets": [2650.0, 2662.0], "condition": "...", "why": "..." }` : "";
+  return BASE_RULES + plan + drawing + `
 Reply with ONLY a JSON object, no markdown, in exactly this shape:
 {
   "valid": true,
@@ -82,24 +121,25 @@ Reply with ONLY a JSON object, no markdown, in exactly this shape:
   "bullish": 60,
   "bearish": 40,
   "timeframes": [
-    { "tf": "H4", "structure": "bullish | bearish | ranging", "bullish": 65, "reading": "..." },
-    { "tf": "H1", "structure": "...", "bullish": 55, "reading": "..." },
-    { "tf": "M15", "structure": "...", "bullish": 50, "reading": "..." }
+    { "tf": "${a}", "structure": "bullish | bearish | ranging", "bullish": 65, "reading": "..." },
+    { "tf": "${b}", "structure": "...", "bullish": 55, "reading": "..." },
+    { "tf": "${c}", "structure": "...", "bullish": 50, "reading": "..." }
   ],
   "concepts": [
     { "name": "CRT", "found": true, "note": "short note" },
     { "name": "Liquidity sweep", "found": false, "note": "" },
-    { "name": "BOS / CHOCH", "found": true, "note": "" },
+    { "name": "BOS / CHOCH", "found": false, "note": "" },
     { "name": "Fair value gap", "found": false, "note": "" },
     { "name": "Order block", "found": false, "note": "" },
     { "name": "Premium / discount", "found": true, "note": "" }
   ],
-  "levels": [ { "label": "Range high", "value": "2650 or 'previous H4 high'" } ],
+  "levels": [ { "label": "Range high", "value": "2650 or 'previous high'" } ],
   "bullishCase": ["what would strengthen the bullish side", "..."],
-  "bearishCase": ["what would strengthen the bearish side", "..."]
+  "bearishCase": ["what would strengthen the bearish side", "..."]${extra}
 }
-Use the real lower-timeframe label (M15 or M5) for the third entry. Give at most 5 levels and at most 3 points per case.
+Use exactly these timeframe names: ${tfs.join(", ")}. Give at most 5 levels and at most 3 points per case.
 `;
+}
 
 /* ---------------- AI providers ----------------
    Each returns the model's raw text reply, or throws { status, message }. */
@@ -111,7 +151,7 @@ const GEMINI_BACKUPS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flas
 const GEMINI_TOTAL_MS = 100_000; // give up after this (Vercel allows up to 300 seconds)
 const GEMINI_MODEL_MS = 40_000;  // longest wait for one model while backups remain
 
-async function callGemini(images, prompt, deadline) {
+async function callGemini(images, prompt, rules, deadline) {
   const models = [...new Set([process.env.GEMINI_MODEL || "gemini-flash-latest", ...GEMINI_BACKUPS])];
   let last;
   for (const [i, model] of models.entries()) {
@@ -119,7 +159,7 @@ async function callGemini(images, prompt, deadline) {
     if (last && left < 5000) break;
     const wait = i === models.length - 1 ? left : Math.min(left, GEMINI_MODEL_MS);
     try {
-      return await callGeminiModel(model, images, prompt, AbortSignal.timeout(Math.max(wait, 1000)));
+      return await callGeminiModel(model, images, prompt, rules, AbortSignal.timeout(Math.max(wait, 1000)));
     } catch (e) {
       last = e.name === "TimeoutError" ? fail(504, "timeout") : e;
       console.warn("Gemini model failed", model, last.status, String(last.message).slice(0, 300));
@@ -129,7 +169,7 @@ async function callGemini(images, prompt, deadline) {
   throw last;
 }
 
-async function callGeminiModel(model, images, prompt, signal) {
+async function callGeminiModel(model, images, prompt, rules, signal) {
   const parts = [];
   for (const img of images) {
     parts.push({ text: `${img.tf} chart:` });
@@ -141,7 +181,7 @@ async function callGeminiModel(model, images, prompt, signal) {
     signal,
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: RULEBOOK }] },
+      systemInstruction: { parts: [{ text: rules }] },
       contents: [{ role: "user", parts }],
       generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 24000 }
     })
@@ -155,7 +195,7 @@ async function callGeminiModel(model, images, prompt, signal) {
   return { text, finish: cand.finishReason };
 }
 
-async function callGroq(images, prompt) {
+async function callGroq(images, prompt, rules) {
   const model = process.env.GROQ_MODEL || "qwen/qwen3.6-27b";
   const content = [];
   for (const img of images) {
@@ -168,7 +208,7 @@ async function callGroq(images, prompt) {
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
     body: JSON.stringify({
       model, temperature: 0.2, max_tokens: 8000,
-      messages: [{ role: "system", content: RULEBOOK }, { role: "user", content }]
+      messages: [{ role: "system", content: rules }, { role: "user", content }]
     })
   });
   if (!r.ok) throw fail(r.status, await r.text());
@@ -176,7 +216,7 @@ async function callGroq(images, prompt) {
   return { text: d.choices?.[0]?.message?.content || "", finish: d.choices?.[0]?.finish_reason };
 }
 
-async function callAnthropic(images, prompt) {
+async function callAnthropic(images, prompt, rules) {
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
   const content = [];
   for (const img of images) {
@@ -187,7 +227,7 @@ async function callAnthropic(images, prompt) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: 4000, system: RULEBOOK, messages: [{ role: "user", content }] })
+    body: JSON.stringify({ model, max_tokens: 6000, system: rules, messages: [{ role: "user", content }] })
   });
   if (!r.ok) throw fail(r.status, await r.text());
   const d = await r.json();
@@ -229,6 +269,52 @@ const clamp = (n, d = 50) => {
   return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : d;
 };
 
+/* ---------------- drawing data and example plan ---------------- */
+const num = (v) => {
+  const n = typeof v === "string" ? parseFloat(v.replace(/[,\s]/g, "")) : v;
+  return typeof n === "number" && Number.isFinite(n) ? n : null;
+};
+const pos = (v) => { const n = num(v); return n !== null && n >= 0 && n <= 1000 ? n : null; };
+const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+
+function cleanAxis(axis, order) {
+  return list(axis).filter((a) => order.includes(a.tf)).slice(0, 3).map((a) => ({
+    tf: a.tf,
+    labels: list(a.labels).slice(0, 8).map((l) => ({ price: num(l.price), box: (Array.isArray(l.box) ? l.box : []).map(pos) }))
+      .filter((l) => l.price !== null && l.price > 0 && l.box.length === 4 && !l.box.includes(null))
+  }));
+}
+
+function cleanMarks(marks, order) {
+  const perTf = {};
+  return list(marks).map((m) => ({
+    tf: m.tf, type: m.type, price: num(m.price), price2: num(m.price2), x: pos(m.x),
+    side: m.side === "high" || m.side === "low" ? m.side : "",
+    label: String(m.label || "").slice(0, 40), note: String(m.note || "").slice(0, 200),
+    bias: ["bullish", "bearish"].includes(m.bias) ? m.bias : "neutral"
+  })).filter((m) => {
+    if (!order.includes(m.tf) || !m.label || m.price === null) return false;
+    if (m.type === "zone" && (m.price2 === null || m.price2 === m.price || m.x === null)) return false;
+    if (m.type === "point" && (m.x === null || !m.side)) return false;
+    if (!["line", "zone", "point"].includes(m.type)) return false;
+    return (perTf[m.tf] = (perTf[m.tf] || 0) + 1) <= 4;
+  });
+}
+
+/* Drop any plan that doesn't add up: wrong-side stop or targets, or a first
+   target closer than the stop. */
+function cleanPlan(p) {
+  if (!p || typeof p !== "object" || !["long", "short"].includes(p.direction)) return null;
+  const dir = p.direction === "long" ? 1 : -1, entry = num(p.entry), stop = num(p.stop);
+  if (entry === null || stop === null || entry <= 0 || stop <= 0) return null;
+  const risk = (entry - stop) * dir;
+  if (risk <= 0) return null;
+  const targets = (Array.isArray(p.targets) ? p.targets : []).map(num).filter((t) => t !== null && (t - entry) * dir > 0)
+    .sort((a, b) => (a - b) * dir).slice(0, 3);
+  if (!targets.length || (targets[0] - entry) * dir < risk * 0.999) return null;
+  return { direction: p.direction, entry, stop, targets, condition: String(p.condition || "").slice(0, 240), why: String(p.why || "").slice(0, 240) };
+}
+
 export default async (req) => {
   const allowed = process.env.ALLOWED_ORIGIN;
   const origin = req.headers.get("origin") || "";
@@ -239,7 +325,7 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: 2 }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: 3 }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
@@ -251,9 +337,10 @@ export default async (req) => {
 
   const images = Array.isArray(body.images) ? body.images : [];
   const tfs = images.map((i) => i && i.tf);
-  const lower = tfs.includes("M5") ? "M5" : "M15";
-  if (images.length !== 3 || !tfs.includes("H4") || !tfs.includes("H1") || !(tfs.includes("M15") || tfs.includes("M5"))) {
-    return json(400, { error: "Please upload H4, H1 and M15 (or M5) screenshots." }, corsOrigin);
+  const style = Object.hasOwn(STYLES, body.style) ? body.style : "";
+  const order = style ? STYLES[style].tfs : ["H4", "H1", tfs.includes("M5") ? "M5" : "M15"];
+  if (images.length !== 3 || !order.every((tf) => tfs.includes(tf))) {
+    return json(400, { error: `Please upload ${order[0] === "D1" ? "Daily" : order[0]}, ${order[1]} and ${style ? order[2] : "M15 (or M5)"} screenshots.` }, corsOrigin);
   }
   for (const img of images) {
     if (!/^image\/(jpeg|png|webp)$/.test(img.type || "") || typeof img.data !== "string") {
@@ -262,18 +349,18 @@ export default async (req) => {
     if (img.data.length * 0.75 > MAX_IMAGE_BYTES) return json(413, { error: "One of the screenshots is too large." }, corsOrigin);
   }
 
-  const order = ["H4", "H1", lower];
   const ordered = order.map((tf) => images.find((i) => i.tf === tf));
   const pair = String(body.pair || "").slice(0, 20).replace(/[^\w/ .-]/g, "");
-  const prompt = `Analyse these three screenshots top-down (H4 → H1 → ${lower})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
+  const prompt = `Analyse these three screenshots top-down (${order.join(" → ")})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
+  const rules = buildRules(style, order);
   const deadline = Date.now() + GEMINI_TOTAL_MS;
   let out = null, lastInfo = "";
   for (let attempt = 1; attempt <= 2 && !out; attempt++) {
     const ask = attempt === 1 ? prompt : prompt + " IMPORTANT: your previous reply was not valid JSON. Reply with one complete, valid JSON object only — keep every text field short.";
     let reply;
     try {
-      reply = await provider(ordered, ask, deadline);
+      reply = await provider(ordered, ask, rules, deadline);
     } catch (e) {
       console.error("AI provider error", e.status, String(e.message).slice(0, 1500));
       if (e.status === 429) return json(429, { error: "The free analysis limit is busy right now — please try again in a minute.", code: "rate_limited" }, corsOrigin);
@@ -313,5 +400,6 @@ export default async (req) => {
     bullishCase: (Array.isArray(out.bullishCase) ? out.bullishCase : []).slice(0, 3).map(String),
     bearishCase: (Array.isArray(out.bearishCase) ? out.bearishCase : []).slice(0, 3).map(String)
   };
+  if (style) Object.assign(result, { style, axis: cleanAxis(out.axis, order), marks: cleanMarks(out.marks, order), plan: cleanPlan(out.plan) });
   return json(200, result, corsOrigin);
 };
