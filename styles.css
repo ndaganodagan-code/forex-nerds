@@ -1087,3 +1087,17 @@ iframe, embed, object, video { display: block; }
 .news[open] .news__hide { display: inline; }
 .news[open] .news__cue svg { transform: rotate(180deg); }
 .news[open] .news__toggle { margin-bottom: 18px; }
+
+/* Screenshot tip beside the chart buttons */
+.chart-card__foot { align-items: center; }
+.chart-card__tip { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; }
+.chart-card__tip svg { flex: none; color: var(--green); }
+.chart-card__swipe { display: none; }
+@media (max-width: 640px) {
+  .chart-card__tip { flex: 1 0 100%; }
+  .chart-card__swipe { display: inline; }
+  .chart-card.is-full .chart-card__tip { display: none; }
+}
+@media (max-height: 480px) {
+  .chart-card.is-full .chart-card__tip { display: none; }
+}

@@ -124,6 +124,11 @@
     inner.className = "tradingview-widget-container__widget";
     inner.style.width = "100%"; inner.style.height = "100%";
     holder.appendChild(inner);
+    /* Lets the chart's "Copy image" reach the clipboard; must be set as soon as the frame appears */
+    new MutationObserver((_, watcher) => {
+      const frame = holder.querySelector("iframe");
+      if (frame) { frame.allow = "clipboard-write; fullscreen"; watcher.disconnect(); }
+    }).observe(holder, { childList: true, subtree: true });
     const sc = document.createElement("script");
     sc.src = "https://s3.tradingview.com/external-embedding/" + file;
     sc.async = true;
@@ -175,11 +180,11 @@
       locale: "en",
       backgroundColor: "rgba(16, 20, 23, 1)",
       gridColor: "rgba(255, 255, 255, 0.04)",
-      hide_top_toolbar: true,
+      hide_top_toolbar: false,   // holds the camera (screenshot) button
       hide_side_toolbar: true,
       hide_legend: false,
       allow_symbol_change: false,
-      save_image: false,
+      save_image: true,
       calendar: false,
       support_host: "https://www.tradingview.com"
     }, () => {

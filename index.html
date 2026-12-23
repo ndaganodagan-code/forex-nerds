@@ -157,12 +157,16 @@
           <div class="chart-card__info">
             <div>
               <span class="chart-card__sym" id="chartSym">EUR/USD</span>
-              <span class="muted small" id="chartTf">1 hour</span>
+              <span class="muted small" id="chartTf" hidden>1 hour</span>
             </div>
             <span class="muted small">Times shown in East Africa Time</span>
           </div>
           <div class="chart" id="chart"><div class="chart__msg" id="chartMsg">Loading live chart…</div></div>
           <div class="chart-card__foot">
+            <p class="chart-card__tip muted small">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Screenshot: tap the camera at the top right of the chart.<span class="chart-card__swipe"> Slide the chart's top bar left to reach it.</span></span>
+            </p>
             <button class="btn btn--sm btn--ghost" id="chartFull" type="button">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
               <span id="chartFullLabel">Full screen</span>
