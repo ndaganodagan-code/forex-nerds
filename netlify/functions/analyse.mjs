@@ -7,7 +7,8 @@
    and returns a structured analysis as JSON.
 
    Visitors choose a trading style first:
-     swing = Daily + H4 + H1,  scalp = H1 + M15 + M5.
+     swing = Daily + H4 + H1,  scalp = H1 + M15 + M5,
+   and may add up to 2 screenshots of other timeframes.
    The reply describes the chart, estimates the chances of each side, says
    where key levels sit so the page can draw them on the screenshot, and may
    include an example plan (entry, stop, targets). The page checks every mark
@@ -35,13 +36,13 @@ const MAX_IMAGE_BYTES = 3_000_000; // per image, after base64 decoding
 
 const BASE_RULES = `
 You are the analysis engine for "Forex Nerds by Notoriety", a forex research and education website.
-You receive three chart screenshots of ONE instrument: a higher, a middle and a lower timeframe.
+You receive three to five chart screenshots of ONE instrument, from the highest timeframe to the lowest.
 Analyse them top-down using ONLY the methodology below.
 
 METHODOLOGY
 
 1. Top-down (XAUUSD Bible, CRT guide)
- - Higher timeframe = narrative and reference range. Middle = refine context, see whether a range boundary was swept. Lower = confirmation (reclaim, displacement, market structure shift, fair value gap).
+ - Highest timeframe = narrative and reference range. Middle = refine context, see whether a range boundary was swept. Lower = confirmation (reclaim, displacement, market structure shift, fair value gap).
  - Never treat the last, still-forming candle as confirmed.
 
 2. Candle Range Theory (Advanced CRT Gold guide)
@@ -69,24 +70,28 @@ METHODOLOGY
  - If moving averages or RSI are visible, use them: price above/below a rising/falling MA, RSI above 70 overbought, below 30 oversold.
 
 HOW TO SCORE
- - Weigh bullish versus bearish evidence across the three timeframes. Higher timeframes carry more weight; a confirmed sweep + reclaim + CHOCH/MSS carries the most.
+ - Weigh bullish versus bearish evidence across the timeframes. Higher timeframes carry more weight; a confirmed sweep + reclaim + CHOCH/MSS carries the most.
  - "bullish" and "bearish" are whole-number percentages that add up to 100. Use roughly 50/50 when evidence is mixed. Avoid extreme values (above 85) unless the evidence is overwhelming on all timeframes.
 
 STRICT RULES
  - Only describe what is actually visible. If a price is not readable, say "near the previous high" etc. instead of inventing a number. Read prices from the axis only when legible.
  - Be strict with patterns. Set "found" to true only when you can point to the exact candles and price. Most charts show only a few of them; reporting none is a good answer. A pattern that is merely possible is "found": false.
- - If a screenshot is not a price chart, is unreadable, or the three images clearly show different instruments, set "valid" to false and explain briefly in "problem".
+ - If a screenshot is not a price chart, is unreadable, or the images clearly show different instruments, set "valid" to false and explain briefly in "problem".
  - Plain, friendly English for beginners. Short sentences. Each "reading" at most 2 sentences.
 `;
 
-/* Which screenshots each trading style uses, highest timeframe first */
+/* Every timeframe a visitor can upload, highest first */
+const ALL_TFS = ["W1", "D1", "H4", "H1", "M30", "M15", "M5", "M1"];
+const MAX_EXTRA = 2;
+
+/* Which screenshots each trading style needs, highest timeframe first */
 const STYLES = {
   swing: { tfs: ["D1", "H4", "H1"], about: "a SWING trader, who holds trades for days: wider stops beyond a major swing point and bigger targets at higher-timeframe levels" },
   scalp: { tfs: ["H1", "M15", "M5"], about: "a SCALPER, who holds trades for minutes to a few hours: tight stops just beyond the latest M5/M15 swing point and quick targets at the nearest levels" }
 };
 
 function buildRules(style, tfs) {
-  const [a, b, c] = tfs;
+  const a = tfs[0];
   const plan = style ? `
 EXAMPLE PLAN
  - The reader is ${STYLES[style].about}.
@@ -121,9 +126,7 @@ Reply with ONLY a JSON object, no markdown, in exactly this shape:
   "bullish": 60,
   "bearish": 40,
   "timeframes": [
-    { "tf": "${a}", "structure": "bullish | bearish | ranging", "bullish": 65, "reading": "..." },
-    { "tf": "${b}", "structure": "...", "bullish": 55, "reading": "..." },
-    { "tf": "${c}", "structure": "...", "bullish": 50, "reading": "..." }
+${tfs.map((tf) => `    { "tf": "${tf}", "structure": "bullish | bearish | ranging", "bullish": 55, "reading": "..." }`).join(",\n")}
   ],
   "concepts": [
     { "name": "CRT", "found": true, "note": "short note" },
@@ -278,7 +281,7 @@ const pos = (v) => { const n = num(v); return n !== null && n >= 0 && n <= 1000 
 const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 
 function cleanAxis(axis, order) {
-  return list(axis).filter((a) => order.includes(a.tf)).slice(0, 3).map((a) => ({
+  return list(axis).filter((a) => order.includes(a.tf)).slice(0, order.length).map((a) => ({
     tf: a.tf,
     labels: list(a.labels).slice(0, 8).map((l) => ({ price: num(l.price), box: (Array.isArray(l.box) ? l.box : []).map(pos) }))
       .filter((l) => l.price !== null && l.price > 0 && l.box.length === 4 && !l.box.includes(null))
@@ -338,10 +341,14 @@ export default async (req) => {
   const images = Array.isArray(body.images) ? body.images : [];
   const tfs = images.map((i) => i && i.tf);
   const style = Object.hasOwn(STYLES, body.style) ? body.style : "";
-  const order = style ? STYLES[style].tfs : ["H4", "H1", tfs.includes("M5") ? "M5" : "M15"];
-  if (images.length !== 3 || !order.every((tf) => tfs.includes(tf))) {
-    return json(400, { error: `Please upload ${order[0] === "D1" ? "Daily" : order[0]}, ${order[1]} and ${style ? order[2] : "M15 (or M5)"} screenshots.` }, corsOrigin);
+  const needed = style ? STYLES[style].tfs : ["H4", "H1", tfs.includes("M5") ? "M5" : "M15"];
+  if (!needed.every((tf) => tfs.includes(tf))) {
+    return json(400, { error: `Please upload ${needed[0] === "D1" ? "Daily" : needed[0]}, ${needed[1]} and ${style ? needed[2] : "M15 (or M5)"} screenshots.` }, corsOrigin);
   }
+  if (new Set(tfs).size !== tfs.length || !tfs.every((tf) => ALL_TFS.includes(tf)) || tfs.length > needed.length + (style ? MAX_EXTRA : 0)) {
+    return json(400, { error: `Add each timeframe once, with up to ${MAX_EXTRA} extra screenshots.` }, corsOrigin);
+  }
+  const order = ALL_TFS.filter((tf) => tfs.includes(tf));
   for (const img of images) {
     if (!/^image\/(jpeg|png|webp)$/.test(img.type || "") || typeof img.data !== "string") {
       return json(400, { error: "Screenshots must be JPG, PNG or WebP images." }, corsOrigin);
@@ -351,7 +358,7 @@ export default async (req) => {
 
   const ordered = order.map((tf) => images.find((i) => i.tf === tf));
   const pair = String(body.pair || "").slice(0, 20).replace(/[^\w/ .-]/g, "");
-  const prompt = `Analyse these three screenshots top-down (${order.join(" → ")})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
+  const prompt = `Analyse these ${order.length} screenshots top-down (${order.join(" → ")})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
   const rules = buildRules(style, order);
   const deadline = Date.now() + GEMINI_TOTAL_MS;
@@ -387,7 +394,7 @@ export default async (req) => {
     headline: String(out.headline || ""),
     bullish: bull,
     bearish: 100 - bull,
-    timeframes: (Array.isArray(out.timeframes) ? out.timeframes : []).slice(0, 3).map((t, i) => ({
+    timeframes: (Array.isArray(out.timeframes) ? out.timeframes : []).slice(0, order.length).map((t, i) => ({
       tf: String(t.tf || order[i]),
       structure: ["bullish", "bearish", "ranging"].includes(String(t.structure).toLowerCase()) ? String(t.structure).toLowerCase() : "ranging",
       bullish: clamp(t.bullish),
