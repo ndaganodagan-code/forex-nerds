@@ -41,7 +41,13 @@
     const a = app.initializeApp(cfg);
     AU = au; FS = fs;
     db = fs.getFirestore(a);
-    auth = au.getAuth(a);
+    /* On the login page, load Google's helper before the button appears. Otherwise a slow connection
+       delays the Google window and the browser blocks it. Other pages skip the helper to stay fast. */
+    class EagerPopup extends au.browserPopupRedirectResolver { get _shouldInitProactively() { return true; } }
+    auth = au.initializeAuth(a, {
+      persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence],
+      ...($("#googleBtn") ? { popupRedirectResolver: EagerPopup } : {})
+    });
     if (cfg.emulators) {   // only used for testing on a computer
       au.connectAuthEmulator(auth, cfg.emulators.auth, { disableWarnings: true });
       fs.connectFirestoreEmulator(db, "127.0.0.1", cfg.emulators.firestore);
