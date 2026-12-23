@@ -60,15 +60,16 @@ Needs the Firebase accounts. In Firebase → **Project settings → Service acco
 3. A reminder pops up: **"Don't forget your proof of payment"**.
 4. Taps **Got it — open Telegram**. Telegram opens at t.me/forexnerdsbynotoriety with the message already typed. They attach their payment screenshot and send.
 
-## ⚡ Auto analysis (screenshot upload)
-Visitors tap **Auto analyse my charts** under the chart. They upload H4, H1 and M15 (or M5) screenshots of one pair and tap **Analyse**. The result shows:
+## ⚡ Auto analysis (screenshot upload, Nerd Pro only)
+Members tap **Auto analyse my charts** under the chart. They choose **Swing trader** (Daily, H4, H1) or **Scalper** (H1, M15, M5), add one screenshot per timeframe of the same pair, and can add up to two more timeframes. The result shows:
 - the **bullish vs bearish chances**, with a one-line summary
-- a reading for **each timeframe**, in tabs
-- which concepts were spotted: CRT, liquidity sweep, BOS/CHOCH, FVG, order block, premium/discount
-- **key levels** to watch
-- **what would strengthen** the bullish side and the bearish side
+- an **example plan** with entry, stop and targets, only when the charts agree. It's labelled as made by AI, for learning only. To remove it, set `autoAnalysis.showPlan` to `false` in `content.js`
+- **their own charts with pencil marks**: levels, zones and swing points
+- a reading for **each timeframe**, **key levels**, what would strengthen each side, and possible patterns
 
-It never says buy or sell, and never gives entries or stop losses.
+`chart-marks.js` places the marks using the prices printed on the screenshot. If it can't confirm the price scale, it draws nothing on that chart and says so.
+
+**Who can use it:** members with active Nerd Pro, and you as the admin. Everyone else sees a login or "Get Nerd Pro" message. The server checks this too (`netlify/lib/pro.mjs`), so it can't be skipped from the browser. Upgrade or end someone's access in `admin.html`.
 
 ### How it works
 The screenshots are sent to `netlify/functions/analyse.mjs`, a small server function. It passes them to an AI vision model along with the Forex Nerds rulebook, which is built from the reading material (CRT gold guide, SMC guide, XAUUSD Bible, BabyPips). Your API key stays on the server and is never visible to visitors.

@@ -119,12 +119,13 @@ window.FN = {
   },
 
   /* ---------- Auto analysis (⚡ button under the chart) ----------
-     Visitors upload H4, H1 and M15/M5 screenshots; the server function
+     For Nerd Pro members only. They choose swing or scalp and upload their screenshots; the server function
      (netlify/functions/analyse.mjs) reads them with a free AI vision model
      (Google Gemini or Groq). See README for the one-time setup. */
   autoAnalysis: {
     enabled: true,
-    endpoint: "/api/analyse"
+    endpoint: "/api/analyse",
+    showPlan: true   // also show an AI example entry, stop and targets
   },
 
   /* ---------- Latest analysis cards ---------- */

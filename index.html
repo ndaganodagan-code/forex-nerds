@@ -181,7 +181,7 @@
               <span class="muted small" id="anaUpdated"></span>
               <button class="btn btn--sm btn--gold btn-auto" id="autoBtn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-                <span>Auto analyse my charts</span>
+                <span>Auto analyse my charts</span><span class="btn-auto__pro">PRO</span>
               </button>
             </div>
           </div>
@@ -204,37 +204,34 @@
             <div>
               <p class="eyebrow eyebrow--gold">⚡ Auto analysis</p>
               <h3 id="autoTitle">Upload your charts</h3>
-              <p class="muted small" id="autoSub">One screenshot per timeframe, same pair. We'll read them with the CRT + SMC method.</p>
+              <p class="muted small" id="autoSub">Choose how you trade, then add one screenshot per timeframe of the same pair.</p>
             </div>
             <button class="auto__close" id="autoClose" aria-label="Close">×</button>
           </div>
 
+          <!-- Not a Nerd Pro member (filled in by app.js) -->
+          <div class="auto__pane gate" id="paneGate" hidden>
+            <ul class="gate__list">
+              <li>Swing or scalp analysis from your own screenshots</li>
+              <li>Levels and zones drawn on your charts</li>
+              <li>An example plan with entry, stop and targets</li>
+            </ul>
+            <p id="gateText"></p>
+            <div class="gate__btns" id="gateBtns"></div>
+          </div>
+
           <!-- Step 1: upload -->
           <div class="auto__pane" id="paneUpload">
-            <div class="uploads">
-              <div class="up__tile" data-slot="0" tabindex="0" role="button" aria-label="Add H4 screenshot">
-                <span class="up__tf">H4</span>
-                <span class="up__empty"><span class="up__icon">＋</span><span>Add screenshot</span></span>
-                <img alt="" hidden />
-                <button class="up__x" type="button" aria-label="Remove" hidden>×</button>
-              </div>
-              <div class="up__tile" data-slot="1" tabindex="0" role="button" aria-label="Add H1 screenshot">
-                <span class="up__tf">H1</span>
-                <span class="up__empty"><span class="up__icon">＋</span><span>Add screenshot</span></span>
-                <img alt="" hidden />
-                <button class="up__x" type="button" aria-label="Remove" hidden>×</button>
-              </div>
-              <div class="up__tile" data-slot="2" tabindex="0" role="button" aria-label="Add M15 or M5 screenshot">
-                <span class="up__tf up__tf--switch">
-                  <button type="button" class="tfsw is-on" data-low="M15">M15</button><button type="button" class="tfsw" data-low="M5">M5</button>
-                </span>
-                <span class="up__empty"><span class="up__icon">＋</span><span>Add screenshot</span></span>
-                <img alt="" hidden />
-                <button class="up__x" type="button" aria-label="Remove" hidden>×</button>
-              </div>
+            <div class="styles" role="radiogroup" aria-label="How do you trade?">
+              <button type="button" class="style" role="radio" aria-checked="false" data-style="swing"><strong>Swing trader</strong><span>I hold trades for days</span><small>Daily, H4 and H1</small></button>
+              <button type="button" class="style" role="radio" aria-checked="false" data-style="scalp"><strong>Scalper</strong><span>I hold trades for minutes to hours</span><small>H1, M15 and M5</small></button>
+            </div>
+            <div id="upArea" hidden>
+              <div class="uploads" id="uploads"></div>
+              <button type="button" class="btn btn--ghost btn--sm up__add" id="upAdd">＋ Add another timeframe</button>
             </div>
             <input type="file" id="upInput" accept="image/png,image/jpeg,image/webp" hidden />
-            <button class="btn btn--gold btn--block btn--lg" id="analyseBtn" disabled><span id="analyseLabel">Add 3 screenshots to start</span></button>
+            <button class="btn btn--gold btn--block btn--lg" id="analyseBtn" disabled><span id="analyseLabel">Choose swing or scalp to start</span></button>
             <p class="muted small center">Tip: crop to the candles and price scale. Clear, uncluttered charts read best.</p>
           </div>
 
@@ -244,8 +241,8 @@
               <svg viewBox="0 0 120 50" preserveAspectRatio="none"><polyline points="0,38 12,30 22,34 34,18 46,24 58,10 70,20 82,14 94,28 106,22 120,8" /></svg>
             </div>
             <ol class="auto__steps" id="autoSteps">
-              <li>Reading the H4 narrative &amp; range</li>
-              <li>Checking H1 for liquidity sweeps</li>
+              <li>Reading the bigger picture</li>
+              <li>Checking for liquidity sweeps</li>
               <li>Looking for CHOCH &amp; fair value gaps</li>
               <li>Weighing bullish vs bearish evidence</li>
             </ol>
@@ -260,31 +257,51 @@
 
           <!-- Step 3: result -->
           <div class="auto__pane res" id="paneResult" hidden>
+            <!-- 1. The answer -->
             <div class="odds">
+              <div class="odds__verdict"><span class="pill" id="resVerdict"></span><p class="res__headline" id="resHeadline"></p></div>
               <div class="odds__side odds__side--bull"><span class="odds__num" id="oBull">50%</span><span class="odds__lbl">Bullish chance</span></div>
               <div class="odds__side odds__side--bear"><span class="odds__num" id="oBear">50%</span><span class="odds__lbl">Bearish chance</span></div>
               <div class="odds__bar"><span class="meter__buy" id="oBullBar"></span><span class="meter__sell" id="oBearBar"></span></div>
             </div>
-            <p class="res__headline" id="resHeadline"></p>
 
+            <!-- 2. Example plan (hidden when autoAnalysis.showPlan is false) -->
+            <div class="res__block" id="planBlock" hidden></div>
+
+            <!-- 3. The visitor's own charts with pencil marks -->
+            <div class="res__block" id="chartsBlock" hidden>
+              <h4>Your charts, marked up</h4>
+              <div class="seg" id="chartTabs" role="tablist" aria-label="Timeframe"></div>
+              <div class="marked">
+                <canvas id="markedChart" role="img"></canvas>
+                <div><ol class="marked__notes" id="markedNotes"></ol><p class="muted small" id="markedInfo"></p></div>
+              </div>
+            </div>
+
+            <!-- 4. Each timeframe, side by side -->
             <div class="res__block">
-              <div class="seg" id="tfTabs" role="tablist"></div>
-              <div class="tfcard" id="tfCard"></div>
+              <h4>Timeframe by timeframe</h4>
+              <div class="tfgrid" id="tfCards"></div>
             </div>
 
-            <div class="res__block">
-              <h4>What the system spotted</h4>
-              <div class="chipset" id="conceptChips"></div>
+            <!-- 5. Levels, and what to watch for next -->
+            <div class="res__cols">
+              <div class="res__block res__panel" id="levelsBlock">
+                <h4>Key levels, highest first</h4>
+                <ul class="levels" id="levelList"></ul>
+              </div>
+              <div class="res__cases">
+                <div class="case case--bull"><h4>Would strengthen the bullish side</h4><ul id="bullCase"></ul></div>
+                <div class="case case--bear"><h4>Would strengthen the bearish side</h4><ul id="bearCase"></ul></div>
+              </div>
             </div>
 
-            <div class="res__block" id="levelsBlock">
-              <h4>Key levels to watch</h4>
-              <ul class="levels" id="levelList"></ul>
-            </div>
-
-            <div class="res__cases">
-              <div class="case case--bull"><h4>Would strengthen the bullish side</h4><ul id="bullCase"></ul></div>
-              <div class="case case--bear"><h4>Would strengthen the bearish side</h4><ul id="bearCase"></ul></div>
+            <!-- 6. Patterns -->
+            <div class="res__block res__panel" id="conceptsBlock">
+              <h4>Possible patterns</h4>
+              <p class="muted small res__hint">The AI can be wrong here, so check each one on your chart.</p>
+              <ul class="patterns" id="conceptList"></ul>
+              <p class="muted small" id="conceptNone"></p>
             </div>
 
             <div class="res__foot">
@@ -444,6 +461,7 @@
             <ul class="plan__list">
               <li>Everything in Free</li>
               <li>2 premium setups every week</li>
+              <li>AI analysis of your own chart screenshots</li>
               <li>Setup updates when levels change</li>
               <li>Full CRT + SMC Academy</li>
               <li>Publication alerts</li>
@@ -602,6 +620,7 @@
             <li id="paySignalDetail">2 premium setups</li>
             <li>Entry, stop loss &amp; targets</li>
             <li>Delivered on Telegram</li>
+            <li>AI analysis of your own charts</li>
           </ul>
         </div>
         <label class="field field--plain">
@@ -673,6 +692,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="content.js"></script>
+  <script src="chart-marks.js"></script>
   <script src="app.js"></script>
   <script src="news.js"></script>
   <script src="firebase-config.js"></script>

@@ -252,71 +252,116 @@
   renderAnalysis();
 
   /* =========================================================
-     ⚡ AUTO ANALYSIS — upload H4 / H1 / M15|M5 screenshots
+     ⚡ AUTO ANALYSIS — swing or scalp, then one screenshot per timeframe
      The server function reads them with the Forex Nerds rulebook
      (CRT + SMC + top-down) and returns bullish / bearish chances.
      ========================================================= */
   const AUTO = C.autoAnalysis || {};
   const autoEl = $("#auto"), autoBtn = $("#autoBtn");
-  const panes = { upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
-  const slots = [{ tf: "H4", file: null }, { tf: "H1", file: null }, { tf: "M15", file: null }];
-  const tiles = $$(".up__tile"), upInput = $("#upInput"), analyseBtn = $("#analyseBtn");
-  let pickSlot = 0, busy = false;
+  const panes = { gate: $("#paneGate"), upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
+  const upInput = $("#upInput"), analyseBtn = $("#analyseBtn"), uploads = $("#uploads"), upAdd = $("#upAdd");
+  const TF_NAMES = { W1: "Weekly", D1: "Daily", H4: "H4", H1: "H1", M30: "M30", M15: "M15", M5: "M5", M1: "M1" };
+  const STYLE_TFS = { swing: ["D1", "H4", "H1"], scalp: ["H1", "M15", "M5"] };
+  const MAX_EXTRA = 2;
+  const tfName = (tf) => TF_NAMES[tf] || tf;
+  let style = "", slots = [], pickSlot = null, busy = false; // slot = { tf, extra, file, url }
 
   function pane(name) {
     Object.entries(panes).forEach(([k, el]) => (el.hidden = k !== name));
-    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : "Upload your charts";
-    $("#autoSub").hidden = name === "result" || name === "loading";
+    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : name === "gate" ? "For Nerd Pro members" : "Upload your charts";
+    $("#autoSub").hidden = name === "result" || name === "loading" || name === "gate";
   }
 
-  function openAuto() {
+  /* Nerd Pro members (and the admin) only. The server checks this too, so hiding the page isn't the lock. */
+  function gate(kind) {
+    const SIG = C.signals || {}, tg = SIG.telegram || "https://t.me/forexnerdsbynotoriety";
+    const btn = (href, text, attr = "") => `<a href="${href}" class="btn btn--gold"${attr}>${text}</a>`;
+    const [text, buttons] = {
+      checking: ["Checking your membership…", ""],
+      login: ["Log in to use this tool. You need an active Nerd Pro membership.", btn("account.html", "Member login")],
+      free: ["Your membership doesn't include this tool yet. Get Nerd Pro to use it.", SIG.available ? btn("#", "Get Nerd Pro", " data-access")
+        : btn(`${tg}?text=${encodeURIComponent("Hi Notoriety 👋 I'd like Nerd Pro so I can use the AI chart analysis.")}`, "Ask for Nerd Pro on Telegram", ' target="_blank" rel="noopener"')],
+      error: ["We couldn't check your membership. Check your connection and refresh the page.", ""]
+    }[kind];
+    $("#gateText").textContent = text; $("#gateBtns").innerHTML = buttons;
+    pane("gate");
+  }
+  async function openAuto() {
     autoEl.hidden = false;
-    if (panes.result.hidden && panes.loading.hidden) pane("upload");
+    if (!busy && panes.result.hidden) gate("checking");
     autoEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (busy || !panes.result.hidden) return;
+    const A = window.FNAuth;
+    let state = null, profile = null;
+    try {
+      state = A && await A.ready;
+      profile = state && state.user ? await A.refresh() : null; // read again, in case they upgraded since the page opened
+    } catch (e) { console.warn("Membership check failed", e); }
+    if (busy || !panes.result.hidden) return;
+    if (!state || state.error) return gate("error");
+    if (!state.user) return gate("login");
+    if (!profile) return gate("error");
+    if (profile.is_admin || A.isPro(profile)) pane("upload"); else gate("free");
   }
   autoBtn.addEventListener("click", openAuto);
   $("#autoClose").addEventListener("click", () => { autoEl.hidden = true; });
   if (AUTO.enabled === false) autoBtn.hidden = true;
 
-  /* --- picking files --- */
-  function refreshTiles() {
-    tiles.forEach((tile, i) => {
-      const s = slots[i], img = tile.querySelector("img");
-      tile.classList.toggle("has-img", !!s.file);
-      img.hidden = !s.file;
-      tile.querySelector(".up__empty").hidden = !!s.file;
-      tile.querySelector(".up__x").hidden = !s.file;
-      if (s.file) img.src = s.url;
-    });
-    const n = slots.filter((s) => s.file).length;
-    analyseBtn.disabled = n < 3;
-    $("#analyseLabel").textContent = n < 3 ? `Add ${3 - n} more screenshot${3 - n === 1 ? "" : "s"}` : "⚡ Analyse my charts";
+  /* --- trading style and screenshots --- */
+  function clearSlot(s) { if (s.url) URL.revokeObjectURL(s.url); s.file = null; s.url = null; s.view = null; }
+  function setStyle(name) {
+    style = name;
+    const before = slots; // keep screenshots already added for a timeframe the new style also uses
+    const keep = (tf) => before.find((s) => s.tf === tf && s.file);
+    slots = STYLE_TFS[name].map((tf) => { const s = keep(tf); return { tf, extra: false, file: s ? s.file : null, url: s ? s.url : null }; });
+    before.filter((s) => s.extra && s.file && !STYLE_TFS[name].includes(s.tf)).forEach((s) => slots.push(s));
+    before.forEach((s) => { if (s.url && !slots.some((n) => n.url === s.url)) URL.revokeObjectURL(s.url); });
+    $$(".style").forEach((b) => { const on = b.dataset.style === name; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on); });
+    $("#upArea").hidden = false;
+    renderTiles();
   }
-  function setFile(i, file) {
-    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { toastMsg("Please use a PNG, JPG or WebP screenshot."); return; }
-    if (slots[i].url) URL.revokeObjectURL(slots[i].url);
-    slots[i].file = file; slots[i].url = URL.createObjectURL(file);
-    refreshTiles();
+  $$(".style").forEach((b) => b.addEventListener("click", () => setStyle(b.dataset.style)));
+
+  function renderTiles() {
+    uploads.innerHTML = slots.map((s, i) => {
+      const name = s.tf ? tfName(s.tf) : "extra";
+      const label = s.extra
+        ? `<select class="up__tf up__pick" aria-label="Timeframe of this screenshot"><option value="">Timeframe?</option>${Object.keys(TF_NAMES)
+            .filter((tf) => tf === s.tf || !slots.some((o) => o.tf === tf)).map((tf) => `<option value="${tf}"${tf === s.tf ? " selected" : ""}>${tfName(tf)}</option>`).join("")}</select>`
+        : `<span class="up__tf">${name}</span>`;
+      return `<div class="up__tile${s.file ? " has-img" : ""}" data-i="${i}">
+        <button type="button" class="up__open" aria-label="${s.file ? "Change" : "Add"} ${name} screenshot">${s.file ? `<img alt="" src="${s.url}" />` : `<span class="up__empty"><span class="up__icon">＋</span><span>Add screenshot</span></span>`}</button>
+        ${label}
+        ${s.file || s.extra ? `<button class="up__x" type="button" aria-label="Remove ${name} screenshot">×</button>` : ""}
+      </div>`;
+    }).join("");
+    upAdd.hidden = slots.filter((s) => s.extra).length >= MAX_EXTRA;
+    const missing = slots.filter((s) => !s.file).length, unnamed = slots.some((s) => !s.tf);
+    analyseBtn.disabled = !!missing || unnamed;
+    $("#analyseLabel").textContent = missing ? `Add ${missing} more screenshot${missing === 1 ? "" : "s"}` : unnamed ? "Choose the extra timeframe" : "⚡ Analyse my charts";
   }
-  tiles.forEach((tile, i) => {
-    const open = () => { pickSlot = i; upInput.value = ""; upInput.click(); };
-    tile.addEventListener("click", (e) => {
-      if (e.target.closest(".up__x")) { e.stopPropagation(); if (slots[i].url) URL.revokeObjectURL(slots[i].url); slots[i].file = null; slots[i].url = null; refreshTiles(); return; }
-      if (e.target.closest(".tfsw")) return;
-      open();
-    });
-    tile.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    tile.addEventListener("dragover", (e) => { e.preventDefault(); tile.classList.add("is-drag"); });
-    tile.addEventListener("dragleave", () => tile.classList.remove("is-drag"));
-    tile.addEventListener("drop", (e) => { e.preventDefault(); tile.classList.remove("is-drag"); setFile(i, e.dataTransfer.files[0]); });
+  function setFile(s, file) {
+    if (!s || !file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toastMsg("Please use a PNG, JPG or WebP screenshot."); return; }
+    clearSlot(s); s.file = file; s.url = URL.createObjectURL(file);
+    renderTiles();
+  }
+  const slotOf = (e) => { const t = e.target.closest(".up__tile"); return t ? slots[+t.dataset.i] : null; };
+  uploads.addEventListener("click", (e) => {
+    const s = slotOf(e); if (!s) return;
+    if (e.target.closest(".up__x")) { clearSlot(s); if (s.extra) slots = slots.filter((o) => o !== s); renderTiles(); return; }
+    if (e.target.closest(".up__open")) { pickSlot = s; upInput.value = ""; upInput.click(); }
   });
+  uploads.addEventListener("change", (e) => { const s = slotOf(e); if (s && e.target.matches(".up__pick")) { s.tf = e.target.value; renderTiles(); } });
+  uploads.addEventListener("dragover", (e) => { const t = e.target.closest(".up__tile"); if (t) { e.preventDefault(); t.classList.add("is-drag"); } });
+  uploads.addEventListener("dragleave", (e) => { const t = e.target.closest(".up__tile"); if (t && !t.contains(e.relatedTarget)) t.classList.remove("is-drag"); });
+  uploads.addEventListener("drop", (e) => { const s = slotOf(e); if (s) { e.preventDefault(); setFile(s, e.dataTransfer.files[0]); } });
   upInput.addEventListener("change", () => setFile(pickSlot, upInput.files[0]));
-  $$(".tfsw").forEach((b) => b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    $$(".tfsw").forEach((x) => x.classList.toggle("is-on", x === b));
-    slots[2].tf = b.dataset.low;
-    tiles[2].setAttribute("aria-label", `Add ${b.dataset.low} screenshot`);
-  }));
+  upAdd.addEventListener("click", () => {
+    if (slots.filter((s) => s.extra).length >= MAX_EXTRA) return;
+    slots.push({ tf: "", extra: true, file: null, url: null }); renderTiles();
+    uploads.lastElementChild.querySelector(".up__pick").focus();
+  });
 
   function toastMsg(t) {
     const el = $("#toast"); if (!el) return;
@@ -328,16 +373,36 @@
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxW / img.width);
-        const cv = document.createElement("canvas");
-        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
-        const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(img, 0, 0, cv.width, cv.height);
-        resolve(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
+        URL.revokeObjectURL(img.src);
+        // Five screenshots must fit in one 4.5 MB request, so keep each under about 800 KB
+        const render = (scale, quality) => {
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+          const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          return cv.toDataURL("image/jpeg", quality).split(",")[1];
+        };
+        const scale = Math.min(1, maxW / img.width, 2600 / img.height);
+        let out = "";
+        for (const [k, q] of [[1, .85], [1, .7], [.8, .7], [.6, .65], [.45, .6]]) { out = render(scale * k, q); if (out.length <= 800_000) break; }
+        resolve(out);
       };
       img.onerror = () => reject(new Error("Couldn't read one of the images."));
       img.src = URL.createObjectURL(file);
     });
+  }
+
+  /* Find the printed prices on a screenshot, so marks can be placed exactly (chart-marks.js) */
+  const loadImg = (url) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = url; });
+  async function readView(s) {
+    const im = await loadImg(s.url);
+    if (!im) throw new Error("Couldn't read one of the images.");
+    const cv = document.createElement("canvas"), k = Math.min(1, 1600 / im.width);
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(im, 0, 0, cv.width, cv.height);
+    const px = c.getImageData(0, 0, cv.width, cv.height), labels = ChartMarks.findLabels(px);
+    s.view = { cv, px, labels };
+    return labels ? ChartMarks.labelStrip(cv, labels).toDataURL("image/jpeg", .85).split(",")[1] : "";
   }
 
   /* --- loading steps --- */
@@ -351,14 +416,17 @@
 
   /* --- run --- */
   analyseBtn.addEventListener("click", async () => {
-    if (busy || slots.some((s) => !s.file)) return;
+    if (busy || !slots.length || slots.some((s) => !s.file || !s.tf)) return;
     busy = true; pane("loading"); startSteps();
     try {
-      const images = await Promise.all(slots.map(async (s) => ({ tf: s.tf, type: "image/jpeg", data: await compress(s.file) })));
+      const images = await Promise.all(slots.map(async (s) => ({ tf: s.tf, type: "image/jpeg", data: await compress(s.file), scale: await readView(s) })));
+      const token = await window.FNAuth.getToken();
       const res = await fetch(AUTO.endpoint || "/api/analyse", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images })
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ style, images, plan: AUTO.showPlan === true })
       });
       let body = null; try { body = await res.json(); } catch {}
+      if (body && body.code === "login") return gate("login");
+      if (body && body.code === "pro_only") return gate("free");
       if (!res.ok || !body) {
         const notLive = [404, 405, 501].includes(res.status) || (body && body.error === "not_configured");
         const err = new Error(notLive ? "Auto analysis isn't switched on for this website yet. Please check back soon." : (body && body.error) || "Something went wrong. Please try again.");
@@ -366,8 +434,8 @@
         throw err;
       }
       if (!body.valid) { const err = new Error(body.problem || "Those screenshots couldn't be read as price charts. Try clearer, cropped screenshots of the same pair."); err.code = "not_charts"; throw err; }
-      pane("result");
       renderResult(body);
+      autoEl.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       const offline = !navigator.onLine;
       $("#errText").textContent = offline ? "You seem to be offline. Check your connection and try again." :
@@ -380,12 +448,59 @@
   });
   $("#errBack").addEventListener("click", () => pane("upload"));
   $("#newAnalysis").addEventListener("click", () => {
-    slots.forEach((s) => { if (s.url) URL.revokeObjectURL(s.url); s.file = null; s.url = null; });
-    refreshTiles(); pane("upload");
+    slots.forEach(clearSlot); slots = slots.filter((s) => !s.extra);
+    renderTiles(); pane("upload");
   });
 
   /* --- results --- */
+  /* Check the AI's marks against each screenshot's own price scale (chart-marks.js) */
+  function markCharts(r) {
+    const charts = [];
+    for (const t of r.timeframes) {
+      const s = slots.find((x) => x.tf === t.tf);
+      if (!s || !s.view) continue;
+      const { cv, px, labels } = s.view, axis = (r.axis || []).find((a) => a.tf === t.tf);
+      const placed = ChartMarks.place(px, labels, axis && axis.labels, (r.marks || []).filter((m) => m.tf === t.tf));
+      charts.push({ tf: t.tf, cv, placed });
+    }
+    return charts;
+  }
+
+  let marked = [], shownChart = 0;
+  function showChart(i) {
+    const ch = marked[i]; if (!ch) return;
+    shownChart = i;
+    $$("#chartTabs .seg__btn").forEach((b, n) => { b.classList.toggle("is-on", n === i); b.setAttribute("aria-selected", n === i); });
+    const canvas = $("#markedChart"), n = ch.placed.marks.length;
+    ChartMarks.draw(canvas, ch.cv, ch.placed, canvas.clientWidth || 600);
+    canvas.setAttribute("aria-label", `Your ${tfName(ch.tf)} chart with ${n} mark${n === 1 ? "" : "s"}`);
+    $("#markedNotes").innerHTML = ch.placed.marks.map((m) => `<li class="is-${m.bias}"><strong>${esc(m.label)}</strong>${m.note ? `<span>${esc(m.note)}</span>` : ""}</li>`).join("");
+    $("#markedInfo").textContent = n ? "Marks are placed from your chart's price scale. Check them before you trust them."
+      : ch.placed.scale ? "Nothing on this chart was clear enough to mark." : "We couldn't read this chart's price scale well enough to draw on it. Include the full price scale and avoid zooming out too far.";
+  }
+  $("#chartTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) showChart(+b.dataset.i); });
+  let resizeTimer; window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!panes.result.hidden) showChart(shownChart); }, 200); });
+
+  /* Example plan: only when it matches the overall lean and its prices are on a chart we could read */
+  function renderPlan(r) {
+    const box = $("#planBlock");
+    box.hidden = !r.style || AUTO.showPlan !== true;
+    if (box.hidden) { box.innerHTML = ""; return; }
+    const p = r.plan, onChart = (v) => marked.some((c) => { if (!c.placed.scale) return false; const y = c.placed.scale.y(v); return y >= 0 && y <= c.cv.height; });
+    const ok = p && (p.direction === "long" ? r.bullish : r.bearish) >= 55 && [p.entry, p.stop, p.targets[0]].every(onChart);
+    if (!ok) { box.innerHTML = `<h4>Example plan</h4><div class="plan plan--none"><strong>No clear plan right now</strong><p class="muted">The charts don't line up well enough to show an entry, stop and targets. Waiting is a decision too.</p></div>`; return; }
+    const risk = Math.abs(p.entry - p.stop), targets = p.targets.filter(onChart);
+    const cell = (k, v, sub, cls = "") => `<div class="plan__cell ${cls}"><span>${k}</span><strong class="mono">${v}</strong>${sub ? `<small>${sub}</small>` : ""}</div>`;
+    box.innerHTML = `<h4>Example ${r.style} plan</h4><div class="plan">
+      <div class="plan__top"><span class="pill ${p.direction === "long" ? "pill--green" : "pill--red"}">${p.direction === "long" ? "Long idea" : "Short idea"}</span>${p.condition ? `<p><strong>Only if:</strong> ${esc(p.condition)}</p>` : ""}</div>
+      <div class="plan__grid">${cell("Entry", p.entry)}${cell("Stop", p.stop, "", "is-stop")}${targets.map((t, i) => cell(targets.length > 1 ? `Target ${i + 1}` : "Target", t, `${(Math.abs(t - p.entry) / risk).toFixed(1)}× the risk`, "is-target")).join("")}</div>
+      ${p.why ? `<p>${esc(p.why)}</p>` : ""}
+      <p class="muted small">Made by AI from your screenshots, for learning only. It can be wrong. It isn't a Nerd Pro signal or financial advice.</p></div>`;
+  }
+
   function renderResult(r) {
+    marked = r.style ? markCharts(r) : [];
+    pane("result");
     $("#autoTitle").textContent = r.instrument && r.instrument !== "Unknown" ? `${r.instrument} — chart analysis` : "Your chart analysis";
     $("#oBull").textContent = r.bullish + "%"; $("#oBear").textContent = r.bearish + "%";
     $("#oBullBar").style.width = r.bullish + "%"; $("#oBearBar").style.width = r.bearish + "%";
@@ -393,27 +508,38 @@
     odds.classList.toggle("lean-bull", r.bullish >= 55); odds.classList.toggle("lean-bear", r.bearish >= 55);
     $("#resHeadline").textContent = r.headline;
 
-    // timeframe tabs
-    const tabs = $("#tfTabs"), card = $("#tfCard");
-    tabs.innerHTML = r.timeframes.map((t, i) => `<button class="seg__btn${i === 0 ? " is-on" : ""}" role="tab" data-i="${i}">${esc(t.tf)}</button>`).join("");
-    const show = (i) => {
-      const t = r.timeframes[i]; if (!t) { card.innerHTML = ""; return; }
-      tabs.querySelectorAll(".seg__btn").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i));
+    const verdict = $("#resVerdict");
+    verdict.className = "pill" + (r.bullish >= 55 ? " pill--green" : r.bearish >= 55 ? " pill--red" : "");
+    verdict.textContent = r.bullish >= 55 ? "Leaning bullish" : r.bearish >= 55 ? "Leaning bearish" : "Mixed";
+
+    renderPlan(r);
+    $("#chartsBlock").hidden = !marked.length;
+    $("#chartTabs").innerHTML = marked.map((c, i) => `<button class="seg__btn" role="tab" data-i="${i}">${esc(tfName(c.tf))}</button>`).join("");
+    // open on the lowest timeframe that has marks
+    const withMarks = marked.map((c, i) => (c.placed.marks.length ? i : -1)).filter((i) => i >= 0);
+    showChart(withMarks.length ? withMarks[withMarks.length - 1] : 0);
+
+    // timeframe cards, highest first
+    $("#tfCards").innerHTML = r.timeframes.map((t) => {
       const cls = t.structure === "bullish" ? "pill--green" : t.structure === "bearish" ? "pill--red" : "";
-      card.innerHTML = `
-        <div class="tfcard__top"><span class="pill ${cls}">${esc(t.structure[0].toUpperCase() + t.structure.slice(1))} structure</span>
-          <span class="tfcard__pct"><span class="up">${t.bullish}%</span> / <span class="down">${100 - t.bullish}%</span></span></div>
+      return `<div class="tfcard">
+        <div class="tfcard__top"><strong class="tfcard__tf">${esc(tfName(t.tf))}</strong><span class="pill ${cls}">${esc(t.structure[0].toUpperCase() + t.structure.slice(1))}</span></div>
+        <div class="tfcard__odds"><span class="up">${t.bullish}% bullish</span><span class="down">${100 - t.bullish}% bearish</span></div>
         <div class="meter__bar"><span class="meter__buy" style="width:${t.bullish}%"></span><span class="meter__sell" style="width:${100 - t.bullish}%"></span></div>
-        <p>${esc(t.reading)}</p>`;
-    };
-    tabs.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) show(+b.dataset.i); };
-    show(0);
+        <p>${esc(t.reading)}</p></div>`;
+    }).join("");
 
-    $("#conceptChips").innerHTML = r.concepts.map((c) =>
-      `<span class="cchip${c.found ? " is-found" : ""}"${c.note ? ` title="${esc(c.note)}"` : ""}><i>${c.found ? "✓" : "–"}</i>${esc(c.name)}${c.found && c.note ? `<small>${esc(c.note)}</small>` : ""}</span>`).join("");
+    // possible patterns: found ones as a list, the rest in one line
+    const found = r.concepts.filter((c) => c.found), missing = r.concepts.filter((c) => !c.found);
+    $("#conceptsBlock").hidden = !r.concepts.length;
+    $("#conceptList").innerHTML = found.map((c) => `<li><strong>${esc(c.name)}</strong>${c.note ? `<span>${esc(c.note)}</span>` : ""}</li>`).join("");
+    $("#conceptNone").textContent = missing.length ? "Not seen: " + missing.map((c) => c.name).join(", ") : "";
 
-    $("#levelsBlock").hidden = !r.levels.length;
-    $("#levelList").innerHTML = r.levels.map((l) => `<li><span>${esc(l.label)}</span><strong class="mono">${esc(l.value)}</strong></li>`).join("");
+    // key levels like a price ladder: highest price first, unpriced ones last
+    const price = (l) => { const m = /^\s*[$~]?(\d[\d,]*\.?\d*)/.exec(l.value); return m ? parseFloat(m[1].replace(/,/g, "")) : -Infinity; };
+    const levels = r.levels.map((l) => ({ l, p: price(l) })).sort((a, b) => (a.p === b.p ? 0 : b.p - a.p)).map((x) => x.l);
+    $("#levelsBlock").hidden = !levels.length;
+    $("#levelList").innerHTML = levels.map((l) => `<li><span>${esc(l.label)}</span><strong class="mono">${esc(l.value)}</strong></li>`).join("");
 
     const li = (a) => a.length ? a.map((x) => `<li>${esc(x)}</li>`).join("") : "<li>—</li>";
     $("#bullCase").innerHTML = li(r.bullishCase);

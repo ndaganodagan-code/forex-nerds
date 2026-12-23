@@ -32,6 +32,8 @@
                          sites from using your key)
    ===================================================================== */
 
+import { membership } from "../lib/pro.mjs";
+
 export const config = { path: "/api/analyse" };
 
 const MAX_IMAGE_BYTES = 3_000_000; // per image, after base64 decoding
@@ -347,12 +349,20 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: "5-test" }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: 4 }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
   const provider = pickProvider();
   if (!provider) return json(503, { error: "not_configured" }, corsOrigin);
+
+  let member;
+  try { member = await membership(req); } catch (e) {
+    console.error("Membership check failed:", e.message);
+    return json(503, { error: "We couldn't check your membership just now. Please try again in a moment.", code: "membership" }, corsOrigin);
+  }
+  if (member === "login") return json(401, { error: "Please log in to use the chart analysis.", code: "login" }, corsOrigin);
+  if (member !== "pro") return json(403, { error: "The chart analysis is for Nerd Pro members.", code: "pro_only" }, corsOrigin);
 
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }, corsOrigin); }
