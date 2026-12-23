@@ -11,6 +11,20 @@ Log in and open `admin.html` → **Signals** → **+ New signal**. You can do it
 
 The **Activity** tab shows new members, visits by logged-in members, payments and signals. It doesn't count visitors who aren't logged in.
 
+## 📧 Signal emails (Nerd Pro members)
+When you post a new signal, every member with active Nerd Pro gets an email with the pair, direction and timeframe, and a button to log in and see the levels. The levels are never in the email. Editing a signal doesn't send another email. Members can stop the emails with the link at the bottom of each one.
+
+### Setting it up
+Emails are sent from your own Gmail, up to about 450 a day.
+1. Log in to the Gmail you want to send from, and turn on 2-Step Verification: https://myaccount.google.com/signinoptions/twosv
+2. Create an app password named "Forex Nerds": https://myaccount.google.com/apppasswords. Google shows 16 letters, once.
+3. In Vercel, open the **forexnerds** project → **Settings → Environment Variables** and add `GMAIL_ADDRESS` (the Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters). Then redeploy.
+4. In `admin.html` → **Signals**, tap **Send me a test**. If it looks right, tap **Switch on**.
+
+⚠ The app password opens that whole mailbox. It goes only in Vercel, never in this folder or a chat. Changing the Gmail password cancels it, and you then need a new one.
+
+`emails` in the database records each mailing, `email_optout` lists members who stopped the emails, and `settings` holds the on/off switch. Only the website's server can use them.
+
 ## Prices
 In `content.js`:
 - `nerdPro` → `amount` (UGX 30,000) and `days` (30): Nerd Pro, with every feature.

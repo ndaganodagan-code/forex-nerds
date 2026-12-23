@@ -75,6 +75,11 @@
             <p class="muted small adm__hint" id="sigHint"></p>
             <button class="btn btn--sm btn--primary" id="btnNewSig">+ New signal</button>
           </div>
+          <div class="mailbar" id="mailBar" hidden>
+            <p class="muted small" id="mailText"></p>
+            <button class="btn btn--sm btn--ghost" id="mailTest" hidden>Send me a test</button>
+            <button class="btn btn--sm btn--primary" id="mailSwitch" hidden>Switch on</button>
+          </div>
           <div class="mtable" id="sigList"></div>
         </section>
 
@@ -166,6 +171,7 @@
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="admin.js"></script>
+  <script src="admin-mail.js"></script>
   <script src="admin-signals.js"></script>
 </body>
 </html>

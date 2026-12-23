@@ -76,7 +76,7 @@ async function accessToken(sa) {
   return access.token;
 }
 
-async function firestore(sa, path, options = {}) {
+export async function firestore(sa, path, options = {}) {
   const res = await fetch(`https://firestore.googleapis.com/v1/projects/${sa.project_id}/databases/(default)/documents${path}`, {
     ...options,
     headers: { authorization: `Bearer ${await accessToken(sa)}`, "content-type": "application/json" },

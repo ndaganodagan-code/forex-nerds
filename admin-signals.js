@@ -4,6 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const A = window.FNAuth, esc = A.esc, DAY = 86400000;
+  const mail = window.FNMail;
   const form = $("#sigForm"), modal = $("#sigModal"), F = form.elements;
   let signals = [], editing = null;
 
@@ -25,14 +26,16 @@
           <span class="pill">${esc(s.timeframe)}</span>
           <span class="pill ${s.access === "premium" ? "pill--gold" : "pill--green"}">${s.access === "premium" ? "Nerd Pro" : "Free"}</span>
           <small>${esc(levels || "No levels added")}</small>
-          <small>${on ? "Ends" : "Ended"} ${esc(when(s.ends))}</small></div>
+          <small>${on ? "Ends" : "Ended"} ${esc(when(s.ends))}${mail.label(s.id) ? ` · ${esc(mail.label(s.id))}` : ""}</small></div>
         <div class="srow__act">
+          ${on && mail.canSend(s.id) ? `<button class="btn btn--sm btn--ghost" data-sig-mail="${esc(s.id)}">Email members</button>` : ""}
           <button class="btn btn--sm btn--ghost" data-sig-edit="${esc(s.id)}">${on ? "Edit" : "Post again"}</button>
           <button class="btn btn--sm btn--ghost" data-sig-del="${esc(s.id)}">Delete</button>
         </div></div>`;
     }).join("") || '<div class="mtable__empty">No signals yet. Tap “+ New signal” to post your first one.</div>';
   }
   document.addEventListener("fn:signals", (e) => { signals = e.detail; render(); });
+  document.addEventListener("fn:mail", () => { if (signals.length) render(); });
 
   /* ---------- Add / edit ---------- */
   function privateNote() { $("#sgPrivate").hidden = F.access.value !== "premium"; }
@@ -67,15 +70,17 @@
       entry: v("entry"), stop: v("stop"), target: v("target"), note: v("note"),
       details: v("access") === "premium" ? v("details") : ""
     };
+    const isNew = !editing;
     btn.disabled = true; msg.textContent = "";
-    try { await A.saveSignal(sig); toast(editing ? "Signal updated ✓" : "Signal posted ✓"); close(); reload(); }
+    try { await A.saveSignal(sig); toast(isNew ? "Signal posted ✓" : "Signal updated ✓"); close(); reload(); if (isNew) mail.send(sig.id); }
     catch (err) { console.warn(err); msg.textContent = "Couldn't save. Check your connection and try again."; }
     finally { btn.disabled = false; }
   });
 
   /* ---------- Edit and delete buttons ---------- */
   $("#sigList").addEventListener("click", async (e) => {
-    const ed = e.target.closest("[data-sig-edit]"), del = e.target.closest("[data-sig-del]");
+    const ed = e.target.closest("[data-sig-edit]"), del = e.target.closest("[data-sig-del]"), em = e.target.closest("[data-sig-mail]");
+    if (em) { em.disabled = true; return mail.send(em.dataset.sigMail); }
     if (ed) return open(signals.find((s) => s.id === ed.dataset.sigEdit));
     if (!del) return;
     const s = signals.find((x) => x.id === del.dataset.sigDel);

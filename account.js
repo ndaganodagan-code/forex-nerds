@@ -62,6 +62,8 @@
     let next = null;
     try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
     if (next) return void location.replace(`index.html?pay=1&signal=${encodeURIComponent(next)}`);
+    // They came from a signal email: take them to the signals
+    if (new URLSearchParams(location.search).get("next") === "setups") return void location.replace("index.html#setups");
     paintDashboard();
     show("vDash");
     syncProgress();

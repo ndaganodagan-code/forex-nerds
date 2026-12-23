@@ -69,6 +69,8 @@
 .feed__t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .feed small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
 .feed time { flex: none; color: var(--muted); font-size: .8rem; }
+.mailbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.mailbar p { flex: 1; min-width: 200px; }
 .srow { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .srow:first-child { border-top: 0; }
 .srow.is-ended { opacity: .6; }

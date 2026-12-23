@@ -6,17 +6,22 @@ export const PRODUCT = "nerd-pro-signals";
 /* Signals posted on admin.html: pair, direction and end time only, never the levels.
    Anyone may read this document, so no key is needed. */
 const POSTED = "https://firestore.googleapis.com/v1/projects/forexnerds-ug/databases/(default)/documents/signals/public";
-async function liveSignal(id) {
+/* One live signal by its id: { id, access, instrument, direction, timeframe }, or null */
+export async function postedSignal(id) {
   const res = await fetch(POSTED, { signal: AbortSignal.timeout(4000) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Reading the posted signals: HTTP ${res.status}`);
   for (const { mapValue } of (await res.json()).fields?.items?.arrayValue?.values || []) {
     const f = mapValue?.fields || {}, text = (k) => f[k]?.stringValue || "";
-    if (text("id") === id && text("access") === "premium" && Number(f.ends?.integerValue ?? f.ends?.doubleValue) > Date.now()) {
-      return { id, name: [text("instrument"), text("direction"), text("timeframe")].filter(Boolean).join(" · ") };
+    if (text("id") === id && Number(f.ends?.integerValue ?? f.ends?.doubleValue) > Date.now()) {
+      return { id, access: text("access"), instrument: text("instrument"), direction: text("direction"), timeframe: text("timeframe") };
     }
   }
   return null;
+}
+async function liveSignal(id) {
+  const s = await postedSignal(id);
+  return s && s.access === "premium" ? { id, name: [s.instrument, s.direction, s.timeframe].filter(Boolean).join(" · ") } : null;
 }
 
 /* Prices come from content.js, the same file the page uses, so a visitor
