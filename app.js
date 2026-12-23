@@ -115,7 +115,10 @@
     { code: "D1", tv: "D", name: "Daily" },
     { code: "W1", tv: "W", name: "Weekly" }
   ];
-  let current = INSTRUMENTS[0], tf = TIMEFRAMES[1];
+  /* index.html?chart=XAUUSD&tf=H4 opens straight into the big chart (used by "Open in new tab") */
+  const chartQuery = new URLSearchParams(location.search);
+  let current = INSTRUMENTS.find((i) => i.code === chartQuery.get("chart")) || INSTRUMENTS[0];
+  let tf = TIMEFRAMES.find((t) => t.code === chartQuery.get("tf")) || TIMEFRAMES[1];
 
   function embed(container, file, config, onFail) {
     container.innerHTML = "";
@@ -145,7 +148,7 @@
 
   /* Chips */
   const symChips = $("#symbolChips"), tfChips = $("#tfChips");
-  symChips.innerHTML = INSTRUMENTS.map((i, n) => `<button class="chip${n === 0 ? " is-active" : ""}" data-sym="${n}" role="tab">${i.label}</button>`).join("");
+  symChips.innerHTML = INSTRUMENTS.map((i, n) => `<button class="chip${i === current ? " is-active" : ""}" data-sym="${n}" role="tab">${i.label}</button>`).join("");
   tfChips.innerHTML = TIMEFRAMES.map((t, n) => `<button class="chip${t === tf ? " is-active" : ""}" data-tf="${n}" role="tab">${t.code}</button>`).join("");
   symChips.addEventListener("click", (e) => {
     const b = e.target.closest("[data-sym]"); if (!b) return;
@@ -166,6 +169,7 @@
   function loadChart() {
     $("#chartSym").textContent = current.label;
     $("#chartTf").textContent = tf.name;
+    $("#chartTab").href = `index.html?chart=${current.code}&tf=${tf.code}`;
     embed(chartEl, "embed-widget-advanced-chart.js", {
       autosize: true,
       symbol: current.tv,
@@ -189,6 +193,31 @@
     });
   }
   loadChart();
+
+  /* Full screen chart. Uses the browser's own full screen where it exists;
+     elsewhere (iPhone) the card simply fills the whole window. */
+  const chartCard = $("#chartCard"), chartFull = $("#chartFull"), chartFullLabel = $("#chartFullLabel");
+  const chartIsBig = () => chartCard.classList.contains("is-full");
+  function setBigChart(on, exitLabel) {
+    chartCard.classList.toggle("is-full", on);
+    document.documentElement.classList.toggle("chart-open", on);
+    chartFullLabel.textContent = on ? exitLabel || "Exit full screen" : "Full screen";
+    if (!on) {
+      if (new URLSearchParams(location.search).has("chart")) history.replaceState(null, "", location.pathname + "#markets");
+      chartCard.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }
+  chartFull.addEventListener("click", () => {
+    if (chartIsBig()) {
+      if (document.fullscreenElement) document.exitFullscreen(); else setBigChart(false);
+      return;
+    }
+    setBigChart(true);
+    if (chartCard.requestFullscreen) chartCard.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && chartIsBig()) setBigChart(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chartIsBig() && !document.fullscreenElement) setBigChart(false); });
+  if (chartQuery.has("chart")) setBigChart(true, "Back to website");
 
   /* ---------- My daily analysis (analysis only — no buy / sell calls) ---------- */
   function rowsHTML(rows) {

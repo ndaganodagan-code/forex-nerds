@@ -149,7 +149,7 @@
           <div class="status is-live" id="status"><span class="status__dot"></span><span id="statusText">Live</span></div>
         </div>
 
-        <div class="chart-card reveal">
+        <div class="chart-card reveal" id="chartCard">
           <div class="chart-card__bar">
             <div class="chips" id="symbolChips" role="tablist" aria-label="Instrument"></div>
             <div class="chips chips--tf" id="tfChips" role="tablist" aria-label="Timeframe"></div>
@@ -162,6 +162,13 @@
             <span class="muted small">Times shown in East Africa Time</span>
           </div>
           <div class="chart" id="chart"><div class="chart__msg" id="chartMsg">Loading live chart…</div></div>
+          <div class="chart-card__foot">
+            <button class="btn btn--sm btn--ghost" id="chartFull" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+              <span id="chartFullLabel">Full screen</span>
+            </button>
+            <a class="btn btn--sm btn--ghost" id="chartTab" href="index.html?chart=EURUSD&amp;tf=H1" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <!-- My analysis for the selected instrument -->
         <div class="ana reveal" id="ana">
