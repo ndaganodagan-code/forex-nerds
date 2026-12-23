@@ -11,7 +11,7 @@
    and may add up to 2 screenshots of other timeframes.
    The reply describes the chart, estimates the chances of each side, says
    where key levels sit so the page can draw them on the screenshot, and may
-   include an example plan (entry, stop, targets). The page checks every mark
+   include an example plan (entry, stop, targets) if the page asks for one. The page checks every mark
    and plan before showing it. Requests without a style (H4 + H1 + M15/M5)
    still work and never include a plan.
 
@@ -90,9 +90,9 @@ const STYLES = {
   scalp: { tfs: ["H1", "M15", "M5"], about: "a SCALPER, who holds trades for minutes to a few hours: tight stops just beyond the latest M5/M15 swing point and quick targets at the nearest levels" }
 };
 
-function buildRules(style, tfs) {
+function buildRules(style, tfs, wantPlan) {
   const a = tfs[0];
-  const plan = style ? `
+  const plan = wantPlan ? `
 EXAMPLE PLAN
  - The reader is ${STYLES[style].about}.
  - "plan" is an educational example, not an instruction. Give one only when the timeframes support one direction and the entry, stop and targets sit at prices you can read on the charts. Otherwise set "plan" to null. Null is a good and common answer.
@@ -114,8 +114,8 @@ DRAWING ON THE CHART
 ` : "";
   const extra = style ? `,
   "axis": [ { "tf": "${a}", "labels": [ { "price": 2650.0, "box": [112, 930, 130, 985] } ] } ],
-  "marks": [ { "tf": "${a}", "type": "line", "price": 2650.5, "price2": null, "x": null, "side": "", "label": "Range high", "note": "...", "bias": "bearish" } ],
-  "plan": { "direction": "long | short", "entry": 2640.0, "stop": 2632.0, "targets": [2650.0, 2662.0], "condition": "...", "why": "..." }` : "";
+  "marks": [ { "tf": "${a}", "type": "line", "price": 2650.5, "price2": null, "x": null, "side": "", "label": "Range high", "note": "...", "bias": "bearish" } ]${wantPlan ? `,
+  "plan": { "direction": "long | short", "entry": 2640.0, "stop": 2632.0, "targets": [2650.0, 2662.0], "condition": "...", "why": "..." }` : ""}` : "";
   return BASE_RULES + plan + drawing + `
 Reply with ONLY a JSON object, no markdown, in exactly this shape:
 {
@@ -179,6 +179,10 @@ async function callGeminiModel(model, images, prompt, rules, signal) {
     parts.push({ inline_data: { mime_type: img.type, data: img.data } });
   }
   parts.push({ text: prompt });
+  const generationConfig = { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 24000 };
+  // Gemini 3 models think at length by default, which made visitors wait over a minute
+  if (/^gemini-(3|flash)/.test(model)) generationConfig.thinkingConfig = { thinkingLevel: "low" };
+  const started = Date.now();
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     signal,
@@ -186,7 +190,7 @@ async function callGeminiModel(model, images, prompt, rules, signal) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: rules }] },
       contents: [{ role: "user", parts }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 24000 }
+      generationConfig
     })
   });
   if (!r.ok) throw fail(r.status, await r.text());
@@ -195,6 +199,7 @@ async function callGeminiModel(model, images, prompt, rules, signal) {
   if (!cand) throw fail(502, "no_candidate " + JSON.stringify(d.promptFeedback || {}).slice(0, 200));
   const text = (cand.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
   if (!text) throw fail(502, "empty_reply finishReason=" + cand.finishReason);
+  console.log("Gemini answered", model, d.modelVersion || "", `${Math.round((Date.now() - started) / 1000)}s`);
   return { text, finish: cand.finishReason };
 }
 
@@ -348,6 +353,7 @@ export default async (req) => {
   if (new Set(tfs).size !== tfs.length || !tfs.every((tf) => ALL_TFS.includes(tf)) || tfs.length > needed.length + (style ? MAX_EXTRA : 0)) {
     return json(400, { error: `Add each timeframe once, with up to ${MAX_EXTRA} extra screenshots.` }, corsOrigin);
   }
+  const wantPlan = !!style && body.plan === true;
   const order = ALL_TFS.filter((tf) => tfs.includes(tf));
   for (const img of images) {
     if (!/^image\/(jpeg|png|webp)$/.test(img.type || "") || typeof img.data !== "string") {
@@ -360,7 +366,7 @@ export default async (req) => {
   const pair = String(body.pair || "").slice(0, 20).replace(/[^\w/ .-]/g, "");
   const prompt = `Analyse these ${order.length} screenshots top-down (${order.join(" → ")})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
-  const rules = buildRules(style, order);
+  const rules = buildRules(style, order, wantPlan);
   const deadline = Date.now() + GEMINI_TOTAL_MS;
   let out = null, lastInfo = "";
   for (let attempt = 1; attempt <= 2 && !out; attempt++) {
@@ -407,6 +413,6 @@ export default async (req) => {
     bullishCase: (Array.isArray(out.bullishCase) ? out.bullishCase : []).slice(0, 3).map(String),
     bearishCase: (Array.isArray(out.bearishCase) ? out.bearishCase : []).slice(0, 3).map(String)
   };
-  if (style) Object.assign(result, { style, axis: cleanAxis(out.axis, order), marks: cleanMarks(out.marks, order), plan: cleanPlan(out.plan) });
+  if (style) Object.assign(result, { style, axis: cleanAxis(out.axis, order), marks: cleanMarks(out.marks, order), plan: wantPlan ? cleanPlan(out.plan) : null });
   return json(200, result, corsOrigin);
 };
