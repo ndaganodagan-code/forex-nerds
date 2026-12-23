@@ -19,7 +19,8 @@ export const welcomeEmail = () => ({
   title: "Your free membership is ready",
   lines: [
     "Start with the Academy. Your progress is saved, so you can carry on from any phone or computer.",
-    "Nerd Pro adds every signal and AI analysis of your own chart screenshots. You can get it on the website whenever you like."
+    "Nerd Pro adds every signal and AI analysis of your own chart screenshots. You can get it on the website whenever you like.",
+    "To make sure our emails reach you, add this address to your contacts."
   ],
   button: { text: "Start the Academy", url: `${SITE}/academy.html` }
 });

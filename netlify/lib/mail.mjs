@@ -31,7 +31,8 @@ export const unsubscribeKey = (uid) =>
   createHmac("sha256", serviceAccount().private_key).update(`unsubscribe:${uid}`).digest("base64url");
 const unsubscribeUrl = (uid) => `${SITE}/api/unsubscribe?u=${encodeURIComponent(uid)}&k=${unsubscribeKey(uid)}`;
 
-/* ---------- The look of every email ---------- */
+/* ---------- The look of every email ----------
+   Plain on purpose: with a logo, coloured header and big button, Gmail put them in Spam. */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* { subject, title, lines: [text], button: { text, url }, optOut } for one member */
@@ -41,32 +42,35 @@ function compose({ subject, title, lines, button, optOut }, to) {
   const risk = "Trading is risky. Forex Nerds content is education, not financial advice.";
   return {
     subject, off,
-    text: [hi, title, ...lines, `${button.text}: ${button.url}`, risk, why + (off ? ` Stop these emails: ${off}` : "")].join("\n\n"),
+    text: [hi, title, ...lines, `${button.text}: ${button.url}`, "Forex Nerds", risk, why + (off ? ` Stop these emails: ${off}` : "")].join("\n\n"),
     html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#eef1f3;font-family:Arial,Helvetica,sans-serif;color:#14181b">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#050607;padding:16px 24px;color:#ffffff;font-size:17px;font-weight:bold"><img src="${SITE}/assets/logo.jpg" width="36" height="36" alt="" style="border-radius:8px;vertical-align:middle;margin-right:10px">Forex Nerds</td></tr>
-<tr><td style="padding:26px 24px 8px;font-size:16px;line-height:1.55">
-<p style="margin:0 0 12px">${esc(hi)}</p>
-<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${esc(title)}</h1>
-${lines.map((l) => `<p style="margin:0 0 12px">${esc(l).replace(/\n/g, "<br>")}</p>`).join("\n")}
-<p style="margin:22px 0"><a href="${esc(button.url)}" style="display:inline-block;background:#1fdc4f;color:#04140a;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:12px">${esc(button.text)}</a></p>
-</td></tr>
-<tr><td style="padding:16px 24px 24px;border-top:1px solid #e3e7ea;font-size:12px;line-height:1.5;color:#5c666d">${esc(risk)}<br>${esc(why)}${off ? ` <a href="${esc(off)}" style="color:#5c666d">Stop these emails</a>` : ""}</td></tr>
-</table></td></tr></table></body></html>`
+<body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#14181b">
+<p>${esc(hi)}</p>
+<p><strong>${esc(title)}</strong></p>
+${lines.map((l) => `<p>${esc(l).replace(/\n/g, "<br>")}</p>`).join("\n")}
+<p><a href="${esc(button.url)}">${esc(button.text)}</a></p>
+<p>Forex Nerds</p>
+<p style="font-size:12px;color:#5c666d">${esc(risk)}<br>${esc(why)}${off ? ` <a href="${esc(off)}" style="color:#5c666d">Stop these emails</a>` : ""}</p>
+</body></html>`
   };
 }
 
 const b64 = (s) => Buffer.from(s, "utf8").toString("base64");
-const wrap = (s) => b64(s).replace(/.{76}/g, "$&\r\n");
+/* Quoted-printable: readable text, with other characters as =XX and lines under 76 letters */
+const quoted = (s) => s.split(/\r?\n/).map((l) => {
+  const units = [...Buffer.from(l, "utf8")].map((c) => ((c > 32 && c < 127 && c !== 61) || c === 32 ? String.fromCharCode(c) : `=${c.toString(16).toUpperCase().padStart(2, "0")}`));
+  if (units.at(-1) === " ") units[units.length - 1] = "=20";
+  let out = "", room = 75;
+  for (const u of units) { if (u.length > room) { out += "=\r\n"; room = 75; } out += u; room -= u.length; }
+  return out;
+}).join("\r\n");
 const header = (s) => { const t = s.replace(/[\r\n]+/g, " "); return /^[\x20-\x7e]*$/.test(t) ? t : `=?UTF-8?B?${b64(t)}?=`; };
 function message(from, to, mail) {
   const line = `fn-${randomUUID()}`;
-  const part = (type, body) => `--${line}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(body)}\r\n`;
+  const part = (type, body) => `--${line}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n${quoted(body)}\r\n`;
   return [
     `From: Forex Nerds <${from}>`, `To: <${to}>`, `Subject: ${header(mail.subject)}`,
-    `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`, `Message-ID: <${randomUUID()}@${from.split("@")[1]}>`,
+    `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,      // Gmail adds the message id
     ...(mail.off ? [`List-Unsubscribe: <${mail.off}>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click"] : []),
     "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${line}"`, "",
     part("text/plain", mail.text) + part("text/html", mail.html) + `--${line}--`
