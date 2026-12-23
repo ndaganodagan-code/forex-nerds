@@ -105,8 +105,31 @@ Use the real lower-timeframe label (M15 or M5) for the third entry. Give at most
    Each returns the model's raw text reply, or throws { status, message }. */
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
-async function callGemini(images, prompt) {
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+/* Google's models are sometimes overloaded (503), out of free quota (429) or
+   retired (404). When that happens, try the next model in this list. */
+const GEMINI_BACKUPS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+const GEMINI_TOTAL_MS = 100_000; // give up after this (Vercel allows up to 300 seconds)
+const GEMINI_MODEL_MS = 40_000;  // longest wait for one model while backups remain
+
+async function callGemini(images, prompt, deadline) {
+  const models = [...new Set([process.env.GEMINI_MODEL || "gemini-flash-latest", ...GEMINI_BACKUPS])];
+  let last;
+  for (const [i, model] of models.entries()) {
+    const left = deadline - Date.now();
+    if (last && left < 5000) break;
+    const wait = i === models.length - 1 ? left : Math.min(left, GEMINI_MODEL_MS);
+    try {
+      return await callGeminiModel(model, images, prompt, AbortSignal.timeout(Math.max(wait, 1000)));
+    } catch (e) {
+      last = e.name === "TimeoutError" ? fail(504, "timeout") : e;
+      console.warn("Gemini model failed", model, last.status, String(last.message).slice(0, 300));
+      if (![404, 429, 500, 502, 503, 504].includes(last.status)) break;
+    }
+  }
+  throw last;
+}
+
+async function callGeminiModel(model, images, prompt, signal) {
   const parts = [];
   for (const img of images) {
     parts.push({ text: `${img.tf} chart:` });
@@ -115,6 +138,7 @@ async function callGemini(images, prompt) {
   parts.push({ text: prompt });
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
+    signal,
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: RULEBOOK }] },
@@ -243,18 +267,20 @@ export default async (req) => {
   const pair = String(body.pair || "").slice(0, 20).replace(/[^\w/ .-]/g, "");
   const prompt = `Analyse these three screenshots top-down (H4 → H1 → ${lower})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
+  const deadline = Date.now() + GEMINI_TOTAL_MS;
   let out = null, lastInfo = "";
   for (let attempt = 1; attempt <= 2 && !out; attempt++) {
     const ask = attempt === 1 ? prompt : prompt + " IMPORTANT: your previous reply was not valid JSON. Reply with one complete, valid JSON object only — keep every text field short.";
     let reply;
     try {
-      reply = await provider(ordered, ask);
+      reply = await provider(ordered, ask, deadline);
     } catch (e) {
       console.error("AI provider error", e.status, String(e.message).slice(0, 1500));
       if (e.status === 429) return json(429, { error: "The free analysis limit is busy right now — please try again in a minute.", code: "rate_limited" }, corsOrigin);
-      if (e.status === 400 || e.status === 404) return json(502, { error: "The analysis service rejected the request. Check the model name / API key in Netlify.", code: `provider_${e.status}` }, corsOrigin);
-      if (e.status === 401 || e.status === 403) return json(502, { error: "The API key was refused. Check the key in Netlify's environment variables.", code: `provider_${e.status}` }, corsOrigin);
-      return json(502, { error: "The analysis service had a problem. Please try again.", code: String(e.message).slice(0, 40) }, corsOrigin);
+      if (e.status === 400 || e.status === 404) return json(502, { error: "The analysis service rejected the request. Check the model name and API key.", code: `provider_${e.status}` }, corsOrigin);
+      if (e.status === 401 || e.status === 403) return json(502, { error: "The API key was refused. Check the key in the environment variables.", code: `provider_${e.status}` }, corsOrigin);
+      if (e.status === 503 || e.status === 504) return json(503, { error: "The AI is very busy right now. Your screenshots are still here, so please try again in a minute.", code: "busy" }, corsOrigin);
+      return json(502, { error: "The analysis service had a problem. Please try again.", code: `provider_${e.status || "error"}` }, corsOrigin);
     }
     try {
       out = parseReply(reply.text);
