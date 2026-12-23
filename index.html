@@ -36,17 +36,19 @@
       </a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
         <a href="#markets">Markets</a>
+        <a href="#news">News</a>
         <a href="#setups">Setups</a>
-        <a href="#academy">Academy</a>
+        <a href="academy.html">Academy</a>
         <a href="#membership">Membership</a>
         <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
         <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary nav__cta-mobile">Open account</a>
       </nav>
       <div class="nav__right">
         <button class="bell" id="bell" data-access aria-label="Nerd Pro signals" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell__dot"></span></button>
         <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--sm btn--ghost hide-sm">Copy my trades</a>
         <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary hide-sm">Open account</a>
-        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -166,7 +168,7 @@
         <div class="ana reveal" id="ana">
           <div class="ana__head">
             <div>
-              <p class="eyebrow">My analysis</p>
+              <p class="eyebrow">My daily analysis</p>
               <h3 id="anaTitle">EUR/USD</h3>
             </div>
             <div class="ana__actions">
@@ -179,10 +181,15 @@
           </div>
           <table class="ana__table">
             <thead>
-              <tr><th>Timeframe</th><th>Analysis</th><th>Buying vs selling</th><th>My opinion</th></tr>
+              <tr><th>Analysis</th><th>Key levels</th></tr>
             </thead>
             <tbody id="anaBody"></tbody>
           </table>
+          <figure class="ana__chart" id="anaChart" hidden>
+            <a id="anaChartLink" href="#" target="_blank" rel="noopener" title="Open full size"><img id="anaChartImg" alt="" loading="lazy" /></a>
+            <figcaption class="muted small" id="anaChartCap"></figcaption>
+          </figure>
+          <p class="ana__note">Analysis only — this is how I'm reading the chart, not a buy or sell call. Always wait for your own confirmation and manage your risk.</p>
         </div>
 
         <!-- ⚡ Auto analysis: upload screenshots -->
@@ -286,6 +293,44 @@
     </section>
 
     <!-- ================= SETUPS ================= -->
+    <!-- ================= LIVE NEWS ================= -->
+    <section class="section" id="news">
+      <div class="wrap">
+        <div class="section__head section__head--row reveal">
+          <div>
+            <p class="eyebrow">Market news</p>
+            <h2>What's moving the markets</h2>
+          </div>
+          <div class="status is-live"><span class="status__dot"></span><span>Live</span></div>
+        </div>
+
+        <div class="news reveal">
+          <div class="news__bar">
+            <div class="seg" role="tablist" aria-label="News view">
+              <button class="seg__btn is-on" role="tab" data-news-tab="headlines">📰 Headlines</button>
+              <button class="seg__btn" role="tab" data-news-tab="calendar">📅 Calendar</button>
+            </div>
+            <div class="chips" id="newsFilters" aria-label="Filter headlines">
+              <button class="chip is-active" data-feed="market">All forex</button>
+              <button class="chip" data-feed="OANDA:XAUUSD">Gold</button>
+              <button class="chip" data-feed="FX:EURUSD">EUR/USD</button>
+              <button class="chip" data-feed="FX:GBPUSD">GBP/USD</button>
+              <button class="chip" data-feed="FX:USDJPY">USD/JPY</button>
+            </div>
+            <label class="switch" id="impactSwitch" hidden>
+              <input type="checkbox" id="highImpact" checked />
+              <span class="switch__track"><span class="switch__dot"></span></span>
+              <span>High impact only</span>
+            </label>
+          </div>
+
+          <div class="news__panel" id="newsHeadlines"><div class="chart__msg">Loading live headlines…</div></div>
+          <div class="news__panel" id="newsCalendar" hidden><div class="chart__msg">Loading calendar…</div></div>
+        </div>
+        <p class="muted small center">Headlines and calendar by TradingView. Times shown in your local time. High-impact releases can move prices fast — take care trading around them.</p>
+      </div>
+    </section>
+
     <section class="section" id="setups">
       <div class="wrap">
         <div class="section__head reveal">
@@ -356,13 +401,13 @@
         <div class="academy__copy reveal">
           <p class="eyebrow">Forex Academy</p>
           <h2>Learn at your own pace</h2>
-          <p class="muted">Short, practical lessons. No fluff, no get-rich-quick promises.</p>
+          <p class="muted">10 short modules in the right order, with summaries, diagrams, quizzes and a searchable glossary. No fluff, no get-rich-quick promises.</p>
           <ul class="courses">
-            <li><span class="course__lvl">Beginner</span><div><strong>Forex foundations</strong><span class="muted small">Pips, lots, leverage and your first trade plan</span></div></li>
-            <li><span class="course__lvl">Intermediate</span><div><strong>Market structure &amp; SMC</strong><span class="muted small">Liquidity, order blocks and breaks of structure</span></div></li>
-            <li><span class="course__lvl course__lvl--pro">Nerd Pro</span><div><strong>The CRT model</strong><span class="muted small">Full walkthrough of how setups are built</span></div></li>
+            <li><span class="course__lvl">Beginner</span><div><strong>Foundations, charts, price action &amp; risk</strong><span class="muted small">Pips, lots, candles, support &amp; resistance, position sizing</span></div></li>
+            <li><span class="course__lvl">Intermediate</span><div><strong>Indicators, top-down analysis &amp; SMC</strong><span class="muted small">Sessions in Uganda time, liquidity, BOS/CHOCH, order blocks, FVGs</span></div></li>
+            <li><span class="course__lvl course__lvl--pro">Advanced</span><div><strong>The CRT model on Gold</strong><span class="muted small">The full Nerd Pro method, plus your plan, journal and mindset</span></div></li>
           </ul>
-          <a href="#membership" class="btn btn--ghost">See membership →</a>
+          <a href="academy.html" class="btn btn--primary">Open the Academy →</a>
         </div>
       </div>
     </section>
@@ -419,6 +464,83 @@
       </div>
     </section>
 
+    <!-- ================= CONTACT + FEEDBACK ================= -->
+    <section class="section" id="contact">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <p class="eyebrow">Contact</p>
+          <h2>Talk to Notoriety</h2>
+          <p class="muted">Questions about signals, copy trading or your account? Reach out, or send feedback below.</p>
+        </div>
+
+        <div class="contact">
+          <!-- Direct contacts -->
+          <div class="contact__card reveal">
+            <h3>Reach me directly</h3>
+            <p class="muted small">Tap any option to open a chat.</p>
+            <div class="clinks">
+              <a class="clink clink--wa" id="cWa" href="https://wa.me/256779652060" target="_blank" rel="noopener">
+                <span class="clink__ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.5 12.4c-.2.7-1.4 1.3-2 1.4-.6.1-1.1.3-3.6-.7-3-1.3-5-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.7-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5l.9 2.2c.1.1.1.3 0 .5-.1.2-.1.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.4 2.4 1.5.3.1.4.1.6-.1.1-.2.7-.9.9-1.2.2-.2.4-.2.7-.1.3.1 1.7.9 2 1 .3.1.5.2.6.4 0 .1 0 .7-.2 1.4z"/></svg></span>
+                <span><small>WhatsApp</small><strong id="cWaText">+256 779 652 060</strong></span>
+              </a>
+              <a class="clink clink--mail" id="cMail" href="mailto:forexnerdsbynotoriety@gmail.com">
+                <span class="clink__ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/></svg></span>
+                <span><small>Email</small><strong id="cMailText">forexnerdsbynotoriety@gmail.com</strong></span>
+              </a>
+              <a class="clink clink--tg" id="cTg" href="https://t.me/forexnerdsbynotoriety" target="_blank" rel="noopener">
+                <span class="clink__ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></span>
+                <span><small>Telegram</small><strong id="cTgText">@forexnerdsbynotoriety</strong></span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Feedback form -->
+          <form class="contact__card fb reveal" id="fbForm" novalidate>
+            <h3>Send feedback</h3>
+            <p class="muted small">Suggestions, issues or wins — I read everything. Choose how you'd like to send it.</p>
+
+            <div class="fb__row">
+              <label class="fb__field">
+                <span class="fb__label">Your name</span>
+                <input id="fbName" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Brian" />
+              </label>
+              <label class="fb__field">
+                <span class="fb__label">Topic</span>
+                <select id="fbTopic">
+                  <option>General feedback</option>
+                  <option>Nerd Pro signals</option>
+                  <option>Copy trading</option>
+                  <option>Weekly setups</option>
+                  <option>Website issue</option>
+                  <option>Suggestion</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="fb__field">
+              <span class="fb__label">Message</span>
+              <textarea id="fbMsg" rows="5" maxlength="1500" placeholder="Write your feedback here…"></textarea>
+            </label>
+
+            <fieldset class="fb__field">
+              <legend class="fb__label">How should we send it?</legend>
+              <div class="fb__channels">
+                <input type="radio" name="fbChannel" id="fbWa" value="whatsapp" checked />
+                <label class="fb__chan fb__chan--wa" for="fbWa">WhatsApp</label>
+                <input type="radio" name="fbChannel" id="fbMail" value="email" />
+                <label class="fb__chan fb__chan--mail" for="fbMail">Email</label>
+                <input type="radio" name="fbChannel" id="fbTg" value="telegram" />
+                <label class="fb__chan fb__chan--tg" for="fbTg">Telegram</label>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn--primary btn--block btn--lg" id="fbSend">Send via WhatsApp</button>
+            <p class="muted small center" id="fbHint">WhatsApp opens with your message ready — just tap send.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FINAL CTA ================= -->
     <section class="cta-band">
       <div class="cta-band__bg"><img src="assets/market-board.jpg" alt="" loading="lazy" /></div>
@@ -439,7 +561,7 @@
       <div class="footer__top">
         <a href="#top" class="brand"><img src="assets/logo.jpg" alt="Notoriety logo" /><span class="brand__text">Forex Nerds<small>by Notoriety</small></span></a>
         <nav class="footer__links" aria-label="Footer">
-          <a href="#markets">Markets</a><a href="#setups">Setups</a><a href="#academy">Academy</a><a href="#membership">Membership</a><a href="#faq">FAQ</a>
+          <a href="#markets">Markets</a><a href="#setups">Setups</a><a href="academy.html">Academy</a><a href="#membership">Membership</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
         </nav>
         <div class="socials" id="socials"></div>
       </div>
@@ -503,5 +625,9 @@
 
   <script src="content.js"></script>
   <script src="app.js"></script>
+  <script src="news.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>

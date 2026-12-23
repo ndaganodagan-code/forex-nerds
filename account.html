@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My account — Forex Nerds by Notoriety</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#050607" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="members.css" />
+</head>
+<body class="mem-body">
+
+  <header class="nav" id="top">
+    <div class="wrap nav__inner">
+      <a href="index.html" class="brand" aria-label="Forex Nerds home">
+        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <span class="brand__text">Forex Nerds<small>Members</small></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html#markets">Markets</a>
+        <a href="index.html#setups">Setups</a>
+        <a href="academy.html">Academy</a>
+        <a href="index.html#membership">Membership</a>
+      </nav>
+      <div class="nav__right">
+        <a href="index.html" class="btn btn--sm btn--ghost hide-sm">← Back to site</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mem">
+    <div class="wrap mem__wrap">
+
+      <!-- Loading -->
+      <div class="mem-loading" id="vLoading"><span class="spin"></span></div>
+
+      <!-- Not set up yet -->
+      <section class="mem-card mem-card--narrow" id="vOff" hidden>
+        <h1>Member accounts are coming soon</h1>
+        <p class="muted">You'll soon be able to create a free account to save your Academy progress and manage Nerd Pro.</p>
+        <a href="index.html" class="btn btn--ghost">← Back to the site</a>
+      </section>
+
+      <!-- Log in / sign up -->
+      <section class="mem-card mem-card--narrow" id="vAuth" hidden>
+        <div class="mem-head">
+          <img src="assets/logo.jpg" alt="" class="mem-logo" />
+          <h1 id="authTitle">Welcome back</h1>
+          <p class="muted" id="authSub">Log in to see your Academy progress and Nerd Pro status.</p>
+        </div>
+
+        <div class="seg mem-tabs" role="tablist">
+          <button class="seg__btn is-on" data-tab="login" role="tab">Log in</button>
+          <button class="seg__btn" data-tab="signup" role="tab">Create account</button>
+        </div>
+
+        <form class="mem-form" id="fLogin" novalidate>
+          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
+          <label class="mfield"><span>Password</span>
+            <span class="pw"><input type="password" name="password" autocomplete="current-password" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
+          </label>
+          <button type="button" class="linkish" data-show="forgot">Forgot password?</button>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">Log in</button>
+        </form>
+
+        <form class="mem-form" id="fSignup" novalidate hidden>
+          <label class="mfield"><span>Full name</span><input type="text" name="full_name" autocomplete="name" maxlength="80" required /></label>
+          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
+          <label class="mfield"><span>Password <em>(at least 8 characters)</em></span>
+            <span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
+          </label>
+          <label class="mfield"><span>Country</span>
+            <select name="country">
+              <option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option>
+              <option>South Sudan</option><option>Nigeria</option><option>South Africa</option><option>Other</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="terms" required /><span>I understand trading is risky and Forex Nerds content is education, not financial advice.</span></label>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">Create free account</button>
+        </form>
+
+        <form class="mem-form" id="fForgot" novalidate hidden>
+          <p class="muted small">Enter your email and we'll send you a link to set a new password.</p>
+          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">Send reset link</button>
+          <button type="button" class="linkish" data-show="login">← Back to log in</button>
+        </form>
+      </section>
+
+      <!-- Set a new password (from the email link) -->
+      <section class="mem-card mem-card--narrow" id="vReset" hidden>
+        <h1>Set a new password</h1>
+        <form class="mem-form" id="fReset" novalidate>
+          <label class="mfield"><span>New password <em>(at least 8 characters)</em></span>
+            <span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
+          </label>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit">Save new password</button>
+        </form>
+      </section>
+
+      <!-- Check your email -->
+      <section class="mem-card mem-card--narrow mem-center" id="vCheck" hidden>
+        <div class="big-icon">✉️</div>
+        <h1>Check your email</h1>
+        <p class="muted" id="checkText">We've sent you a link to confirm your account. Open it on this device to finish signing up.</p>
+        <button class="btn btn--ghost" data-go-login>Back to log in</button>
+      </section>
+
+      <!-- Dashboard -->
+      <section class="dash" id="vDash" hidden>
+        <div class="dash__top">
+          <div>
+            <p class="eyebrow">My account</p>
+            <h1>Hi, <span id="dName">there</span> 👋</h1>
+            <p class="muted small" id="dEmail"></p>
+          </div>
+          <div class="dash__actions">
+            <a href="admin.html" class="btn btn--sm btn--gold" id="dAdmin" hidden>Admin</a>
+            <button class="btn btn--sm btn--ghost" id="dLogout">Log out</button>
+          </div>
+        </div>
+
+        <div class="dash__grid">
+          <!-- Plan -->
+          <article class="mem-card plan-card" id="planCard">
+            <span class="pill" id="planPill">Free member</span>
+            <h2 id="planTitle">Free plan</h2>
+            <p class="muted" id="planText"></p>
+            <ul class="plan__list" id="planList"></ul>
+            <a class="btn btn--block" id="planBtn" href="#">Upgrade</a>
+          </article>
+
+          <!-- Academy -->
+          <article class="mem-card prog-card">
+            <div class="prog-card__head">
+              <div><h2>Academy progress</h2><p class="muted small" id="progText"></p></div>
+              <div class="ring" id="progRing" style="--p:0"><span id="progPct">0%</span></div>
+            </div>
+            <ol class="mods" id="modList"></ol>
+            <a class="btn btn--ghost btn--block" id="continueBtn" href="academy.html">Continue learning →</a>
+          </article>
+        </div>
+
+        <!-- Profile -->
+        <article class="mem-card">
+          <h2>Profile</h2>
+          <form class="mem-form mem-form--row" id="fProfile" novalidate>
+            <label class="mfield"><span>Full name</span><input type="text" name="full_name" maxlength="80" /></label>
+            <label class="mfield"><span>Country</span><input type="text" name="country" maxlength="60" /></label>
+            <button class="btn btn--ghost" type="submit">Save</button>
+          </form>
+          <p class="muted small" id="memberSince"></p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="content.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

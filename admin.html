@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Forex Nerds by Notoriety</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#050607" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="members.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="mem-body">
+
+  <header class="nav" id="top">
+    <div class="wrap nav__inner">
+      <a href="index.html" class="brand" aria-label="Forex Nerds home">
+        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <span class="brand__text">Forex Nerds<small>Admin</small></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html">Website</a>
+        <a href="academy.html">Academy</a>
+        <a href="account.html">My account</a>
+      </nav>
+      <div class="nav__right">
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mem">
+    <div class="wrap mem__wrap">
+      <div class="mem-loading" id="vLoading"><span class="spin"></span></div>
+
+      <section class="mem-card mem-card--narrow mem-center" id="vDenied" hidden>
+        <div class="big-icon">🔒</div>
+        <h1 id="deniedTitle">Admins only</h1>
+        <p class="muted" id="deniedText">This page is only for the Forex Nerds team.</p>
+        <a href="account.html" class="btn btn--ghost" id="deniedBtn">Go to my account</a>
+      </section>
+
+      <section class="adm" id="vAdmin" hidden>
+        <div class="adm__top">
+          <div>
+            <p class="eyebrow">Admin</p>
+            <h1>Members</h1>
+          </div>
+          <div class="adm__actions">
+            <button class="btn btn--sm btn--ghost" id="btnRefresh">↻ Refresh</button>
+            <button class="btn btn--sm btn--ghost" id="btnCsv">⬇ Download CSV</button>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="adm__bar">
+          <input class="mfield-input adm__search" id="search" type="search" placeholder="Search name, email or country…" autocomplete="off" />
+          <div class="seg" id="filters" role="tablist">
+            <button class="seg__btn is-on" data-f="all">All</button>
+            <button class="seg__btn" data-f="pro">Nerd Pro</button>
+            <button class="seg__btn" data-f="free">Free</button>
+            <button class="seg__btn" data-f="soon">Ending soon</button>
+            <button class="seg__btn" data-f="ended">Ended</button>
+          </div>
+        </div>
+
+        <div class="mtable" id="members" role="table" aria-label="Members"></div>
+        <p class="muted small center" id="countText"></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Change plan dialog -->
+  <div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <button class="modal__x" data-close aria-label="Close">×</button>
+      <div class="pstep">
+        <span class="pill pill--gold">Nerd Pro</span>
+        <h3 id="pmTitle">Upgrade member</h3>
+        <p class="muted small" id="pmWho"></p>
+        <p class="pstep__label" id="pmLabel">How long?</p>
+        <div class="durs" id="pmDurs">
+          <button class="dur" data-days="7">1 week</button>
+          <button class="dur is-on" data-days="30">1 month</button>
+          <button class="dur" data-days="90">3 months</button>
+          <button class="dur" data-days="365">1 year</button>
+          <button class="dur" data-days="">No end date</button>
+        </div>
+        <p class="muted small" id="pmUntil"></p>
+        <button class="btn btn--gold btn--block btn--lg" id="pmSave">Upgrade to Nerd Pro</button>
+        <button class="btn btn--ghost btn--block" id="pmEnd" hidden>End Nerd Pro now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="content.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

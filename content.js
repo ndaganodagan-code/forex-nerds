@@ -15,11 +15,19 @@ window.FN = {
     copyTrading: "https://my.hfm.com/en/copy-trading/provider-details?provider=147068614",
     openAccount: "https://www.hfm.com/sv/en/?refid=30607550",
     // Optional: add your social / contact links (leave "" to hide)
-    whatsapp: "",   // e.g. "https://wa.me/2567XXXXXXXX"
-    telegram: "",   // e.g. "https://t.me/yourchannel"
+    whatsapp: "https://wa.me/256779652060",
+    telegram: "https://t.me/forexnerdsbynotoriety",
     instagram: "",
     tiktok: "",
-    email: ""       // e.g. "hello@forexnerds.com"
+    email: "forexnerdsbynotoriety@gmail.com"
+  },
+
+  /* ---------- Contact details (shown in the "Contact" section) ---------- */
+  contact: {
+    whatsappNumber: "256779652060",          // digits only, with country code
+    whatsappDisplay: "+256 779 652 060",
+    email: "forexnerdsbynotoriety@gmail.com",
+    telegramHandle: "forexnerdsbynotoriety"  // without the @
   },
 
   /* ---------- This week's labels ---------- */
@@ -68,42 +76,45 @@ window.FN = {
     }
   ],
 
-  /* ---------- My analysis per instrument (table under the chart) ----------
-     One entry per instrument. Each can have one or more rows.
-       timeframe: "H4", "H1", "D1"…
-       analysis:  your reasoning (keep it short)
-       buy / sell: percentages — should add up to 100
-       opinion:   "Buy", "Sell" or "Wait"
+  /* ---------- My DAILY analysis (table under the chart) ----------
+     Update this every day. It's analysis only — no buy / sell calls.
+     One entry per instrument. Each can have one or more rows:
+       analysis:  what you see on the chart (structure, liquidity, ranges…)
+       levels:    optional — key levels to watch, e.g. "2,650 · 2,632 · 2,610"
+     Optional per instrument:
+       chart:        your marked-up screenshot. Put the image in assets/analysis/
+                     and write its path, e.g. "assets/analysis/xauusd.png"
+       chartCaption: a short line under the image
      Set sample:true to show a "Sample" badge until you write your own. */
   instrumentAnalysis: {
-    EURUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Price swept last week's low and closed back inside the range. Watching for a break of structure above 1.0550.", buy: 62, sell: 38, opinion: "Buy" },
-      { timeframe: "H1", analysis: "Pullback into a bullish order block. Wait for confirmation before entry.", buy: 55, sell: 45, opinion: "Wait" }
+    EURUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Price swept last week's low and closed back inside the range. 1.0550 is the swing high that decides the next leg.", levels: "1.0550 · 1.0500 · 1.0460" },
+      { analysis: "Pulling back into an order block from the last push up. Structure is mixed for now.", levels: "1.0510 · 1.0485" }
     ]},
-    GBPUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Higher lows holding. Liquidity resting above the Asian high.", buy: 58, sell: 42, opinion: "Buy" }
+    GBPUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Higher lows still holding. Liquidity is resting above the Asian high.", levels: "1.2700 · 1.2640" }
     ]},
-    USDJPY: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Rejected from a premium zone. Bearish CRT candle formed on the daily.", buy: 35, sell: 65, opinion: "Sell" }
+    USDJPY: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Rejected from a premium zone, and a CRT candle formed on the daily. Watching how price reacts at equilibrium.", levels: "155.00 · 153.20 · 151.40" }
     ]},
-    XAUUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Ranging between key levels. Waiting for a sweep of either side.", buy: 50, sell: 50, opinion: "Wait" },
-      { timeframe: "D1", analysis: "Overall trend still bullish — favour buys from discount.", buy: 68, sell: 32, opinion: "Buy" }
+    XAUUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Overall trend is still up. Price is trading in the middle of last week's range.", levels: "2,700 · 2,650 · 2,600" },
+      { analysis: "Ranging between key levels with equal highs above and equal lows below — liquidity on both sides.", levels: "2,668 · 2,645 · 2,622" }
     ]},
-    USDCHF: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Lower highs forming. Bearish while below the last swing high.", buy: 40, sell: 60, opinion: "Sell" }
+    USDCHF: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Lower highs forming. The last swing high is the level that would change the structure.", levels: "0.8860 · 0.8790" }
     ]},
-    AUDUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Choppy structure. No clear edge this week.", buy: 48, sell: 52, opinion: "Wait" }
+    AUDUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Choppy, overlapping candles. No clean structure this week.", levels: "0.6560 · 0.6500" }
     ]},
-    NZDUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Following AUD. Bearish bias below the weekly open.", buy: 42, sell: 58, opinion: "Sell" }
+    NZDUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Moving with AUD. Price is below the weekly open.", levels: "0.5900 · 0.5850" }
     ]},
-    USDCAD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Break of structure to the upside. Looking for a retest.", buy: 60, sell: 40, opinion: "Buy" }
+    USDCAD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Break of structure to the upside. Price is now pulling back toward the broken level.", levels: "1.4050 · 1.3980" }
     ]},
-    XAGUSD: { updated: "24 Nov 2026", sample: true, rows: [
-      { timeframe: "H4", analysis: "Tracking gold. Wait for a clean range break.", buy: 52, sell: 48, opinion: "Wait" }
+    XAGUSD: { updated: "25 Nov 2026", sample: true, rows: [
+      { analysis: "Tracking Gold. Range is tightening.", levels: "31.80 · 30.90" }
     ]}
   },
 

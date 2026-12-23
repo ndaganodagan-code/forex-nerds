@@ -1,0 +1,59 @@
+/* Forex Nerds — admin page */
+.adm { width: 100%; display: flex; flex-direction: column; gap: 20px; }
+.adm__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.adm__top .eyebrow { margin-bottom: 6px; }
+.adm__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.stat { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.stat__v { font-family: var(--head); font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.stat__l { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.stat--gold { border-color: rgba(255,207,90,.35); } .stat--gold .stat__v { color: var(--gold); }
+.stat--green .stat__v { color: var(--green); }
+.stat--red { border-color: rgba(255,59,59,.35); } .stat--red .stat__v { color: var(--red); }
+
+.adm__bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.adm__search { flex: 1; min-width: 220px; max-width: 420px; }
+.adm__bar .seg { margin: 0; flex-wrap: wrap; }
+
+.mtable { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.mrow { display: grid; grid-template-columns: 2.2fr 1.5fr 1.1fr .9fr .9fr auto; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); font-size: .88rem; }
+.mrow:first-child { border-top: 0; }
+.mrow--head { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.02); }
+.mrow:not(.mrow--head):hover { background: rgba(255,255,255,.02); }
+.mrow small { display: block; color: var(--muted); font-size: .78rem; margin-top: 3px; }
+.mrow small.down { color: var(--red); }
+.mrow__who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mrow__who > span:last-child { min-width: 0; }
+.mrow__who strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow__who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow .acct-av { flex: none; }
+.mrow .acct-av.is-pro { background: var(--gold); color: #1a1200; }
+.tag { font-style: normal; font-size: .6rem; font-weight: 800; letter-spacing: .1em; color: var(--green); border: 1px solid rgba(31,220,79,.4); border-radius: 99px; padding: 1px 6px; vertical-align: middle; }
+.mrow__prog { cursor: help; }
+.pbar { display: block; height: 8px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.pbar span { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.mrow__act { justify-self: end; }
+.mtable__empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+
+.durs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.dur { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--text); font: 700 .9rem var(--body); cursor: pointer; }
+.dur:last-child { grid-column: 1 / -1; }
+.dur.is-on { border-color: var(--gold); background: rgba(255,207,90,.1); color: var(--gold); }
+
+@media (max-width: 1100px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px) {
+  .mrow--head { display: none; }
+  .mrow { grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 16px; }
+  .mrow__who { grid-column: 1 / -1; }
+  .mrow [data-l]::before { content: attr(data-l); display: block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .mrow__act { grid-column: 1 / -1; justify-self: stretch; }
+  .mrow__act .btn { width: 100%; }
+  .adm__search { max-width: none; }
+}
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat__v { font-size: 1.5rem; } }
+@media (max-width: 860px) {
+  .adm__bar .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  .adm__bar .seg::-webkit-scrollbar { display: none; }
+  .adm__bar .seg__btn { white-space: nowrap; flex: none; }
+}

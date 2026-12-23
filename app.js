@@ -24,6 +24,11 @@
     links.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false");
   }));
 
+  const closeNav = () => { links.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Open menu"); };
+  toggle.addEventListener("click", () => toggle.setAttribute("aria-label", links.classList.contains("is-open") ? "Close menu" : "Open menu"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("is-open")) { closeNav(); toggle.focus(); } });
+  document.addEventListener("click", (e) => { if (links.classList.contains("is-open") && !links.contains(e.target) && !toggle.contains(e.target)) closeNav(); });
+  window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
   /* ---------- Socials ---------- */
   const socialNames = { whatsapp: "WhatsApp", telegram: "Telegram", instagram: "Instagram", tiktok: "TikTok", email: "Email" };
   const soc = $("#socials");
@@ -185,26 +190,12 @@
   }
   loadChart();
 
-  /* ---------- Analysis tables (My analysis + Auto analysis share one row style) ---------- */
-  function rowsHTML(rows, opinionLabel) {
-    return rows.map((r) => {
-      const buy = Math.max(0, Math.min(100, Number(r.buy) || 0));
-      const sell = r.sell != null ? Math.max(0, Math.min(100, Number(r.sell) || 0)) : 100 - buy;
-      const op = String(r.opinion || "Wait").toLowerCase();
-      const cls = op === "buy" ? "op--buy" : op === "sell" ? "op--sell" : "op--wait";
-      const icon = op === "buy" ? "▲" : op === "sell" ? "▼" : "●";
-      return `<tr>
-        <td data-label="Timeframe"><span class="pill">${esc(r.timeframe || "—")}</span></td>
+  /* ---------- My daily analysis (analysis only — no buy / sell calls) ---------- */
+  function rowsHTML(rows) {
+    return rows.map((r) => `<tr>
         <td data-label="Analysis" class="ana__text">${esc(r.analysis)}</td>
-        <td data-label="Buying vs selling">
-          <div class="meter" role="img" aria-label="${buy}% buying, ${sell}% selling">
-            <div class="meter__bar"><span class="meter__buy" style="width:${buy}%"></span><span class="meter__sell" style="width:${sell}%"></span></div>
-            <div class="meter__nums"><span class="up">Buy ${buy}%</span><span class="down">Sell ${sell}%</span></div>
-          </div>
-        </td>
-        <td data-label="${opinionLabel}"><span class="op ${cls}">${icon} ${esc(r.opinion || "Wait")}</span></td>
-      </tr>`;
-    }).join("");
+        <td data-label="Key levels" class="ana__levels">${r.levels ? esc(r.levels) : '<span class="muted">—</span>'}</td>
+      </tr>`).join("");
   }
 
   function renderAnalysis() {
@@ -213,8 +204,21 @@
     $("#anaUpdated").textContent = data && data.updated ? "Updated " + data.updated : "";
     const rows = (data && data.rows) || [];
     $("#anaBody").innerHTML = rows.length
-      ? rowsHTML(rows, "My opinion")
-      : `<tr><td colspan="4" class="ana__empty">No analysis for ${esc(current.label)} yet — check back soon.</td></tr>`;
+      ? rowsHTML(rows)
+      : `<tr><td colspan="2" class="ana__empty">No analysis for ${esc(current.label)} today — check back soon.</td></tr>`;
+
+    const fig = $("#anaChart");
+    if (data && data.chart) {
+      $("#anaChartImg").onerror = () => { fig.hidden = true; };
+      $("#anaChartImg").src = data.chart;
+      $("#anaChartImg").alt = current.label + " chart analysis";
+      $("#anaChartLink").href = data.chart;
+      $("#anaChartCap").textContent = data.chartCaption || "My marked-up chart · tap to open full size";
+      fig.hidden = false;
+    } else {
+      fig.hidden = true;
+      $("#anaChartImg").removeAttribute("src");
+    }
   }
   renderAnalysis();
 
@@ -528,4 +532,94 @@
       const old = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = old), 1500);
     }
   }));
+})();
+
+/* =========================================================
+   CONTACT + FEEDBACK — send via WhatsApp, Email or Telegram
+   ========================================================= */
+(function () {
+  "use strict";
+  const C = window.FN || {};
+  const K = C.contact || {};
+  const $ = (s, el = document) => el.querySelector(s);
+  const form = $("#fbForm");
+  if (!form) return;
+
+  const waNum = String(K.whatsappNumber || "256779652060").replace(/\D/g, "");
+  const email = K.email || "forexnerdsbynotoriety@gmail.com";
+  const tgHandle = String(K.telegramHandle || "forexnerdsbynotoriety").replace(/^@/, "");
+
+  /* Fill the contact cards from content.js */
+  $("#cWa").href = "https://wa.me/" + waNum;
+  $("#cWaText").textContent = K.whatsappDisplay || "+" + waNum;
+  $("#cMail").href = "mailto:" + email;
+  $("#cMailText").textContent = email;
+  $("#cTg").href = "https://t.me/" + tgHandle;
+  $("#cTgText").textContent = "@" + tgHandle;
+
+  const CH = {
+    whatsapp: { label: "WhatsApp", btn: "btn--wa",   hint: "WhatsApp opens with your message ready — just tap send." },
+    email:    { label: "Email",    btn: "btn--mail", hint: "Your email app opens with the message ready — just hit send." },
+    telegram: { label: "Telegram", btn: "btn--tg",   hint: "We copy your message, then open Telegram — paste it and send." }
+  };
+  const btn = $("#fbSend"), hint = $("#fbHint");
+  const channel = () => (form.querySelector('input[name="fbChannel"]:checked') || {}).value || "whatsapp";
+
+  function paint() {
+    const c = CH[channel()];
+    btn.textContent = "Send via " + c.label;
+    btn.classList.remove("btn--primary", "btn--wa", "btn--mail", "btn--tg");
+    btn.classList.add(c.btn);
+    hint.textContent = c.hint;
+  }
+  form.querySelectorAll('input[name="fbChannel"]').forEach((r) => r.addEventListener("change", paint));
+  paint();
+
+  const toastEl = $("#toast"); let t;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg; toastEl.classList.add("is-on");
+    clearTimeout(t); t = setTimeout(() => toastEl.classList.remove("is-on"), 3200);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch {}
+      ta.remove(); return ok;
+    }
+  }
+
+  const msgEl = $("#fbMsg");
+  msgEl.addEventListener("input", () => msgEl.classList.remove("is-bad"));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#fbName").value.trim();
+    const topic = $("#fbTopic").value;
+    const msg = msgEl.value.trim();
+    if (!msg) { msgEl.classList.add("is-bad"); msgEl.focus(); toast("Please write your feedback first"); return; }
+
+    const text = [
+      "Hi Notoriety 👋",
+      "",
+      "📝 Feedback — " + topic,
+      name ? "From: " + name : null,
+      "",
+      msg
+    ].filter((l) => l !== null).join("\n");
+
+    const ch = channel();
+    if (ch === "whatsapp") {
+      window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    } else if (ch === "email") {
+      const subject = "Forex Nerds feedback: " + topic + (name ? " — " + name : "");
+      window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+    } else {
+      const copied = await copyText(text);
+      toast(copied ? "Message copied ✓ Paste it in Telegram" : "Opening Telegram…");
+      window.open("https://t.me/" + tgHandle + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
+  });
 })();

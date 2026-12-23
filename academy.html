@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forex Nerds Academy — Course Notes by Notoriety</title>
+  <meta name="description" content="A step-by-step forex course from Forex Nerds by Notoriety: basics, charts, price action, risk management, Smart Money Concepts and the CRT model on Gold." />
+  <meta name="theme-color" content="#050607" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="academy.css" />
+</head>
+<body class="acad-body">
+
+  <!-- ================= NAV ================= -->
+  <header class="nav" id="top">
+    <div class="wrap nav__inner">
+      <a href="index.html" class="brand" aria-label="Forex Nerds home">
+        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <span class="brand__text">Forex Nerds<small>Academy</small></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html#markets">Markets</a>
+        <a href="index.html#setups">Setups</a>
+        <a href="academy.html" class="is-active">Academy</a>
+        <a href="index.html#membership">Membership</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+      <div class="nav__right">
+        <a href="index.html" class="btn btn--sm btn--ghost hide-sm">← Back to site</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="ac-hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="dot"></span> Forex Nerds Academy</p>
+      <h1>Learn forex <span class="silver">step by step.</span></h1>
+      <p class="lead">Ten short modules, in the order you should learn them — from "what is a pip?" to the CRT model on Gold. Read in order, or search any topic when you need a quick refresher.</p>
+
+      <div class="ac-search" role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="acSearch" type="search" placeholder="Search a topic — e.g. pip, order block, lot size, FVG…" autocomplete="off" aria-label="Search the course" />
+        <kbd>/</kbd>
+        <div class="ac-results" id="acResults" hidden></div>
+      </div>
+
+      <div class="ac-stats">
+        <div><strong>10</strong><span>modules</span></div>
+        <div><strong id="lessonCount">51</strong><span>lessons</span></div>
+        <div><strong id="readTime">~1 hr</strong><span>reading time</span></div>
+        <div class="ac-progress">
+          <span class="ac-progress__lbl"><strong id="progPct">0%</strong> complete <a href="account.html" class="acct-save" id="acctBadge" hidden>Log in to save your progress</a></span>
+          <span class="ac-progress__bar"><span id="progBar"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section class="ac-roadmap" id="outline">
+    <div class="wrap">
+      <div class="section__head section__head--row">
+        <div>
+          <p class="eyebrow">Course outline</p>
+          <h2>Your learning path</h2>
+        </div>
+        <div class="ac-legend">
+          <span class="lvl lvl--1">Beginner</span>
+          <span class="lvl lvl--2">Intermediate</span>
+          <span class="lvl lvl--3">Advanced</span>
+        </div>
+      </div>
+      <ol class="road" id="road"><!-- filled by script from modules --></ol>
+    </div>
+  </section>
+
+  <!-- ================= COURSE ================= -->
+  <div class="wrap ac-layout">
+
+    <!-- Sidebar -->
+    <aside class="ac-side" id="acSide" aria-label="Course contents">
+      <div class="ac-side__inner">
+        <p class="ac-side__title">Contents</p>
+        <nav id="toc"></nav>
+        <div class="ac-side__extra">
+          <a href="#cheatsheet">⚡ Cheat sheet</a>
+          <a href="#glossary">📖 Glossary</a>
+        </div>
+      </div>
+    </aside>
+    <button class="ac-tocbtn" id="tocBtn" aria-expanded="false" aria-controls="acSide">☰ Contents</button>
+
+    <main class="ac-main" id="course">
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m1" data-level="1" data-title="Forex foundations">
+        <header class="mod__head">
+          <span class="mod__num">Module 01</span>
+          <h2>Forex foundations</h2>
+          <p class="mod__why"><strong>Start here.</strong> Every other module uses these words. If you can explain a pip, a lot and a stop loss to a friend, you're ready for Module 2.</p>
+        </header>
+
+        <article class="lesson" id="m1-l1">
+          <h3>What forex is</h3>
+          <div class="tldr"><b>In short</b> Forex is the global market where currencies are exchanged. You profit by buying one currency against another and closing the trade after the price moves in your favour.</div>
+          <ul class="kp">
+            <li>It is the largest financial market in the world, with trillions of dollars changing hands every day.</li>
+            <li>There is no single building or exchange — banks, brokers, companies and traders are linked electronically.</li>
+            <li>It runs 24 hours a day from Monday morning (Asia) to Friday night (New York).</li>
+            <li>A currency's price reflects how the market sees that country's economy compared to another's: interest rates, inflation, growth and news.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m1-l2">
+          <h3>Currency pairs & how to read a quote</h3>
+          <div class="tldr"><b>In short</b> Currencies are always quoted in pairs. The first is the <em>base</em>, the second is the <em>quote</em>. The price tells you how much of the quote currency buys one unit of the base.</div>
+          <div class="eg"><b>Example</b> EUR/USD = 1.0850 means 1 euro costs 1.0850 US dollars. If you think the euro will strengthen, you <strong>buy</strong> EUR/USD. If you think it will weaken, you <strong>sell</strong>.</div>
+          <table class="tbl">
+            <tr><th>Group</th><th>What it is</th><th>Examples</th></tr>
+            <tr><td>Majors</td><td>Paired with the US dollar; most traded, lowest spreads</td><td>EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD, USD/CAD, NZD/USD</td></tr>
+            <tr><td>Crosses</td><td>Two major currencies without the USD</td><td>EUR/GBP, GBP/JPY, EUR/JPY</td></tr>
+            <tr><td>Exotics</td><td>A major against a smaller economy; wide spreads</td><td>USD/ZAR, USD/TRY</td></tr>
+            <tr><td>Metals</td><td>Gold and silver priced in dollars</td><td>XAU/USD (Gold), XAG/USD (Silver)</td></tr>
+          </table>
+          <ul class="kp">
+            <li><b>Bid</b> = the price you can sell at. <b>Ask</b> = the price you can buy at.</li>
+            <li><b>Spread</b> = Ask − Bid. It is the broker's fee built into every trade, so every trade starts slightly negative.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m1-l3">
+          <h3>Pips & pipettes (currencies and Gold)</h3>
+          <div class="tldr"><b>In short</b> A pip is the standard unit for measuring how far price moved. You need it to set your stop loss and work out your risk.</div>
+          <table class="tbl">
+            <tr><th>Instrument</th><th>1 pip</th><th>1 pipette (1/10 pip)</th><th>Example</th></tr>
+            <tr><td>Most pairs (EUR/USD)</td><td>0.0001</td><td>0.00001</td><td>1.0850 → 1.0870 = 20 pips</td></tr>
+            <tr><td>JPY pairs (USD/JPY)</td><td>0.01</td><td>0.001</td><td>150.20 → 150.50 = 30 pips</td></tr>
+            <tr><td>Gold (XAU/USD)*</td><td>$0.10</td><td>$0.01</td><td>2,630.00 → 2,631.00 = 10 pips</td></tr>
+          </table>
+          <div class="formula"><b>Gold shortcut</b> Every <strong>$1</strong> move in Gold = <strong>10 pips</strong>. Every <strong>$5</strong> = 50 pips. Every <strong>$10</strong> = 100 pips.</div>
+          <div class="eg"><b>Worked example</b> Buy Gold at 2,640.60, stop loss 2,637.60, take profit 2,650.60.<br>Stop = 2,640.60 − 2,637.60 = $3.00 = <strong>30 pips</strong>. Target = 2,650.60 − 2,640.60 = $10.00 = <strong>100 pips</strong>.</div>
+          <p class="note">*Brokers don't all count Gold pips the same way. Some call $1 a "point" or "1 pip". Always check what your platform shows before sizing a trade.</p>
+        </article>
+
+        <article class="lesson" id="m1-l4">
+          <h3>Lots, leverage & margin</h3>
+          <div class="tldr"><b>In short</b> The lot size decides how much money each pip is worth. Leverage lets you open big positions with a small deposit (margin) — it multiplies wins <em>and</em> losses.</div>
+          <table class="tbl">
+            <tr><th>Lot</th><th>Units</th><th>≈ value per pip (EUR/USD)</th><th>≈ value per pip (Gold, 100 oz)</th></tr>
+            <tr><td>Standard 1.00</td><td>100,000</td><td>$10</td><td>$10</td></tr>
+            <tr><td>Mini 0.10</td><td>10,000</td><td>$1</td><td>$1</td></tr>
+            <tr><td>Micro 0.01</td><td>1,000</td><td>$0.10</td><td>$0.10</td></tr>
+          </table>
+          <ul class="kp">
+            <li><b>Leverage 1:100</b> means $100 of your money controls a $10,000 position.</li>
+            <li><b>Margin</b> is the deposit the broker locks while a trade is open. If losses eat your free margin, you get a <b>margin call</b> and trades may be closed automatically (<b>stop out</b>).</li>
+            <li>High leverage is not "free money" — it is the main reason small accounts blow up. Your <em>risk per trade</em> (Module 4) matters more than the leverage setting.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m1-l5">
+          <h3>Buying, selling & order types</h3>
+          <div class="tldr"><b>In short</b> You can make money in both directions. Every trade should have an entry, a stop loss and a take profit decided <em>before</em> you click.</div>
+          <table class="tbl">
+            <tr><th>Order</th><th>What it does</th></tr>
+            <tr><td>Market order</td><td>Buy or sell immediately at the current price.</td></tr>
+            <tr><td>Buy limit</td><td>Buy <em>lower</em> than now — waiting for a pullback into a zone.</td></tr>
+            <tr><td>Sell limit</td><td>Sell <em>higher</em> than now — waiting for a rally into a zone.</td></tr>
+            <tr><td>Buy stop / Sell stop</td><td>Enter only if price breaks above / below a level (breakout entries).</td></tr>
+            <tr><td>Stop loss (SL)</td><td>Closes the trade automatically at a set loss. Non-negotiable.</td></tr>
+            <tr><td>Take profit (TP)</td><td>Closes the trade automatically at your target.</td></tr>
+          </table>
+          <ul class="kp">
+            <li><b>Long</b> = you bought (profit if price rises). <b>Short</b> = you sold (profit if price falls).</li>
+            <li><b>Slippage</b>: in fast markets (news), your order can fill at a worse price than requested.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m1-l6">
+          <h3>Brokers, accounts & getting set up</h3>
+          <div class="tldr"><b>In short</b> Use a regulated broker, start on a demo account, and learn your platform before risking real money.</div>
+          <ol class="steps-list">
+            <li><b>Choose a regulated broker</b> — check regulation, spreads, deposit/withdrawal methods (including mobile money) and support. Forex Nerds uses HFM.</li>
+            <li><b>Open a demo account first</b> — practise placing orders, stops and targets with fake money.</li>
+            <li><b>Install MT5 / TradingView</b> — learn to open charts, switch timeframes and draw lines.</li>
+            <li><b>Check symbol details</b> — in MT5 right-click the symbol → <em>Specification</em> to see contract size, tick value and minimum lot.</li>
+            <li><b>Go live small</b> — only after a plan and a positive demo record (Module 9).</li>
+          </ol>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 1</summary>
+          <ol>
+            <li><p>EUR/USD moves from 1.0800 to 1.0835. How many pips?</p><details><summary>Show answer</summary><p>35 pips (0.0035 ÷ 0.0001).</p></details></li>
+            <li><p>Gold moves from 2,600 to 2,605. How many pips?</p><details><summary>Show answer</summary><p>50 pips ($5 × 10).</p></details></li>
+            <li><p>You want to buy Gold only if it pulls back to a zone below the current price. Which order?</p><details><summary>Show answer</summary><p>A buy limit.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m1">Mark Module 1 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m2" data-level="1" data-title="Charts & candlesticks">
+        <header class="mod__head">
+          <span class="mod__num">Module 02</span>
+          <h2>Charts & candlesticks</h2>
+          <p class="mod__why"><strong>Why now:</strong> before you can analyse anything you must read a chart fluently. Candles are the language of price.</p>
+        </header>
+
+        <article class="lesson" id="m2-l1">
+          <h3>Chart types & timeframes</h3>
+          <div class="tldr"><b>In short</b> Use candlestick charts. A timeframe is how much time each candle covers — higher timeframes show the big picture, lower ones show detail and noise.</div>
+          <ul class="kp">
+            <li><b>Line chart</b>: joins closing prices — clean, good for spotting the overall trend.</li>
+            <li><b>Bar (OHLC) chart</b>: shows open, high, low, close as a bar with ticks.</li>
+            <li><b>Candlestick chart</b>: same data as bars but much easier to read — the standard for trading.</li>
+            <li>Common timeframes: <b>M1, M5, M15</b> (entries) · <b>H1, H4</b> (setups) · <b>D1, W1</b> (big picture).</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m2-l2">
+          <h3>Anatomy of a candlestick</h3>
+          <div class="tldr"><b>In short</b> Each candle shows four prices: open, high, low and close. The body shows who won the period; the wicks show where price was rejected.</div>
+          <figure class="fig">
+            <svg viewBox="0 0 420 200" role="img" aria-label="Bullish and bearish candlestick anatomy">
+              <g font-family="Manrope, sans-serif" font-size="12" fill="#9aa3aa">
+                <line x1="110" y1="20" x2="110" y2="180" stroke="#1fdc4f" stroke-width="2"/>
+                <rect x="85" y="55" width="50" height="90" rx="3" fill="#1fdc4f"/>
+                <text x="145" y="24">High</text><text x="145" y="60">Close</text><text x="145" y="148">Open</text><text x="145" y="183">Low</text>
+                <text x="70" y="198" fill="#1fdc4f" font-weight="700">Bullish</text>
+                <line x1="300" y1="20" x2="300" y2="180" stroke="#ff3b3b" stroke-width="2"/>
+                <rect x="275" y="55" width="50" height="90" rx="3" fill="#ff3b3b"/>
+                <text x="335" y="24">High</text><text x="335" y="60">Open</text><text x="335" y="148">Close</text><text x="335" y="183">Low</text>
+                <text x="262" y="198" fill="#ff3b3b" font-weight="700">Bearish</text>
+                <text x="20" y="40" fill="#eef1f3">wick</text><text x="20" y="104" fill="#eef1f3">body</text>
+              </g>
+            </svg>
+          </figure>
+          <ul class="kp">
+            <li><b>Long body</b> = strong buying or selling pressure. <b>Small body</b> = indecision.</li>
+            <li><b>Long upper wick</b> = buyers pushed up but sellers rejected it. <b>Long lower wick</b> = sellers pushed down but buyers rejected it.</li>
+            <li>A candle is only "confirmed" when it <b>closes</b>. Don't trade a candle that is still forming.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m2-l3">
+          <h3>Candlestick patterns that matter</h3>
+          <div class="tldr"><b>In short</b> Patterns show a shift in pressure. They are only useful <em>at a key level</em> — a hammer in the middle of nowhere means very little.</div>
+          <table class="tbl">
+            <tr><th>Pattern</th><th>Looks like</th><th>Suggests</th></tr>
+            <tr><td>Doji</td><td>Tiny body, wicks both sides</td><td>Indecision — wait for the next candle</td></tr>
+            <tr><td>Hammer</td><td>Small body on top, long lower wick, at a low</td><td>Sellers rejected → possible bullish reversal</td></tr>
+            <tr><td>Shooting star</td><td>Small body at bottom, long upper wick, at a high</td><td>Buyers rejected → possible bearish reversal</td></tr>
+            <tr><td>Bullish engulfing</td><td>Green body fully covers the previous red body</td><td>Buyers took control</td></tr>
+            <tr><td>Bearish engulfing</td><td>Red body fully covers the previous green body</td><td>Sellers took control</td></tr>
+            <tr><td>Morning / evening star</td><td>Big candle → small candle → strong opposite candle</td><td>Three-candle reversal</td></tr>
+            <tr><td>Marubozu</td><td>Full body, almost no wicks</td><td>Strong momentum in that direction</td></tr>
+          </table>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 2</summary>
+          <ol>
+            <li><p>A candle has a long lower wick at a support level. What does it tell you?</p><details><summary>Show answer</summary><p>Sellers pushed price down but buyers rejected it — possible bullish reversal, especially if the next candle confirms.</p></details></li>
+            <li><p>Why should you wait for a candle to close?</p><details><summary>Show answer</summary><p>Until it closes, the body and wicks can still change completely. A "pattern" can disappear before the close.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m2">Mark Module 2 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m3" data-level="1" data-title="Price action essentials">
+        <header class="mod__head">
+          <span class="mod__num">Module 03</span>
+          <h2>Price action essentials</h2>
+          <p class="mod__why"><strong>Why now:</strong> trend, levels and patterns are the foundation that SMC and CRT are built on. Master these and the advanced modules become simple.</p>
+        </header>
+
+        <article class="lesson" id="m3-l1">
+          <h3>Trend & market structure</h3>
+          <div class="tldr"><b>In short</b> Uptrend = higher highs and higher lows. Downtrend = lower highs and lower lows. Range = price moving sideways between two levels.</div>
+          <figure class="fig">
+            <svg viewBox="0 0 440 170" role="img" aria-label="Uptrend higher highs and higher lows">
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa">
+                <polyline points="20,150 80,95 120,125 190,60 230,95 300,30 340,65 410,15" fill="none" stroke="#1fdc4f" stroke-width="2.5" stroke-linejoin="round"/>
+                <text x="72" y="88">HH</text><text x="112" y="142">HL</text><text x="182" y="53">HH</text><text x="222" y="112">HL</text><text x="292" y="23">HH</text><text x="332" y="82">HL</text>
+              </g>
+            </svg>
+          </figure>
+          <ul class="kp">
+            <li><b>Trade with the trend</b>: look for buys in an uptrend and sells in a downtrend.</li>
+            <li>An uptrend is in danger when price breaks below its last <b>higher low</b>. A downtrend is in danger when price breaks above its last <b>lower high</b>.</li>
+            <li>Ranges (consolidation) are common — don't force a trend that isn't there.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m3-l2">
+          <h3>Support & resistance</h3>
+          <div class="tldr"><b>In short</b> Support is a floor where buyers stepped in before; resistance is a ceiling where sellers stepped in. Treat them as <em>zones</em>, not exact lines.</div>
+          <figure class="fig"><svg viewBox="0 0 460 190" role="img" aria-label="Resistance becomes support after a break and retest"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="20" y="95" width="420" height="16" rx="0" fill="rgba(255,207,90,.12)" stroke="rgba(255,207,90,.5)" stroke-dasharray="4 4"/><polyline points="25,175 75,100 105,145 150,98 180,140 230,55 272,108 320,45 430,20" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="75" cy="100" r="9" fill="none" stroke="#ffcf5a" stroke-width="2"/><circle cx="150" cy="98" r="9" fill="none" stroke="#ffcf5a" stroke-width="2"/><circle cx="272" cy="108" r="9" fill="none" stroke="#1fdc4f" stroke-width="2"/><text x="20" y="40" fill="#ff3b3b" text-anchor="start">Resistance — sellers defend the zone</text><text x="282" y="128" fill="#1fdc4f" text-anchor="start" font-weight="700">Broken → retested as support</text><text x="205" y="48" fill="#eef1f3" text-anchor="start">Break</text></g></svg><figcaption>Role reversal: the same zone that held price down later holds it up.</figcaption></figure>
+          <ul class="kp">
+            <li>The more often a level has been respected — and the higher the timeframe — the more important it is.</li>
+            <li><b>Role reversal</b>: broken resistance often becomes new support, and broken support becomes new resistance.</li>
+            <li>Draw zones around the candle <b>bodies</b> where price reacted, then include the wicks as the outer edge.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m3-l3">
+          <h3>Psychological (round-number) levels</h3>
+          <div class="tldr"><b>In short</b> Traders and institutions place orders at round numbers, so price often reacts there.</div>
+          <figure class="fig"><svg viewBox="0 0 460 200" role="img" aria-label="Gold reacting at round-number levels every 5 dollars"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><line x1="70" y1="190" x2="440" y2="190" stroke="#ffcf5a" stroke-width="1.2" stroke-dasharray="6 5"/><text x="10" y="194" fill="#ffcf5a" text-anchor="start" font-weight="700">2,600</text><line x1="70" y1="150" x2="440" y2="150" stroke="#9aa3aa" stroke-width="1.2" stroke-dasharray="6 5"/><text x="10" y="154" fill="#9aa3aa" text-anchor="start">2,605</text><line x1="70" y1="110" x2="440" y2="110" stroke="#ffcf5a" stroke-width="1.2" stroke-dasharray="6 5"/><text x="10" y="114" fill="#ffcf5a" text-anchor="start" font-weight="700">2,610</text><line x1="70" y1="70" x2="440" y2="70" stroke="#9aa3aa" stroke-width="1.2" stroke-dasharray="6 5"/><text x="10" y="74" fill="#9aa3aa" text-anchor="start">2,615</text><line x1="70" y1="30" x2="440" y2="30" stroke="#ffcf5a" stroke-width="1.2" stroke-dasharray="6 5"/><text x="10" y="34" fill="#ffcf5a" text-anchor="start" font-weight="700">2,620</text><polyline points="75,178 130,73 175,148 225,100 262,66 300,74 345,42 430,32" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="73" r="9" fill="none" stroke="#ff3b3b" stroke-width="2"/><circle cx="175" cy="148" r="9" fill="none" stroke="#1fdc4f" stroke-width="2"/><circle cx="300" cy="74" r="9" fill="none" stroke="#1fdc4f" stroke-width="2"/><text x="120" y="60" fill="#ff3b3b" text-anchor="end">rejected at 2,615</text><text x="185" y="172" fill="#1fdc4f" text-anchor="start">bounce at 2,605</text><text x="312" y="92" fill="#1fdc4f" text-anchor="start">flipped to support</text><text x="440" y="186" fill="#9aa3aa" text-anchor="end">$5 = 50 pips between lines</text></g></svg><figcaption>On Gold, mark a line every $5. Price often pauses, rejects or flips at these round numbers.</figcaption></figure>
+          <ul class="kp">
+            <li>On currency pairs: levels like 1.0800, 1.0850, 1.0900.</li>
+            <li>On Gold: mark a line every <b>$5 (50 pips)</b> — 2,600, 2,605, 2,610… Major ones are every $50 and $100.</li>
+            <li>Use them as <b>extra confluence</b> with your zones — not as a reason to trade on their own.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m3-l4">
+          <h3>Trendlines & channels</h3>
+          <div class="tldr"><b>In short</b> A trendline connects at least two swing lows (uptrend) or two swing highs (downtrend). A channel adds a parallel line on the other side.</div>
+          <figure class="fig"><svg viewBox="0 0 465 215" role="img" aria-label="Three trendline scenarios: bounce, break and retest, immediate break"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><line x1="8" y1="172" x2="140" y2="70" stroke="#ffcf5a" stroke-width="2"/><circle cx="20" cy="162" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><circle cx="70" cy="123" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><circle cx="120" cy="85" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><polyline points="20,162 45,120 70,123 95,82 120,85 145,40" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="75" y="205" fill="#eef1f3" text-anchor="middle" font-weight="700">Bounce</text><line x1="163" y1="172" x2="295" y2="70" stroke="#ffcf5a" stroke-width="2"/><circle cx="277" cy="88" r="8" fill="none" stroke="#ff3b3b" stroke-width="2"/><text x="247" y="66" fill="#ff3b3b" text-anchor="start">retest</text><polyline points="175,162 200,120 225,123 250,82 263,140 277,88 303,178" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="230" y="205" fill="#eef1f3" text-anchor="middle" font-weight="700">Break &amp; retest</text><line x1="151" y1="20" x2="151" y2="195" stroke="rgba(255,255,255,.08)" stroke-width="1"/><line x1="318" y1="172" x2="450" y2="70" stroke="#ffcf5a" stroke-width="2"/><text x="416" y="66" fill="#ff3b3b" text-anchor="start">no retest</text><polyline points="330,162 355,120 380,123 405,82 458,182" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="385" y="205" fill="#eef1f3" text-anchor="middle" font-weight="700">Immediate break</text><line x1="306" y1="20" x2="306" y2="195" stroke="rgba(255,255,255,.08)" stroke-width="1"/></g></svg><figcaption>Bounce = continuation. Break &amp; retest = the safer reversal entry. Immediate break = don't chase.</figcaption></figure>
+          <ul class="kp">
+            <li>Two touches make a line; a <b>third touch</b> confirms it.</li>
+            <li>Wick-based lines capture the extremes; body-based lines are smoother. Pick one method and stay consistent.</li>
+            <li><b>Trendline bounce</b>: price respects the line again → continuation entries.</li>
+            <li><b>Break and retest</b>: price breaks the line, comes back to test it (often at a key level), then continues — the safer breakout entry.</li>
+            <li><b>Immediate break</b>: price breaks and runs without retesting. Don't chase it.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m3-l5">
+          <h3>Chart patterns</h3>
+          <div class="tldr"><b>In short</b> Patterns show the market preparing to reverse or continue. They confirm only when the pattern's "neckline" or boundary breaks.</div>
+          <figure class="fig"><svg viewBox="0 0 460 215" role="img" aria-label="Double top and head and shoulders patterns with necklines"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><polyline points="20,175 62,58 95,112 128,58 170,178" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="40" y1="112" x2="185" y2="112" stroke="#ffcf5a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="75" y="128" fill="#ffcf5a" text-anchor="start">neckline</text><text x="62" y="48" fill="#eef1f3" text-anchor="middle">Top 1</text><text x="128" y="48" fill="#eef1f3" text-anchor="middle">Top 2</text><text x="100" y="205" fill="#eef1f3" text-anchor="middle" font-weight="700">Double top (M)</text><line x1="220" y1="20" x2="220" y2="195" stroke="rgba(255,255,255,.08)" stroke-width="1"/><polyline points="235,175 270,88 298,122 335,40 372,122 402,88 445,182" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="275" y1="122" x2="455" y2="122" stroke="#ffcf5a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="335" y="140" fill="#ffcf5a" text-anchor="middle">neckline</text><text x="270" y="78" fill="#eef1f3" text-anchor="middle">L shoulder</text><text x="335" y="30" fill="#eef1f3" text-anchor="middle">Head</text><text x="402" y="78" fill="#eef1f3" text-anchor="middle">R shoulder</text><text x="340" y="205" fill="#eef1f3" text-anchor="middle" font-weight="700">Head &amp; shoulders</text></g></svg><figcaption>Both are bearish reversals that only confirm when price closes below the neckline. Flip them upside down for the bullish versions (W and inverse H&amp;S).</figcaption></figure>
+          <table class="tbl">
+            <tr><th>Pattern</th><th>Type</th><th>Confirms when…</th></tr>
+            <tr><td>Double top ("M")</td><td>Bearish reversal</td><td>Price closes below the low between the two tops</td></tr>
+            <tr><td>Double bottom ("W")</td><td>Bullish reversal</td><td>Price closes above the high between the two bottoms</td></tr>
+            <tr><td>Head & shoulders</td><td>Bearish reversal</td><td>Neckline breaks to the downside</td></tr>
+            <tr><td>Inverse head & shoulders</td><td>Bullish reversal</td><td>Neckline breaks to the upside</td></tr>
+            <tr><td>Ascending triangle</td><td>Usually bullish</td><td>Flat top breaks upward</td></tr>
+            <tr><td>Descending triangle</td><td>Usually bearish</td><td>Flat bottom breaks downward</td></tr>
+            <tr><td>Symmetrical triangle</td><td>Either way</td><td>Trade the side that breaks</td></tr>
+          </table>
+          <p class="note">Rough target: measure the height of the pattern and project it from the breakout point.</p>
+        </article>
+
+        <article class="lesson" id="m3-l6">
+          <h3>Breakouts, fakeouts & the neckline method</h3>
+          <div class="tldr"><b>In short</b> Many breakouts are fake. Wait for a candle <em>body</em> to close beyond the neckline (the last swing point) before trusting a break.</div>
+          <figure class="fig"><svg viewBox="0 0 460 190" role="img" aria-label="Waiting for a full body close above the neckline before entering"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="40" y="130" width="400" height="16" rx="0" fill="rgba(31,220,79,.10)" stroke="rgba(31,220,79,.45)" stroke-dasharray="4 4"/><text x="445" y="158" fill="#1fdc4f" text-anchor="end">H1 zone</text><line x1="150" y1="100" x2="440" y2="100" stroke="#ffcf5a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="440" y="113" fill="#ffcf5a" text-anchor="end">neckline (last swing high)</text><line x1="60" y1="25" x2="60" y2="65" stroke="#ff3b3b" stroke-width="1.8"/><rect x="52.0" y="30" width="16" height="30" rx="1.5" fill="#ff3b3b"/><line x1="98" y1="55" x2="98" y2="100" stroke="#ff3b3b" stroke-width="1.8"/><rect x="90.0" y="60" width="16" height="35" rx="1.5" fill="#ff3b3b"/><line x1="136" y1="90" x2="136" y2="142" stroke="#ff3b3b" stroke-width="1.8"/><rect x="128.0" y="95" width="16" height="33" rx="1.5" fill="#ff3b3b"/><line x1="174" y1="100" x2="174" y2="132" stroke="#1fdc4f" stroke-width="1.8"/><rect x="166.0" y="104" width="16" height="24" rx="1.5" fill="#1fdc4f"/><line x1="212" y1="99" x2="212" y2="129" stroke="#ff3b3b" stroke-width="1.8"/><rect x="204.0" y="104" width="16" height="20" rx="1.5" fill="#ff3b3b"/><line x1="250" y1="88" x2="250" y2="128" stroke="#1fdc4f" stroke-width="1.8"/><rect x="242.0" y="110" width="16" height="14" rx="1.5" fill="#1fdc4f"/><line x1="288" y1="74" x2="288" y2="116" stroke="#1fdc4f" stroke-width="1.8"/><rect x="280.0" y="78" width="16" height="34" rx="1.5" fill="#1fdc4f"/><line x1="326" y1="53" x2="326" y2="85" stroke="#1fdc4f" stroke-width="1.8"/><rect x="318.0" y="58" width="16" height="22" rx="1.5" fill="#1fdc4f"/><text x="250" y="166" fill="#ff3b3b" text-anchor="middle">↑ wick only ✗</text><text x="288" y="135" fill="#eef1f3" text-anchor="start"></text><text x="296" y="70" fill="#1fdc4f" text-anchor="end" font-weight="700">body close ✓</text><text x="326" y="44" fill="#eef1f3" text-anchor="middle" font-weight="700">entry</text></g></svg><figcaption>Price reaches the zone, a wick fakes above the neckline, then a full-body close confirms. Enter on the next candle.</figcaption></figure>
+          <ol class="steps-list">
+            <li>Mark the last swing high and swing low on your entry timeframe — these are the "necklines".</li>
+            <li>A wick poking through a level is not a breakout — it's often a trap.</li>
+            <li>Enter on the candle <b>after</b> a full-body close beyond the neckline.</li>
+            <li>If price fails to break the neckline, expect it to reverse instead.</li>
+          </ol>
+        </article>
+
+        <article class="lesson" id="m3-l7">
+          <h3>Trading ranges — the box method</h3>
+          <div class="tldr"><b>In short</b> When the market goes sideways, draw a box around it (wicks included) and trade the first full-body candle close outside the box.</div>
+          <figure class="fig"><svg viewBox="0 0 460 240" role="img" aria-label="Range box, fake breakout wick, body-close breakout with stop and 1:2 target"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="30" y="60" width="250" height="70" rx="0" fill="rgba(255,255,255,.03)" stroke="#9aa3aa" stroke-dasharray="5 4"/><line x1="50" y1="75" x2="50" y2="115" stroke="#ff3b3b" stroke-width="1.8"/><rect x="42.0" y="80" width="16" height="30" rx="1.5" fill="#ff3b3b"/><line x1="80" y1="80" x2="80" y2="115" stroke="#1fdc4f" stroke-width="1.8"/><rect x="72.0" y="85" width="16" height="25" rx="1.5" fill="#1fdc4f"/><line x1="110" y1="80" x2="110" y2="120" stroke="#ff3b3b" stroke-width="1.8"/><rect x="102.0" y="85" width="16" height="30" rx="1.5" fill="#ff3b3b"/><line x1="140" y1="85" x2="140" y2="120" stroke="#1fdc4f" stroke-width="1.8"/><rect x="132.0" y="90" width="16" height="25" rx="1.5" fill="#1fdc4f"/><line x1="170" y1="42" x2="170" y2="108" stroke="#ff3b3b" stroke-width="1.8"/><rect x="162.0" y="90" width="16" height="15" rx="1.5" fill="#ff3b3b"/><line x1="200" y1="83" x2="200" y2="110" stroke="#1fdc4f" stroke-width="1.8"/><rect x="192.0" y="88" width="16" height="17" rx="1.5" fill="#1fdc4f"/><line x1="230" y1="83" x2="230" y2="117" stroke="#ff3b3b" stroke-width="1.8"/><rect x="222.0" y="88" width="16" height="24" rx="1.5" fill="#ff3b3b"/><line x1="260" y1="93" x2="260" y2="117" stroke="#1fdc4f" stroke-width="1.8"/><rect x="252.0" y="98" width="16" height="14" rx="1.5" fill="#1fdc4f"/><text x="170" y="34" fill="#ff3b3b" text-anchor="middle">fakeout wick ✗</text><line x1="292" y1="96" x2="292" y2="143" stroke="#ff3b3b" stroke-width="1.8"/><rect x="284.0" y="100" width="16" height="40" rx="1.5" fill="#ff3b3b"/><line x1="324" y1="135" x2="324" y2="167" stroke="#ff3b3b" stroke-width="1.8"/><rect x="316.0" y="140" width="16" height="22" rx="1.5" fill="#ff3b3b"/><rect x="318" y="96" width="130" height="44" rx="0" fill="rgba(255,59,59,.12)"/><rect x="318" y="140" width="130" height="88" rx="0" fill="rgba(31,220,79,.12)"/><line x1="318" y1="96" x2="448" y2="96" stroke="#ff3b3b" stroke-width="1.5"/><text x="448" y="90" fill="#ff3b3b" text-anchor="end" font-weight="700">Stop</text><line x1="318" y1="140" x2="448" y2="140" stroke="#eef1f3" stroke-width="1.2" stroke-dasharray="3 3"/><text x="448" y="154" fill="#eef1f3" text-anchor="end" font-weight="700">Entry</text><line x1="318" y1="228" x2="448" y2="228" stroke="#1fdc4f" stroke-width="1.5"/><text x="448" y="222" fill="#1fdc4f" text-anchor="end" font-weight="700">Target 1:2</text><text x="36" y="148" fill="#9aa3aa" text-anchor="start">range box (wicks included)</text><text x="284" y="160" fill="#eef1f3" text-anchor="end">body close</text></g></svg><figcaption>Box the range, ignore wicks, enter after a body closes outside, stop beyond the breakout candle, target 1:2.</figcaption></figure>
+          <ul class="kp">
+            <li><b>Entry</b>: open of the candle after the breakout candle.</li>
+            <li><b>Stop</b>: beyond the breakout candle (other side).</li>
+            <li><b>Target</b>: at least 1:2 reward-to-risk.</li>
+            <li>Spot the range on H4 → look for the break on M15. Spot it on H1 → look on M5.</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 3</summary>
+          <ol>
+            <li><p>Price is making higher highs, then breaks below its last higher low. What might be happening?</p><details><summary>Show answer</summary><p>The uptrend may be ending — a possible change of character (Module 7).</p></details></li>
+            <li><p>Resistance at 2,650 breaks. Price comes back down to 2,650 and holds. What is this called?</p><details><summary>Show answer</summary><p>A break and retest — old resistance acting as new support (role reversal).</p></details></li>
+            <li><p>A candle wicks above a range but closes back inside. Breakout?</p><details><summary>Show answer</summary><p>No — that's a fakeout. Wait for a full-body close outside the box.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m3">Mark Module 3 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m4" data-level="1" data-title="Risk & money management">
+        <header class="mod__head">
+          <span class="mod__num">Module 04</span>
+          <h2>Risk & money management</h2>
+          <p class="mod__why"><strong>Why now — and why it's non-negotiable:</strong> a good strategy with bad risk control still blows accounts. Learn this before you take a single live trade.</p>
+        </header>
+
+        <article class="lesson" id="m4-l1">
+          <h3>Risk per trade</h3>
+          <div class="tldr"><b>In short</b> Risk a small, fixed percentage of your account on every trade — <strong>0.5% to 1%</strong>. That way a losing streak can't knock you out.</div>
+          <ul class="kp">
+            <li>On a $500 account, 1% = $5 per trade. On UGX 1,000,000, 1% = UGX 10,000.</li>
+            <li>Set a <b>daily loss limit</b> (e.g. 1.5–2%). Hit it → stop trading for the day.</li>
+            <li>Never move your stop further away to "give it room", and never increase size to win back losses.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m4-l2">
+          <h3>Position sizing (lot size)</h3>
+          <div class="tldr"><b>In short</b> Place your stop where the trade idea is proven wrong, <em>then</em> calculate the lot size that makes that stop equal your risk amount. Never the other way round.</div>
+          <div class="formula"><b>Formula</b> Lot size = Risk amount ÷ (Stop loss in pips × Pip value per 1 lot)</div>
+          <div class="eg"><b>Currency example</b> Account $1,000, risk 1% = $10. EUR/USD stop = 25 pips. Pip value per lot = $10.<br>Lots = 10 ÷ (25 × 10) = <strong>0.04 lots</strong>.</div>
+          <div class="eg"><b>Gold example</b> Account $10,000, risk 1% = $100. Gold stop = $3.70 = 37 pips. Pip value per lot ≈ $10.<br>Lots = 100 ÷ (37 × 10) = <strong>0.27 lots</strong>.</div>
+          <p class="note">Contract sizes differ between brokers. Confirm with a position-size calculator or the MT5 order window before trading.</p>
+        </article>
+
+        <article class="lesson" id="m4-l3">
+          <h3>Risk-to-reward & win rate</h3>
+          <div class="tldr"><b>In short</b> Aim for trades that can make at least <strong>2× what you risk (1:2)</strong>. With good reward-to-risk you can be profitable while losing more trades than you win.</div>
+          <figure class="fig"><svg viewBox="0 0 470 170" role="img" aria-label="Long position with 1R risk and 3R reward"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="140" y="120" width="200" height="35" rx="0" fill="rgba(255,59,59,.16)"/><rect x="140" y="15" width="200" height="105" rx="0" fill="rgba(31,220,79,.14)"/><line x1="140" y1="120" x2="340" y2="120" stroke="#eef1f3" stroke-width="1.2" stroke-dasharray="3 3"/><text x="350" y="124" fill="#eef1f3" text-anchor="start" font-weight="700">Entry</text><text x="350" y="159" fill="#ff3b3b" text-anchor="start" font-weight="700">Stop  −1R ($100)</text><text x="350" y="20" fill="#1fdc4f" text-anchor="start" font-weight="700">Target  +3R ($300)</text><polyline points="30,150 70,128 100,140 140,120 175,135 210,90 240,105 290,40 335,16" fill="none" stroke="#eef1f3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="240" y="142" fill="#ff3b3b" text-anchor="middle" font-weight="700">risk 1</text><text x="240" y="70" fill="#1fdc4f" text-anchor="middle" font-weight="700">reward 3</text></g></svg><figcaption>A 1:3 trade: risk 1 to make 3. Two wins out of five still leaves you well ahead.</figcaption></figure>
+          <table class="tbl">
+            <tr><th>Reward : Risk</th><th>Win rate needed to break even</th></tr>
+            <tr><td>1 : 1</td><td>50%</td></tr>
+            <tr><td>1 : 2</td><td>33%</td></tr>
+            <tr><td>1 : 3</td><td>25%</td></tr>
+          </table>
+          <div class="eg"><b>Example week</b> 5 trades risking $100 each at 1:3. Lose 3 (−$300), win 2 (+$600) → <strong>+$300</strong> even with a 40% win rate.</div>
+          <div class="formula"><b>Expectancy</b> (Win rate × average win) − (Loss rate × average loss).<br>40% winners at +2R and 60% losers at −1R → (0.4 × 2) − (0.6 × 1) = <strong>+0.2R per trade</strong>.</div>
+          <p class="note">If the nearest sensible target doesn't give you at least 1:2 after spread, skip the trade.</p>
+        </article>
+
+        <article class="lesson" id="m4-l4">
+          <h3>Drawdown — why small losses matter</h3>
+          <div class="tldr"><b>In short</b> The deeper you fall, the harder it is to climb back. Protecting capital is job number one.</div>
+          <table class="tbl">
+            <tr><th>Account loss</th><th>Gain needed to recover</th></tr>
+            <tr><td>10%</td><td>11%</td></tr>
+            <tr><td>20%</td><td>25%</td></tr>
+            <tr><td>30%</td><td>43%</td></tr>
+            <tr><td>50%</td><td>100%</td></tr>
+            <tr><td>75%</td><td>300%</td></tr>
+          </table>
+        </article>
+
+        <article class="lesson" id="m4-l5">
+          <h3>Managing open trades</h3>
+          <div class="tldr"><b>In short</b> Decide your management rules in advance: when to move to break-even, when to take partials, and when to add.</div>
+          <ul class="kp">
+            <li><b>Break-even</b>: move your stop to entry only after price has made a clear new swing in your favour — not after a few pips.</li>
+            <li><b>Partial profits</b>: close part at the first target (e.g. range midpoint) and let the rest run.</li>
+            <li><b>Adding to winners</b>: on a strong move, you can add a second position on a pullback with the same risk, and move the first stop so the combined risk stays the same or zero. Never add to a loser.</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 4</summary>
+          <ol>
+            <li><p>$2,000 account, 1% risk, 20-pip stop on EUR/USD. Lot size?</p><details><summary>Show answer</summary><p>$20 ÷ (20 × $10) = 0.10 lots.</p></details></li>
+            <li><p>Your win rate is 35%. Is a 1:1 strategy profitable?</p><details><summary>Show answer</summary><p>No — 1:1 needs above 50%. At 35% you need roughly 1:2 or better.</p></details></li>
+            <li><p>You lost 50% of your account. How much do you need to make to get back?</p><details><summary>Show answer</summary><p>100%.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m4">Mark Module 4 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m5" data-level="2" data-title="Indicators & tools">
+        <header class="mod__head">
+          <span class="mod__num">Module 05</span>
+          <h2>Indicators & tools</h2>
+          <p class="mod__why"><strong>Why now:</strong> indicators are <em>confirmation</em>, not the strategy. Learn what they do so you can add one or two as confluence — and ignore the rest.</p>
+        </header>
+
+        <article class="lesson" id="m5-l1">
+          <h3>Fibonacci retracements & extensions</h3>
+          <div class="tldr"><b>In short</b> Draw Fibonacci from the start to the end of a move. Price often pulls back to 38.2–61.8% before continuing.</div>
+          <ul class="kp">
+            <li><b>Retracement levels</b>: 23.6%, 38.2%, <b>50%</b>, <b>61.8%</b>, 78.6%. The 50–61.8% area is the most watched.</li>
+            <li><b>Uptrend</b>: draw from swing low to swing high. <b>Downtrend</b>: swing high to swing low.</li>
+            <li><b>Extensions</b> (127.2%, 161.8%) are used as profit targets beyond the old high/low.</li>
+            <li>The 50% level is the same idea as "equilibrium" in SMC/CRT (Modules 7–8).</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m5-l2">
+          <h3>Moving averages</h3>
+          <div class="tldr"><b>In short</b> A moving average smooths price to show the trend. Price above a rising MA = bullish bias; below a falling MA = bearish bias.</div>
+          <ul class="kp">
+            <li><b>SMA</b> (simple) treats all candles equally — smoother but slower.</li>
+            <li><b>EMA</b> (exponential) weights recent candles more — reacts faster.</li>
+            <li>Popular settings: 20/50 EMA for short-term trend, 200 SMA/EMA for the long-term trend.</li>
+            <li>Crossovers (fast MA crossing slow MA) signal a possible trend change but come late.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m5-l3">
+          <h3>Oscillators: RSI, Stochastic & MACD</h3>
+          <div class="tldr"><b>In short</b> Oscillators measure momentum. They help spot overextended moves and divergence — not exact entries.</div>
+          <table class="tbl">
+            <tr><th>Indicator</th><th>Reads</th><th>Key levels / signals</th></tr>
+            <tr><td>RSI (14)</td><td>Strength of recent moves (0–100)</td><td>Above 70 overbought, below 30 oversold</td></tr>
+            <tr><td>Stochastic</td><td>Close relative to recent range</td><td>Above 80 overbought, below 20 oversold</td></tr>
+            <tr><td>MACD</td><td>Gap between two EMAs</td><td>Line crossing signal line; histogram growing/shrinking</td></tr>
+          </table>
+          <ul class="kp">
+            <li>In a strong trend, "overbought" can stay overbought for a long time. Don't sell just because RSI is above 70.</li>
+            <li><b>Divergence</b>: price makes a higher high but RSI makes a lower high → momentum is fading, a reversal may be near.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m5-l4">
+          <h3>Bollinger Bands, Parabolic SAR & pivot points</h3>
+          <div class="tldr"><b>In short</b> Bollinger Bands show volatility, Parabolic SAR trails trends, and pivot points give pre-calculated daily levels.</div>
+          <ul class="kp">
+            <li><b>Bollinger Bands</b>: a moving average with bands 2 standard deviations away. A "squeeze" (narrow bands) often comes before a big move.</li>
+            <li><b>Parabolic SAR</b>: dots below price = uptrend, above = downtrend. Useful as a trailing stop in trends, poor in ranges.</li>
+          </ul>
+          <div class="formula"><b>Pivot points</b> (from yesterday's High, Low, Close)<br>PP = (H + L + C) ÷ 3 · R1 = 2×PP − L · S1 = 2×PP − H · R2 = PP + (H − L) · S2 = PP − (H − L)</div>
+        </article>
+
+        <article class="lesson" id="m5-l5">
+          <h3>Leading vs lagging — using indicators well</h3>
+          <div class="tldr"><b>In short</b> Leading tools (oscillators, Fibonacci) try to anticipate; lagging tools (moving averages, MACD) confirm after the fact. Use one of each at most.</div>
+          <ul class="kp">
+            <li>Too many indicators = conflicting signals and "analysis paralysis".</li>
+            <li>Price and levels come first; indicators only add or remove confidence.</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 5</summary>
+          <ol>
+            <li><p>Gold rallies from 2,600 to 2,700. Where is the 50% retracement?</p><details><summary>Show answer</summary><p>2,650.</p></details></li>
+            <li><p>Price makes a lower low but RSI makes a higher low. What's this?</p><details><summary>Show answer</summary><p>Bullish divergence — selling momentum is weakening.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m5">Mark Module 5 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m6" data-level="2" data-title="Timeframes, sessions & top-down analysis">
+        <header class="mod__head">
+          <span class="mod__num">Module 06</span>
+          <h2>Timeframes, sessions & top-down analysis</h2>
+          <p class="mod__why"><strong>Why now:</strong> SMC and CRT are multi-timeframe methods. You need a clear routine for <em>which</em> chart to look at and <em>when</em> to trade.</p>
+        </header>
+
+        <article class="lesson" id="m6-l1">
+          <h3>Top-down analysis</h3>
+          <div class="tldr"><b>In short</b> Start on the higher timeframe to find the direction and key zones, then drop down to time your entry.</div>
+          <figure class="fig"><svg viewBox="0 0 465 172" role="img" aria-label="Top-down analysis from H4 to H1 to M15"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="20" y="30" width="125" height="95" rx="12" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.18)" stroke-dasharray="0"/><text x="82" y="56" fill="#eef1f3" text-anchor="middle" font-weight="700" font-size="12">H4 · Main trend</text><text x="82" y="112" fill="#9aa3aa" text-anchor="middle" font-size="10">Direction + big zones</text><rect x="170" y="30" width="125" height="95" rx="12" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.18)" stroke-dasharray="0"/><text x="232" y="56" fill="#eef1f3" text-anchor="middle" font-weight="700" font-size="12">H1 · Current trend</text><text x="232" y="112" fill="#9aa3aa" text-anchor="middle" font-size="10">Is price heading to a zone?</text><rect x="320" y="30" width="125" height="95" rx="12" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.18)" stroke-dasharray="0"/><text x="382" y="56" fill="#eef1f3" text-anchor="middle" font-weight="700" font-size="12">M15 · Entry</text><text x="382" y="112" fill="#9aa3aa" text-anchor="middle" font-size="10">Neckline / CHOCH + FVG</text><text x="159" y="82" fill="#1fdc4f" text-anchor="middle" font-weight="700" font-size="20">→</text><text x="309" y="82" fill="#1fdc4f" text-anchor="middle" font-weight="700" font-size="20">→</text><polyline points="38,100 60,88 75,93 98,78 110,82 128,68" fill="none" stroke="#1fdc4f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="188,70 205,86 220,78 240,96 258,90 276,100" fill="none" stroke="#ff3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><line x1="345" y1="90" x2="345" y2="102" stroke="#1fdc4f" stroke-width="1.8"/><rect x="341.5" y="93" width="7" height="7" rx="1.5" fill="#1fdc4f"/><line x1="360" y1="90" x2="360" y2="101" stroke="#ff3b3b" stroke-width="1.8"/><rect x="356.5" y="93" width="7" height="6" rx="1.5" fill="#ff3b3b"/><line x1="375" y1="83" x2="375" y2="100" stroke="#1fdc4f" stroke-width="1.8"/><rect x="371.5" y="86" width="7" height="13" rx="1.5" fill="#1fdc4f"/><line x1="390" y1="77" x2="390" y2="89" stroke="#1fdc4f" stroke-width="1.8"/><rect x="386.5" y="80" width="7" height="7" rx="1.5" fill="#1fdc4f"/><line x1="405" y1="70" x2="405" y2="83" stroke="#1fdc4f" stroke-width="1.8"/><rect x="401.5" y="73" width="7" height="8" rx="1.5" fill="#1fdc4f"/><line x1="420" y1="66" x2="420" y2="76" stroke="#1fdc4f" stroke-width="1.8"/><rect x="416.5" y="68" width="7" height="6" rx="1.5" fill="#1fdc4f"/><text x="232" y="160" fill="#9aa3aa" text-anchor="middle">Bigger picture first → zoom in → time the entry</text></g></svg><figcaption>Each timeframe has one job. Never take an M15 signal that fights the H4 picture.</figcaption></figure>
+          <ol class="steps-list">
+            <li><b>Main trend timeframe</b> — what's the overall direction? Where are the big zones?</li>
+            <li><b>Current trend timeframe</b> — is price moving toward or reacting at one of those zones?</li>
+            <li><b>Entry timeframe</b> — wait for confirmation (neckline break, CHOCH, FVG) and set a tight, logical stop.</li>
+          </ol>
+          <table class="tbl">
+            <tr><th>Style</th><th>Main trend</th><th>Current trend</th><th>Entry</th></tr>
+            <tr><td>Scalper</td><td>H1</td><td>M15</td><td>M1</td></tr>
+            <tr><td>Day trader</td><td>H4</td><td>H1</td><td>M15 / M5</td></tr>
+            <tr><td>Swing trader</td><td>Weekly</td><td>Daily</td><td>H1 / H4</td></tr>
+          </table>
+        </article>
+
+        <article class="lesson" id="m6-l2">
+          <h3>Market sessions in Uganda time (EAT)</h3>
+          <div class="tldr"><b>In short</b> The best moves usually happen in the London session and the London–New York overlap — Uganda afternoon and evening.</div>
+          <table class="tbl">
+            <tr><th>Session</th><th>Approx. EAT (Nov–Mar)</th><th>Approx. EAT (Apr–Oct)</th><th>Character</th></tr>
+            <tr><td>Sydney</td><td>23:00 – 08:00</td><td>00:00 – 09:00</td><td>Quiet</td></tr>
+            <tr><td>Tokyo (Asia)</td><td>03:00 – 12:00</td><td>03:00 – 12:00</td><td>Builds the "Asian range"</td></tr>
+            <tr><td>London</td><td>11:00 – 20:00</td><td>10:00 – 19:00</td><td>High volume, sweeps of the Asian range</td></tr>
+            <tr><td>New York</td><td>16:00 – 01:00</td><td>15:00 – 00:00</td><td>US news, continuation or reversal</td></tr>
+            <tr><td><b>London–NY overlap</b></td><td><b>16:00 – 20:00</b></td><td><b>15:00 – 19:00</b></td><td><b>Most volatile window</b></td></tr>
+          </table>
+          <p class="note">Times shift with daylight-saving changes in the UK, US and Australia. Uganda doesn't change its clocks. Check your broker's server time too.</p>
+        </article>
+
+        <article class="lesson" id="m6-l3">
+          <h3>News & fundamentals</h3>
+          <div class="tldr"><b>In short</b> Big economic releases can move price hundreds of pips in seconds. Know when they are and reduce risk around them.</div>
+          <ul class="kp">
+            <li>High-impact USD events: <b>NFP</b> (jobs), <b>CPI</b> (inflation), <b>FOMC / Fed rate decisions</b>, PPI, GDP.</li>
+            <li>Gold usually moves opposite to the US dollar and real yields, and rises in risk-off periods.</li>
+            <li>Check an economic calendar each morning. Avoid opening new trades just before red-flag news unless your plan is tested for it.</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 6</summary>
+          <ol>
+            <li><p>You're a day trader. Which timeframes do you use?</p><details><summary>Show answer</summary><p>H4 for the main trend, H1 for the current trend, M15 (or M5) for entries.</p></details></li>
+            <li><p>In December, roughly when is the London–New York overlap in Uganda?</p><details><summary>Show answer</summary><p>About 16:00 – 20:00 EAT.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m6">Mark Module 6 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m7" data-level="2" data-title="Smart Money Concepts (SMC)">
+        <header class="mod__head">
+          <span class="mod__num">Module 07</span>
+          <h2>Smart Money Concepts (SMC)</h2>
+          <p class="mod__why"><strong>Why now:</strong> SMC builds directly on market structure (Module 3). It explains <em>why</em> price sweeps highs and lows before reversing — the core of the CRT model.</p>
+        </header>
+
+        <article class="lesson" id="m7-l1">
+          <h3>Liquidity — where the stops are</h3>
+          <div class="tldr"><b>In short</b> Liquidity is clusters of orders — mostly stop losses — sitting just above highs and just below lows. Price is drawn to these areas.</div>
+          <ul class="kp">
+            <li><b>Buy-side liquidity (BSL)</b>: above swing highs and equal highs (sellers' stops + breakout buyers).</li>
+            <li><b>Sell-side liquidity (SSL)</b>: below swing lows and equal lows (buyers' stops + breakout sellers).</li>
+            <li><b>Equal highs / equal lows</b> are obvious to everyone — which is exactly why they often get swept.</li>
+            <li><b>Internal</b> liquidity sits inside a range; <b>external</b> liquidity sits beyond the range's main high or low.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l2">
+          <h3>Liquidity grab (sweep)</h3>
+          <div class="tldr"><b>In short</b> A liquidity grab is a fake breakout: price pokes beyond a high or low, triggers the stops, then reverses.</div>
+          <figure class="fig">
+            <svg viewBox="0 0 440 180" role="img" aria-label="Liquidity grab below support then reversal">
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa">
+                <line x1="20" y1="120" x2="420" y2="120" stroke="#9aa3aa" stroke-dasharray="5 5"/>
+                <text x="24" y="114">Previous low / support</text>
+                <polyline points="20,60 70,118 110,75 160,121 200,85 240,150 270,110 310,70 360,40 420,25" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="240" cy="150" r="14" fill="none" stroke="#ff3b3b" stroke-width="2"/>
+                <text x="258" y="166" fill="#ff3b3b">Sweep — stops taken</text>
+                <text x="320" y="95" fill="#1fdc4f">Reversal</text>
+              </g>
+            </svg>
+          </figure>
+          <ul class="kp">
+            <li>Why it works: traders sell the "breakdown" and place stops above; when price reverses, their stops become fuel for the move up.</li>
+            <li>A sweep alone is <b>not</b> an entry. You need a structure shift afterwards (next lesson).</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l3">
+          <h3>BOS and CHOCH / MSS</h3>
+          <div class="tldr"><b>In short</b> A <b>break of structure (BOS)</b> continues the trend. A <b>change of character (CHOCH)</b> — also called a market structure shift (MSS) — is the first break against the trend and signals a possible reversal.</div>
+          <figure class="fig">
+            <svg viewBox="0 0 460 190" role="img" aria-label="Bullish BOS followed by bearish CHOCH">
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa">
+                <polyline points="20,160 70,110 100,135 150,75 180,105 230,40 260,70 290,30 320,95 350,75 400,150 440,130" fill="none" stroke="#eef1f3" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="70" y1="110" x2="140" y2="110" stroke="#1fdc4f" stroke-dasharray="4 4"/><text x="88" y="104" fill="#1fdc4f">BOS</text>
+                <line x1="150" y1="75" x2="222" y2="75" stroke="#1fdc4f" stroke-dasharray="4 4"/><text x="170" y="69" fill="#1fdc4f">BOS</text>
+                <line x1="260" y1="70" x2="345" y2="70" stroke="#ffcf5a" stroke-dasharray="4 4"/>
+                <text x="352" y="62" fill="#ffcf5a">← last higher low</text>
+                <text x="232" y="112" fill="#ff3b3b" font-weight="700">CHOCH ↓ (close below)</text>
+                <text x="285" y="22">sweep of high</text>
+              </g>
+            </svg>
+          </figure>
+          <ul class="kp">
+            <li>In an uptrend, each new higher high = bullish BOS. When price closes below the <b>last higher low</b>, that's a bearish CHOCH.</li>
+            <li>In a downtrend, each new lower low = bearish BOS. A close above the <b>last lower high</b> = bullish CHOCH.</li>
+            <li>Use <b>candle body closes</b>, not wicks, and define which swings count before you start.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l4">
+          <h3>Order blocks & areas of interest</h3>
+          <div class="tldr"><b>In short</b> An order block is the last opposite candle before a strong move that broke structure. Price often returns to it before continuing.</div>
+          <figure class="fig"><svg viewBox="0 0 460 170" role="img" aria-label="Bullish order block: last bearish candle before a displacement that broke structure"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="120" y="97" width="330" height="41" rx="0" fill="rgba(31,220,79,.12)" stroke="rgba(31,220,79,.5)" stroke-dasharray="4 4"/><rect x="150" y="76" width="300" height="21" rx="0" fill="rgba(255,207,90,.10)" stroke="rgba(255,207,90,.4)" stroke-dasharray="3 3"/><line x1="70" y1="65" x2="200" y2="65" stroke="#eef1f3" stroke-width="1.5" stroke-dasharray="4 4"/><text x="110" y="58" fill="#eef1f3" text-anchor="start" font-weight="700">BOS</text><line x1="40" y1="55" x2="40" y2="90" stroke="#ff3b3b" stroke-width="1.8"/><rect x="32.0" y="60" width="16" height="25" rx="1.5" fill="#ff3b3b"/><line x1="70" y1="65" x2="70" y2="88" stroke="#1fdc4f" stroke-width="1.8"/><rect x="62.0" y="70" width="16" height="15" rx="1.5" fill="#1fdc4f"/><line x1="100" y1="67" x2="100" y2="105" stroke="#ff3b3b" stroke-width="1.8"/><rect x="92.0" y="72" width="16" height="28" rx="1.5" fill="#ff3b3b"/><line x1="130" y1="97" x2="130" y2="138" stroke="#ff3b3b" stroke-width="1.8"/><rect x="122.0" y="100" width="16" height="28" rx="1.5" fill="#ff3b3b"/><line x1="160" y1="124" x2="160" y2="72" stroke="#1fdc4f" stroke-width="1.8"/><rect x="152.0" y="70" width="16" height="58" rx="1.5" fill="#1fdc4f"/><line x1="190" y1="28" x2="190" y2="76" stroke="#1fdc4f" stroke-width="1.8"/><rect x="182.0" y="35" width="16" height="37" rx="1.5" fill="#1fdc4f"/><line x1="220" y1="33" x2="220" y2="65" stroke="#ff3b3b" stroke-width="1.8"/><rect x="212.0" y="38" width="16" height="22" rx="1.5" fill="#ff3b3b"/><line x1="250" y1="55" x2="250" y2="97" stroke="#ff3b3b" stroke-width="1.8"/><rect x="242.0" y="60" width="16" height="32" rx="1.5" fill="#ff3b3b"/><line x1="280" y1="88" x2="280" y2="126" stroke="#ff3b3b" stroke-width="1.8"/><rect x="272.0" y="92" width="16" height="24" rx="1.5" fill="#ff3b3b"/><line x1="310" y1="67" x2="310" y2="123" stroke="#1fdc4f" stroke-width="1.8"/><rect x="302.0" y="72" width="16" height="46" rx="1.5" fill="#1fdc4f"/><line x1="340" y1="33" x2="340" y2="77" stroke="#1fdc4f" stroke-width="1.8"/><rect x="332.0" y="38" width="16" height="34" rx="1.5" fill="#1fdc4f"/><line x1="370" y1="12" x2="370" y2="40" stroke="#1fdc4f" stroke-width="1.8"/><rect x="362.0" y="18" width="16" height="20" rx="1.5" fill="#1fdc4f"/><text x="445" y="160" fill="#1fdc4f" text-anchor="end" font-weight="700">Bullish order block (last down candle)</text><text x="445" y="90" fill="#ffcf5a" text-anchor="end" font-weight="700">FVG</text><circle cx="280" cy="122" r="10" fill="none" stroke="#1fdc4f" stroke-width="2"/></g></svg><figcaption>The last down candle before the big move up becomes the order block. Price returns to it, then continues.</figcaption></figure>
+          <ul class="kp">
+            <li><b>Bullish OB</b>: the last red (down) candle before a strong move up. <b>Bearish OB</b>: the last green candle before a strong move down.</li>
+            <li>A good OB caused displacement, broke structure and left a fair value gap.</li>
+            <li><b>Areas of interest</b> = higher-timeframe supply/demand zones and order blocks. Higher timeframe and more reactions = stronger.</li>
+            <li>Definitions vary between traders — keep your own rule fixed and test it.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l5">
+          <h3>Fair value gaps (FVG)</h3>
+          <div class="tldr"><b>In short</b> An FVG is a gap left by a fast, one-sided candle. Look at three candles: if candle 1's wick and candle 3's wick don't overlap, the empty space between them is the FVG. Price often comes back to fill it.</div>
+          <figure class="fig">
+            <svg viewBox="0 0 360 200" role="img" aria-label="Bullish fair value gap between candle 1 high and candle 3 low">
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa">
+                <rect x="40" y="105" width="300" height="35" fill="rgba(31,220,79,.14)" stroke="rgba(31,220,79,.5)" stroke-dasharray="4 4"/>
+                <text x="230" y="127" fill="#1fdc4f" font-weight="700">FVG</text>
+                <line x1="75" y1="140" x2="75" y2="185" stroke="#ff3b3b" stroke-width="2"/><rect x="62" y="148" width="26" height="28" fill="#ff3b3b"/>
+                <line x1="135" y1="40" x2="135" y2="180" stroke="#1fdc4f" stroke-width="2"/><rect x="122" y="50" width="26" height="120" fill="#1fdc4f"/>
+                <line x1="195" y1="20" x2="195" y2="105" stroke="#1fdc4f" stroke-width="2"/><rect x="182" y="30" width="26" height="55" fill="#1fdc4f"/>
+                <text x="64" y="198">1</text><text x="131" y="198">2</text><text x="191" y="198">3</text>
+              </g>
+            </svg>
+          </figure>
+          <ul class="kp">
+            <li><b>Bullish FVG</b>: gap between candle 1's high and candle 3's low. <b>Bearish FVG</b>: between candle 1's low and candle 3's high.</li>
+            <li>Entries are often taken as price returns into the gap. Some traders wait for the 50% of the gap; others enter at the edge. The edge fills more often; the middle gives a better price but you'll miss some.</li>
+            <li>Not every gap is tradable — the best ones form right after a sweep and a CHOCH.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l6">
+          <h3>Premium & discount</h3>
+          <div class="tldr"><b>In short</b> Split any range in half. Above 50% is <em>premium</em> (expensive — look to sell). Below 50% is <em>discount</em> (cheap — look to buy).</div>
+          <figure class="fig"><svg viewBox="0 0 440 185" role="img" aria-label="Range split into premium and discount at the 50 percent equilibrium"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="40" y="25" width="300" height="70" rx="0" fill="rgba(255,59,59,.10)"/><rect x="40" y="95" width="300" height="70" rx="0" fill="rgba(31,220,79,.10)"/><line x1="40" y1="25" x2="340" y2="25" stroke="#ff3b3b" stroke-width="1.5"/><line x1="40" y1="165" x2="340" y2="165" stroke="#1fdc4f" stroke-width="1.5"/><line x1="40" y1="95" x2="340" y2="95" stroke="#ffcf5a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="350" y="29" fill="#eef1f3" text-anchor="start" font-weight="700">Range high</text><text x="350" y="99" fill="#ffcf5a" text-anchor="start" font-weight="700">EQ 50%</text><text x="350" y="169" fill="#eef1f3" text-anchor="start" font-weight="700">Range low</text><text x="190" y="64" fill="#ff3b3b" text-anchor="middle" font-weight="700">PREMIUM — look to sell</text><text x="190" y="134" fill="#1fdc4f" text-anchor="middle" font-weight="700">DISCOUNT — look to buy</text></g></svg><figcaption>Buy low in the range, sell high in the range — and let your entry model decide when.</figcaption></figure>
+          <ul class="kp">
+            <li>Equilibrium (EQ) = (range high + range low) ÷ 2 — the same as the 50% Fibonacci level.</li>
+            <li>Premium/discount is <b>context</b>, not an entry signal by itself.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m7-l7">
+          <h3>The SMC entry model — step by step</h3>
+          <div class="tldr"><b>In short</b> Zone → sweep → CHOCH → FVG entry → stop beyond the sweep → target the next liquidity.</div>
+          <ol class="steps-list">
+            <li>Mark a strong higher-timeframe area of interest (H1 or above).</li>
+            <li>Wait for price to <b>sweep liquidity</b> into that zone (fake breakout).</li>
+            <li>Wait for a <b>CHOCH</b> on the lower timeframe. No CHOCH = no trade.</li>
+            <li>Mark the <b>FVG</b> created by the move that broke structure.</li>
+            <li>Enter when price retraces into the FVG.</li>
+            <li>Stop beyond the sweep (or beyond the FVG); target the next opposite liquidity or key level — at least 1:2.</li>
+          </ol>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 7</summary>
+          <ol>
+            <li><p>Where does sell-side liquidity sit?</p><details><summary>Show answer</summary><p>Below swing lows and equal lows.</p></details></li>
+            <li><p>Price sweeps a low at a demand zone, but no CHOCH forms. Do you buy?</p><details><summary>Show answer</summary><p>No — the CHOCH is required confirmation.</p></details></li>
+            <li><p>What's the difference between BOS and CHOCH?</p><details><summary>Show answer</summary><p>BOS continues the current trend; CHOCH is the first break against it.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m7">Mark Module 7 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m8" data-level="3" data-pro="1" data-title="CRT on Gold (XAU/USD)">
+        <header class="mod__head">
+          <span class="mod__num">Module 08 · <span class="pro-tag">The Nerd Pro method</span></span>
+          <h2>CRT on Gold (XAU/USD)</h2>
+          <p class="mod__why"><strong>Why now:</strong> Candle Range Theory combines everything so far — ranges, sweeps, CHOCH/MSS, FVGs and risk — into one repeatable Gold model.</p>
+        </header>
+
+        <article class="lesson" id="m8-l1">
+          <h3>CRT foundations</h3>
+          <div class="tldr"><b>In short</b> Pick one completed higher-timeframe candle. Its high and low form a range. Look for price to sweep one side, close back inside, and then run to the other side.</div>
+          <table class="tbl">
+            <tr><th>Term</th><th>Meaning</th></tr>
+            <tr><td>Reference candle</td><td>A <b>completed</b> H4 (or H1) candle chosen by a fixed rule — never picked after seeing what happened.</td></tr>
+            <tr><td>Range high (RH) / Range low (RL)</td><td>The reference candle's high and low.</td></tr>
+            <tr><td>Equilibrium (EQ)</td><td>(RH + RL) ÷ 2 — the midpoint.</td></tr>
+            <tr><td>Sweep</td><td>Price trades beyond RH or RL.</td></tr>
+            <tr><td>Reclaim</td><td>A candle <b>closes back inside</b> the range after the sweep. Required in this model.</td></tr>
+            <tr><td>Displacement</td><td>A strong, decisive move away from the sweep.</td></tr>
+            <tr><td>MSS</td><td>Break of a short-term swing point on the lower timeframe (= CHOCH).</td></tr>
+          </table>
+        </article>
+
+        <article class="lesson" id="m8-l2">
+          <h3>The three-candle story (AMD)</h3>
+          <div class="tldr"><b>In short</b> Candle 1 builds the range (accumulation), candle 2 sweeps one side (manipulation), candle 3 may expand to the other side (distribution).</div>
+          <figure class="fig">
+            <svg viewBox="0 0 460 220" role="img" aria-label="Bullish CRT: range, sweep of low, reclaim and expansion">
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa">
+                <line x1="20" y1="60" x2="440" y2="60" stroke="#1fdc4f" stroke-dasharray="5 5"/><text x="24" y="54" fill="#1fdc4f">Range high (target)</text>
+                <line x1="20" y1="105" x2="440" y2="105" stroke="#9aa3aa" stroke-dasharray="2 4"/><text x="24" y="99">EQ 50%</text>
+                <line x1="20" y1="150" x2="440" y2="150" stroke="#ff3b3b" stroke-dasharray="5 5"/><text x="24" y="167" fill="#ff3b3b">Range low</text>
+                <line x1="130" y1="55" x2="130" y2="155" stroke="#ff3b3b" stroke-width="2"/><rect x="112" y="70" width="36" height="70" fill="#ff3b3b"/>
+                <line x1="230" y1="95" x2="230" y2="190" stroke="#1fdc4f" stroke-width="2"/><rect x="212" y="115" width="36" height="25" fill="#1fdc4f"/>
+                <circle cx="230" cy="190" r="10" fill="none" stroke="#ffcf5a" stroke-width="2"/>
+                <line x1="330" y1="40" x2="330" y2="125" stroke="#1fdc4f" stroke-width="2"/><rect x="312" y="50" width="36" height="65" fill="#1fdc4f"/>
+                <text x="104" y="210">1 · Range</text><text x="196" y="210">2 · Sweep + close inside</text><text x="312" y="30" fill="#1fdc4f">3 · Expansion</text>
+              </g>
+            </svg>
+          </figure>
+          <p class="note">This is a teaching framework, not a law. Don't relabel candles after the fact to force the pattern.</p>
+        </article>
+
+        <article class="lesson" id="m8-l3">
+          <h3>The bullish and bearish CRT models</h3>
+          <div class="tldr"><b>In short</b> Bullish = sweep the low, reclaim, MSS up, FVG entry, target the high. Bearish = the mirror image.</div>
+          <div class="two">
+            <div class="case case--bull">
+              <h4>Bullish CRT</h4>
+              <ol>
+                <li>Mark a completed H4/H1 reference candle.</li>
+                <li>Price trades <b>below</b> the low.</li>
+                <li>A candle closes back <b>inside</b> the range.</li>
+                <li>On M15/M5: bullish displacement + break of a swing high (MSS).</li>
+                <li>Enter on the retrace into the new bullish FVG.</li>
+                <li>Stop below the sweep low (+ buffer).</li>
+                <li>Targets: EQ → range high → external buy-side liquidity.</li>
+              </ol>
+            </div>
+            <div class="case case--bear">
+              <h4>Bearish CRT</h4>
+              <ol>
+                <li>Mark a completed H4/H1 reference candle.</li>
+                <li>Price trades <b>above</b> the high.</li>
+                <li>A candle closes back <b>inside</b> the range.</li>
+                <li>On M15/M5: bearish displacement + break of a swing low (MSS).</li>
+                <li>Enter on the retrace into the new bearish FVG.</li>
+                <li>Stop above the sweep high (+ buffer).</li>
+                <li>Targets: EQ → range low → external sell-side liquidity.</li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="lesson" id="m8-l4">
+          <h3>The multi-timeframe workflow</h3>
+          <div class="tldr"><b>In short</b> H4 picks the range, H1 gives context, M15/M5 confirms the entry. Keep it simple — don't use every timeframe at once.</div>
+          <table class="tbl">
+            <tr><th>Timeframe</th><th>Job</th></tr>
+            <tr><td>D1</td><td>Big picture direction and major highs/lows (external liquidity).</td></tr>
+            <tr><td>H4</td><td>Choose the reference candle; mark RH, RL, EQ.</td></tr>
+            <tr><td>H1</td><td>Watch for the sweep of a range boundary.</td></tr>
+            <tr><td>M15</td><td>Confirm reclaim, displacement and MSS.</td></tr>
+            <tr><td>M5</td><td>Refine entry only if the chart is clean.</td></tr>
+          </table>
+        </article>
+
+        <article class="lesson" id="m8-l5">
+          <h3>Entries, stops and targets — and a bad-trade example</h3>
+          <div class="tldr"><b>In short</b> A correct direction can still be a bad trade if the entry is late and the target too close. Always check reward-to-risk before entering.</div>
+          <div class="eg"><b>Fictional example</b> H4 range 2,600 – 2,650 (EQ 2,625). Price sweeps to 2,592, reclaims, breaks structure up. Entry at 2,632, stop 2,590, target 2,650.<br>Risk = 42 · Reward = 18 → <strong>0.43R — skip it.</strong> The idea was right, the trade wasn't.</div>
+          <ul class="kp">
+            <li>Pick targets <b>before</b> entry. If the first logical target doesn't give at least 1:2 after spread, don't take it.</li>
+            <li>A missed FVG retrace is not a reason to chase.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m8-l6">
+          <h3>Gold zones: F&amp;R levels & wave patterns</h3>
+          <div class="tldr"><b>In short</b> F&amp;R (frequency & recency) zones are areas price has touched often or recently. Gold often breaks a zone, retests it, then continues.</div>
+          <ol class="steps-list">
+            <li>Identify the trend.</li>
+            <li>Find the most recent pullback (retracement) area.</li>
+            <li>Draw the zone on the candle <b>bodies</b>, not the wicks.</li>
+          </ol>
+          <figure class="fig"><svg viewBox="0 0 460 195" role="img" aria-label="Drawing an F&amp;R zone on candle bodies of the last pullback in a downtrend"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="90" y="63" width="360" height="13" rx="0" fill="rgba(255,59,59,.14)" stroke="rgba(255,59,59,.55)" stroke-dasharray="4 4"/><line x1="30" y1="25" x2="30" y2="65" stroke="#ff3b3b" stroke-width="1.8"/><rect x="22.0" y="30" width="16" height="30" rx="1.5" fill="#ff3b3b"/><line x1="66" y1="55" x2="66" y2="100" stroke="#ff3b3b" stroke-width="1.8"/><rect x="58.0" y="60" width="16" height="35" rx="1.5" fill="#ff3b3b"/><line x1="102" y1="72" x2="102" y2="98" stroke="#1fdc4f" stroke-width="1.8"/><rect x="94.0" y="76" width="16" height="19" rx="1.5" fill="#1fdc4f"/><line x1="138" y1="50" x2="138" y2="79" stroke="#1fdc4f" stroke-width="1.8"/><rect x="130.0" y="63" width="16" height="13" rx="1.5" fill="#1fdc4f"/><line x1="174" y1="58" x2="174" y2="105" stroke="#ff3b3b" stroke-width="1.8"/><rect x="166.0" y="63" width="16" height="37" rx="1.5" fill="#ff3b3b"/><line x1="210" y1="95" x2="210" y2="140" stroke="#ff3b3b" stroke-width="1.8"/><rect x="202.0" y="100" width="16" height="35" rx="1.5" fill="#ff3b3b"/><line x1="246" y1="130" x2="246" y2="168" stroke="#ff3b3b" stroke-width="1.8"/><rect x="238.0" y="135" width="16" height="25" rx="1.5" fill="#ff3b3b"/><line x1="282" y1="117" x2="282" y2="165" stroke="#1fdc4f" stroke-width="1.8"/><rect x="274.0" y="122" width="16" height="38" rx="1.5" fill="#1fdc4f"/><line x1="318" y1="70" x2="318" y2="126" stroke="#1fdc4f" stroke-width="1.8"/><rect x="310.0" y="76" width="16" height="46" rx="1.5" fill="#1fdc4f"/><line x1="354" y1="58" x2="354" y2="113" stroke="#ff3b3b" stroke-width="1.8"/><rect x="346.0" y="76" width="16" height="34" rx="1.5" fill="#ff3b3b"/><line x1="390" y1="105" x2="390" y2="155" stroke="#ff3b3b" stroke-width="1.8"/><rect x="382.0" y="110" width="16" height="40" rx="1.5" fill="#ff3b3b"/><line x1="426" y1="145" x2="426" y2="177" stroke="#ff3b3b" stroke-width="1.8"/><rect x="418.0" y="150" width="16" height="22" rx="1.5" fill="#ff3b3b"/><text x="102" y="116" fill="#eef1f3" text-anchor="start">① recent pullback</text><text x="138" y="44" fill="#9aa3aa" text-anchor="middle">wick ignored</text><text x="190" y="50" fill="#ff3b3b" text-anchor="start" font-weight="700">② zone on bodies</text><text x="354" y="46" fill="#eef1f3" text-anchor="middle" font-weight="700">③ sell at the zone</text><text x="30" y="186" fill="#9aa3aa" text-anchor="start">Downtrend → find the last pullback → draw the F&amp;R zone across its candle bodies</text></g></svg><figcaption>F&amp;R zones go on the bodies, not the wicks — that keeps your stop from being hit by a stray wick.</figcaption></figure>
+          <table class="tbl">
+            <tr><th>Wave</th><th>What Gold does</th><th>How to trade it</th></tr>
+            <tr><td>Wave 1</td><td>Breaks a zone, retests it once (resistance → support or vice versa), continues.</td><td>Limit order at the retested zone, in the trend direction.</td></tr>
+            <tr><td>Wave 2</td><td>Retests the flipped zone twice; the second push is often aggressive (common before news).</td><td>Wait for the second touch with confirmation.</td></tr>
+            <tr><td>Wave 3</td><td>Ranging / trend-change behaviour.</td><td>Trade the range edges or wait for a clear break.</td></tr>
+          </table>
+          <figure class="fig"><svg viewBox="0 0 465 222" role="img" aria-label="Gold wave patterns 1, 2 and 3 around a flipped zone"><g font-family="Manrope, sans-serif" font-size="11" fill="#9aa3aa"><rect x="5" y="98" width="145" height="14" rx="0" fill="rgba(255,207,90,.12)" stroke="rgba(255,207,90,.5)" stroke-dasharray="4 4"/><polyline points="5,178 30,108 45,140 62,106 80,68 98,98 145,22" fill="none" stroke="#eef1f3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="98" cy="98" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><text x="77" y="200" fill="#eef1f3" text-anchor="middle" font-weight="700">Wave 1</text><text x="77" y="214" fill="#9aa3aa" text-anchor="middle">1 retest</text><rect x="160" y="98" width="145" height="14" rx="0" fill="rgba(255,207,90,.12)" stroke="rgba(255,207,90,.5)" stroke-dasharray="4 4"/><polyline points="160,178 185,108 200,140 217,68 233,98 247,76 261,98 303,12" fill="none" stroke="#eef1f3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="233" cy="98" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><circle cx="261" cy="98" r="7" fill="none" stroke="#1fdc4f" stroke-width="2"/><text x="232" y="200" fill="#eef1f3" text-anchor="middle" font-weight="700">Wave 2</text><text x="232" y="214" fill="#9aa3aa" text-anchor="middle">2 retests</text><line x1="152" y1="10" x2="152" y2="205" stroke="rgba(255,255,255,.08)" stroke-width="1"/><rect x="315" y="98" width="145" height="14" rx="0" fill="rgba(255,207,90,.12)" stroke="rgba(255,207,90,.5)" stroke-dasharray="4 4"/><polyline points="315,178 338,104 350,140 366,80 380,116 394,84 408,120 422,88 436,114 458,58" fill="none" stroke="#eef1f3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><text x="387" y="200" fill="#eef1f3" text-anchor="middle" font-weight="700">Wave 3</text><text x="387" y="214" fill="#9aa3aa" text-anchor="middle">choppy / turning</text><line x1="307" y1="10" x2="307" y2="205" stroke="rgba(255,255,255,.08)" stroke-width="1"/><text x="8" y="92" fill="#ffcf5a" text-anchor="start">old resistance</text></g></svg><figcaption>Uptrend versions shown — flip them for downtrends. Wave 2's second touch often launches hardest, especially around news.</figcaption></figure>
+          <p class="note">Confirm zone entries on a lower timeframe: H4 zone → M15 neckline break; H1 zone → M5 neckline break.</p>
+        </article>
+
+        <article class="lesson" id="m8-l7">
+          <h3>Gold-specific rules</h3>
+          <div class="tldr"><b>In short</b> Gold is fast and news-driven. Use volatility-aware stops and respect US news.</div>
+          <ul class="kp">
+            <li>Use stops based on structure, not a fixed number of pips.</li>
+            <li>Watch US CPI, NFP, PPI and Fed (FOMC) days closely — avoid new entries right before them.</li>
+            <li>Symbol names, spreads and contract sizes differ by broker (XAUUSD, GOLD, XAUUSDm…). Check the specification.</li>
+            <li>The cleanest CRT reactions tend to come in the London and New York sessions (see Module 6).</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m8-l8">
+          <h3>CRT pre-trade checklist</h3>
+          <div class="tldr"><b>In short</b> If any box is unticked, there is no trade.</div>
+          <ul class="check">
+            <li>Higher-timeframe direction and target liquidity identified</li>
+            <li>Reference candle is completed and was chosen before the outcome</li>
+            <li>Range high, low and EQ marked correctly</li>
+            <li>One side of the range was swept</li>
+            <li>A candle closed back inside the range</li>
+            <li>Lower-timeframe displacement + clear MSS</li>
+            <li>FVG entry defined — not chased</li>
+            <li>Stop beyond the sweep; lot size calculated from risk</li>
+            <li>Target gives at least 1:2 after costs</li>
+            <li>No major news imminent; spread is normal</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 8</summary>
+          <ol>
+            <li><p>H4 range is 2,700 – 2,740. What is EQ?</p><details><summary>Show answer</summary><p>2,720.</p></details></li>
+            <li><p>Price wicks below the range low but the candle closes below it too. Is the CRT model valid?</p><details><summary>Show answer</summary><p>Not yet — this model requires a close back inside the range (the reclaim).</p></details></li>
+            <li><p>Where does the stop go on a bullish CRT?</p><details><summary>Show answer</summary><p>Below the sweep low, with a small buffer for spread.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m8">Mark Module 8 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m9" data-level="3" data-title="Trading plan, journal & backtesting">
+        <header class="mod__head">
+          <span class="mod__num">Module 09</span>
+          <h2>Trading plan, journal & backtesting</h2>
+          <p class="mod__why"><strong>Why now:</strong> you know a method — now prove it works for <em>you</em> with data before risking real money.</p>
+        </header>
+
+        <article class="lesson" id="m9-l1">
+          <h3>Write your trading plan</h3>
+          <div class="tldr"><b>In short</b> A trading plan is your rulebook. If it isn't written down, it isn't a plan.</div>
+          <table class="tbl">
+            <tr><th>Section</th><th>Example answer</th></tr>
+            <tr><td>Markets & sessions</td><td>Gold and EUR/USD, London and New York only.</td></tr>
+            <tr><td>Setup</td><td>H4 CRT → M15 MSS → FVG entry.</td></tr>
+            <tr><td>Confluences</td><td>F&R zone, psychological level, trendline, candle pattern — need 3 of 4.</td></tr>
+            <tr><td>Risk per trade</td><td>1% maximum.</td></tr>
+            <tr><td>Daily loss limit</td><td>1.5% — then stop for the day.</td></tr>
+            <tr><td>Break-even rule</td><td>Only after a clear new swing in my favour.</td></tr>
+            <tr><td>Exit rules</td><td>Targets at key levels / liquidity; no re-entry after a break-even stop.</td></tr>
+          </table>
+        </article>
+
+        <article class="lesson" id="m9-l2">
+          <h3>Keep a trading journal</h3>
+          <div class="tldr"><b>In short</b> Record every trade — wins, losses and missed trades — with a screenshot and one lesson. Your journal shows what actually works.</div>
+          <ul class="kp">
+            <li>Date, session, pair · Setup and timeframes · Entry, stop, target · Risk % and lot size · Result in R · Screenshot · What I did well / what I'll fix.</li>
+            <li>Without a journal, a normal losing streak feels like a broken strategy — so traders keep switching systems.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m9-l3">
+          <h3>Backtest before you go live</h3>
+          <div class="tldr"><b>In short</b> Test one model at a time on past charts, then on unseen data, then on demo. Only then consider small live risk.</div>
+          <table class="tbl">
+            <tr><th>Stage</th><th>Target</th><th>Purpose</th></tr>
+            <tr><td>Historical test</td><td>100 setups</td><td>Build a sample and make your rules clear.</td></tr>
+            <tr><td>Out-of-sample</td><td>30 newer setups</td><td>Check results hold on data you haven't seen.</td></tr>
+            <tr><td>Demo forward test</td><td>20 trades</td><td>Real-time execution, spreads and discipline.</td></tr>
+          </table>
+          <ul class="kp">
+            <li>Keep rules fixed during a test. Changing them midway ruins the results.</li>
+            <li>Track <b>win rate, average R, expectancy, profit factor</b> (gross profit ÷ gross loss) and <b>maximum drawdown</b>.</li>
+            <li>Add one new filter at a time, and compare on unseen data.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m9-l4">
+          <h3>A 4-week practice schedule</h3>
+          <table class="tbl">
+            <tr><th>Week</th><th>Focus</th><th>Deliverable</th></tr>
+            <tr><td>1</td><td>Reference candles, ranges, sweeps and reclaims</td><td>20 marked-up historical ranges</td></tr>
+            <tr><td>2</td><td>Displacement, MSS and FVG entries</td><td>20 annotated entry examples</td></tr>
+            <tr><td>3</td><td>Full rules: stops, targets, sizing, journaling</td><td>30 logged backtest trades</td></tr>
+            <tr><td>4</td><td>Out-of-sample + demo forward test + review</td><td>Your written rulebook and results</td></tr>
+          </table>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 9</summary>
+          <ol>
+            <li><p>Your backtest is 40% winners averaging +2.5R and 60% losers at −1R. Expectancy?</p><details><summary>Show answer</summary><p>(0.4 × 2.5) − (0.6 × 1) = +0.4R per trade.</p></details></li>
+            <li><p>Why test on "unseen" data?</p><details><summary>Show answer</summary><p>To make sure the rules weren't just fitted to the charts you already studied.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m9">Mark Module 9 as complete</button>
+      </section>
+
+      <!-- ===================================================== -->
+      <section class="mod" id="m10" data-level="3" data-title="Trading psychology & discipline">
+        <header class="mod__head">
+          <span class="mod__num">Module 10</span>
+          <h2>Trading psychology & discipline</h2>
+          <p class="mod__why"><strong>Read this one more than once.</strong> Most traders fail because of behaviour, not strategy. Come back to this module whenever you break a rule.</p>
+        </header>
+
+        <article class="lesson" id="m10-l1">
+          <h3>Why most traders fail</h3>
+          <div class="tldr"><b>In short</b> Treating forex as get-rich-quick leads to over-leverage, strategy-hopping and no journal — and that combination empties accounts.</div>
+          <ul class="kp">
+            <li>Expecting fast money → greed → oversized trades → big losses → revenge trading.</li>
+            <li>Believing every losing streak means the strategy is broken → constant switching.</li>
+            <li>No journal → no idea what's working.</li>
+            <li>Following signals blindly instead of understanding the trade.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m10-l2">
+          <h3>Rules for a strong trading mindset</h3>
+          <div class="tldr"><b>In short</b> Think before the trade, not during it. Follow the process; the results follow the process.</div>
+          <ul class="kp">
+            <li><b>Plan first</b>: decide entry, stop and target before clicking — then leave the trade alone.</li>
+            <li><b>Expect losses</b>: even great strategies have losing streaks. A 50% win rate with good R:R is excellent.</li>
+            <li><b>Being profitable beats being right</b>: cut losers quickly, let winners reach their target.</li>
+            <li><b>Stay flexible</b>: if the chart proves you wrong, change your bias — don't argue with price.</li>
+            <li><b>Don't switch strategies</b> because of a few losses; review the journal first.</li>
+            <li><b>Only risk money you can afford to lose</b>, and keep long-term savings separate from your trading account.</li>
+            <li><b>Grow profits, not deposits</b>: scale up by compounding results, not by adding money to chase losses.</li>
+            <li><b>Reward discipline</b>: a rule-following loss is a good trade; a rule-breaking win is a bad one.</li>
+          </ul>
+        </article>
+
+        <article class="lesson" id="m10-l3">
+          <h3>Prop firms (optional next step)</h3>
+          <div class="tldr"><b>In short</b> A prop firm lets you trade its capital after you pass an evaluation with strict drawdown rules — in return for a share of profits.</div>
+          <ul class="kp">
+            <li>Read the rules carefully: daily loss limit, maximum drawdown, minimum trading days, news restrictions.</li>
+            <li>Use smaller risk than usual (0.25–0.5%) — the drawdown limits are tight.</li>
+            <li>Only attempt one once your journal shows consistent results on demo/live.</li>
+          </ul>
+        </article>
+
+        <details class="quiz"><summary>✅ Check yourself — Module 10</summary>
+          <ol>
+            <li><p>You followed every rule and still lost. Was it a bad trade?</p><details><summary>Show answer</summary><p>No. Losses are part of every edge. Judge trades by process, not outcome.</p></details></li>
+            <li><p>You've lost three in a row. What should you do first?</p><details><summary>Show answer</summary><p>Stop, check your daily limit, and review the journal — don't increase size or switch strategy.</p></details></li>
+          </ol>
+        </details>
+        <button class="done-btn" data-done="m10">Mark Module 10 as complete</button>
+      </section>
+
+      <!-- ================= CHEAT SHEET ================= -->
+      <section class="mod mod--ref" id="cheatsheet" data-title="Cheat sheet">
+        <header class="mod__head">
+          <span class="mod__num">Quick reference</span>
+          <h2>⚡ Cheat sheet</h2>
+          <p class="mod__why">The numbers and rules you'll look up most often.</p>
+        </header>
+        <div class="ref-grid">
+          <div class="ref"><h4>Pips</h4><p>EUR/USD: 0.0001 · JPY pairs: 0.01<br>Gold: $0.10 = 1 pip · $1 = 10 pips · $5 = 50 pips</p></div>
+          <div class="ref"><h4>Lot size</h4><p>Risk $ ÷ (Stop pips × pip value per lot)<br>Pip value per 1.00 lot ≈ $10 (EUR/USD and Gold)</p></div>
+          <div class="ref"><h4>Risk rules</h4><p>0.5–1% per trade · 1.5–2% daily limit<br>Minimum 1:2 reward-to-risk</p></div>
+          <div class="ref"><h4>Break-even win rate</h4><p>1:1 → 50% · 1:2 → 33% · 1:3 → 25%</p></div>
+          <div class="ref"><h4>Equilibrium</h4><p>EQ = (High + Low) ÷ 2<br>Above = premium (sell) · Below = discount (buy)</p></div>
+          <div class="ref"><h4>Fibonacci</h4><p>Retrace: 38.2 · 50 · 61.8 · 78.6<br>Extend: 127.2 · 161.8</p></div>
+          <div class="ref"><h4>Expectancy</h4><p>(Win% × avg win R) − (Loss% × avg loss R)</p></div>
+          <div class="ref"><h4>Best hours (EAT)</h4><p>London open ≈ 10:00–11:00<br>London–NY overlap ≈ 15:00/16:00 – 19:00/20:00</p></div>
+          <div class="ref ref--wide"><h4>The core sequence</h4><p class="flow"><span>HTF direction</span>→<span>Key zone / range</span>→<span>Liquidity sweep</span>→<span>Close back inside</span>→<span>MSS / CHOCH</span>→<span>FVG entry</span>→<span>Stop beyond sweep</span>→<span>Target liquidity (≥1:2)</span></p></div>
+        </div>
+      </section>
+
+      <!-- ================= GLOSSARY ================= -->
+      <section class="mod mod--ref" id="glossary" data-title="Glossary">
+        <header class="mod__head">
+          <span class="mod__num">Quick reference</span>
+          <h2>📖 Glossary</h2>
+          <p class="mod__why">Every term in the course, A–Z. Use the search bar at the top to jump straight to one.</p>
+        </header>
+        <dl class="gloss" id="gloss">
+          <div><dt>Ask</dt><dd>The price you can buy at.</dd></div>
+          <div><dt>Bid</dt><dd>The price you can sell at.</dd></div>
+          <div><dt>BOS — Break of structure</dt><dd>Price breaks the previous swing in the direction of the trend (continuation).</dd></div>
+          <div><dt>Break-even</dt><dd>Moving the stop loss to the entry price so the trade can no longer lose.</dd></div>
+          <div><dt>BSL — Buy-side liquidity</dt><dd>Orders resting above swing highs and equal highs.</dd></div>
+          <div><dt>CHOCH — Change of character</dt><dd>The first break of structure against the current trend; a possible reversal signal. Also called MSS.</dd></div>
+          <div><dt>Confluence</dt><dd>Several independent reasons lining up at the same price.</dd></div>
+          <div><dt>CRT — Candle Range Theory</dt><dd>A model using a completed candle's high/low as a range, trading the sweep of one side and expansion to the other.</dd></div>
+          <div><dt>Discount</dt><dd>The lower half of a range (below 50%) — preferred area for buys.</dd></div>
+          <div><dt>Displacement</dt><dd>A strong, fast, one-directional move, usually with large-bodied candles.</dd></div>
+          <div><dt>Divergence</dt><dd>Price and an oscillator disagree (e.g. higher high in price, lower high in RSI).</dd></div>
+          <div><dt>Drawdown</dt><dd>The fall from an account's peak to its lowest point afterwards.</dd></div>
+          <div><dt>EQ — Equilibrium</dt><dd>The 50% midpoint of a range: (High + Low) ÷ 2.</dd></div>
+          <div><dt>Expectancy</dt><dd>The average result per trade in R, combining win rate and average win/loss.</dd></div>
+          <div><dt>F&amp;R zone</dt><dd>Frequency & recency zone — an area price has touched often or recently, drawn on candle bodies.</dd></div>
+          <div><dt>FVG — Fair value gap</dt><dd>A three-candle imbalance where candle 1 and candle 3's wicks don't overlap.</dd></div>
+          <div><dt>Leverage</dt><dd>Borrowed exposure from the broker; 1:100 means $1 controls $100.</dd></div>
+          <div><dt>Liquidity grab / sweep</dt><dd>Price runs beyond a high or low to trigger stops, then reverses.</dd></div>
+          <div><dt>Long / Short</dt><dd>Long = buy (profit if price rises). Short = sell (profit if price falls).</dd></div>
+          <div><dt>Lot</dt><dd>Trade size. 1.00 standard = 100,000 units; 0.10 mini; 0.01 micro.</dd></div>
+          <div><dt>Margin</dt><dd>The deposit locked by the broker to keep a leveraged trade open.</dd></div>
+          <div><dt>Margin call / stop out</dt><dd>Warning or automatic closing of trades when free margin runs too low.</dd></div>
+          <div><dt>MSS — Market structure shift</dt><dd>Break of a relevant short-term swing after a sweep; same idea as CHOCH.</dd></div>
+          <div><dt>Neckline</dt><dd>The last swing high/low that must break with a candle body to confirm a breakout or pattern.</dd></div>
+          <div><dt>Order block (OB)</dt><dd>The last opposite candle before a strong move that broke structure.</dd></div>
+          <div><dt>Pip</dt><dd>Standard unit of price movement: 0.0001 on most pairs, 0.01 on JPY pairs, $0.10 on Gold.</dd></div>
+          <div><dt>Pipette</dt><dd>One tenth of a pip.</dd></div>
+          <div><dt>Premium</dt><dd>The upper half of a range (above 50%) — preferred area for sells.</dd></div>
+          <div><dt>Profit factor</dt><dd>Gross profit ÷ gross loss. Above 1 means profitable.</dd></div>
+          <div><dt>R / R-multiple</dt><dd>Result measured in units of initial risk. Risk $50, make $100 = +2R.</dd></div>
+          <div><dt>Reclaim</dt><dd>A candle closing back inside a range after sweeping it.</dd></div>
+          <div><dt>Reference candle</dt><dd>The completed candle whose high and low define a CRT range.</dd></div>
+          <div><dt>Role reversal</dt><dd>Broken resistance becoming support, or broken support becoming resistance.</dd></div>
+          <div><dt>Slippage</dt><dd>Getting filled at a worse price than requested, usually in fast markets.</dd></div>
+          <div><dt>Spread</dt><dd>The difference between ask and bid — the built-in trading cost.</dd></div>
+          <div><dt>SSL — Sell-side liquidity</dt><dd>Orders resting below swing lows and equal lows.</dd></div>
+          <div><dt>Stop loss (SL)</dt><dd>An order that closes a trade at a set loss.</dd></div>
+          <div><dt>Take profit (TP)</dt><dd>An order that closes a trade at a set profit.</dd></div>
+          <div><dt>Top-down analysis</dt><dd>Analysing from higher to lower timeframes before entering.</dd></div>
+        </dl>
+      </section>
+
+      <!-- ================= SOURCES ================= -->
+      <section class="ac-sources">
+        <h3>About these notes</h3>
+        <p class="muted small">Written and summarised by Forex Nerds by Notoriety from our study material: BabyPips' <em>School of Pipsology</em>, a Smart Money Concepts guide from dipprofit.com, <em>XAUUSD Bible</em> by @iamsamueltochi_, and an Advanced CRT Gold training guide. All examples and prices are illustrative.</p>
+        <p class="muted small"><strong>Risk warning:</strong> Trading forex and CFDs is high risk and you can lose more than you deposit. This Academy is education only and is not financial advice. Practise on a demo account first.</p>
+        <div class="ac-sources__cta">
+          <a href="index.html#setups" class="btn btn--primary">See this week's setups →</a>
+          <a href="index.html#contact" class="btn btn--ghost">Ask a question</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <a href="index.html" class="brand"><img src="assets/logo.jpg" alt="Notoriety logo" /><span class="brand__text">Forex Nerds<small>by Notoriety</small></span></a>
+        <nav class="footer__links" aria-label="Footer">
+          <a href="index.html#markets">Markets</a><a href="index.html#setups">Setups</a><a href="academy.html">Academy</a><a href="index.html#membership">Membership</a><a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <p class="footer__copy">© <span id="year"></span> Forex Nerds by Notoriety · Trade · Analyse · Profit</p>
+    </div>
+  </footer>
+
+  <a href="#top" class="ac-top" id="acTop" aria-label="Back to top">↑</a>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="content.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="academy.js"></script>
+</body>
+</html>

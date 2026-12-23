@@ -119,12 +119,16 @@ async function callGemini(images, prompt) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: RULEBOOK }] },
       contents: [{ role: "user", parts }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 4000 }
+      generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 24000 }
     })
   });
   if (!r.ok) throw fail(r.status, await r.text());
   const d = await r.json();
-  return ((d.candidates || [])[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  const cand = (d.candidates || [])[0];
+  if (!cand) throw fail(502, "no_candidate " + JSON.stringify(d.promptFeedback || {}).slice(0, 200));
+  const text = (cand.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+  if (!text) throw fail(502, "empty_reply finishReason=" + cand.finishReason);
+  return { text, finish: cand.finishReason };
 }
 
 async function callGroq(images, prompt) {
@@ -139,13 +143,13 @@ async function callGroq(images, prompt) {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
     body: JSON.stringify({
-      model, temperature: 0.2, max_tokens: 3000,
+      model, temperature: 0.2, max_tokens: 8000,
       messages: [{ role: "system", content: RULEBOOK }, { role: "user", content }]
     })
   });
   if (!r.ok) throw fail(r.status, await r.text());
   const d = await r.json();
-  return d.choices?.[0]?.message?.content || "";
+  return { text: d.choices?.[0]?.message?.content || "", finish: d.choices?.[0]?.finish_reason };
 }
 
 async function callAnthropic(images, prompt) {
@@ -159,11 +163,23 @@ async function callAnthropic(images, prompt) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: 2000, system: RULEBOOK, messages: [{ role: "user", content }] })
+    body: JSON.stringify({ model, max_tokens: 4000, system: RULEBOOK, messages: [{ role: "user", content }] })
   });
   if (!r.ok) throw fail(r.status, await r.text());
   const d = await r.json();
-  return (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+  return { text: (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""), finish: d.stop_reason };
+}
+
+/* Pull a JSON object out of a model reply, tolerating code fences,
+   <think> blocks, smart quotes and trailing commas. */
+function parseReply(text) {
+  let t = String(text || "").replace(/<think>[\s\S]*?<\/think>/g, "").replace(/```(?:json)?/gi, "");
+  const start = t.indexOf("{"), end = t.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("no_json");
+  t = t.slice(start, end + 1);
+  try { return JSON.parse(t); } catch {}
+  const fixed = t.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, "$1").replace(/[\u0000-\u0019]+/g, " ");
+  return JSON.parse(fixed);
 }
 
 function pickProvider() {
@@ -195,6 +211,12 @@ export default async (req) => {
   const corsOrigin = allowed || "*";
 
   if (req.method === "OPTIONS") return json(204, {}, corsOrigin);
+  if (req.method === "GET") {
+    // Quick health check: open /api/analyse in a browser
+    const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
+    const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
+    return json(200, { ok: p !== "none", provider: p, model, version: 2 }, corsOrigin);
+  }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
   const provider = pickProvider();
@@ -221,23 +243,27 @@ export default async (req) => {
   const pair = String(body.pair || "").slice(0, 20).replace(/[^\w/ .-]/g, "");
   const prompt = `Analyse these three screenshots top-down (H4 → H1 → ${lower})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
-  let text;
-  try {
-    text = await provider(ordered, prompt);
-  } catch (e) {
-    console.error("AI provider error", e.status, String(e.message).slice(0, 500));
-    if (e.status === 429) return json(429, { error: "The free analysis limit is busy right now — please try again in a minute." }, corsOrigin);
-    return json(502, { error: "The analysis service had a problem. Please try again." }, corsOrigin);
+  let out = null, lastInfo = "";
+  for (let attempt = 1; attempt <= 2 && !out; attempt++) {
+    const ask = attempt === 1 ? prompt : prompt + " IMPORTANT: your previous reply was not valid JSON. Reply with one complete, valid JSON object only — keep every text field short.";
+    let reply;
+    try {
+      reply = await provider(ordered, ask);
+    } catch (e) {
+      console.error("AI provider error", e.status, String(e.message).slice(0, 1500));
+      if (e.status === 429) return json(429, { error: "The free analysis limit is busy right now — please try again in a minute.", code: "rate_limited" }, corsOrigin);
+      if (e.status === 400 || e.status === 404) return json(502, { error: "The analysis service rejected the request. Check the model name / API key in Netlify.", code: `provider_${e.status}` }, corsOrigin);
+      if (e.status === 401 || e.status === 403) return json(502, { error: "The API key was refused. Check the key in Netlify's environment variables.", code: `provider_${e.status}` }, corsOrigin);
+      return json(502, { error: "The analysis service had a problem. Please try again.", code: String(e.message).slice(0, 40) }, corsOrigin);
+    }
+    try {
+      out = parseReply(reply.text);
+    } catch (e) {
+      lastInfo = `finish=${reply.finish || "?"} len=${(reply.text || "").length}`;
+      console.error(`Unreadable reply (attempt ${attempt}) ${lastInfo}:`, String(reply.text).slice(0, 3000));
+    }
   }
-
-  let out;
-  try {
-    const cleaned = text.replace(/<think>[\s\S]*?<\/think>/g, "");
-    const start = cleaned.indexOf("{"), end = cleaned.lastIndexOf("}");
-    out = JSON.parse(cleaned.slice(start, end + 1));
-  } catch {
-    return json(502, { error: "Couldn't read the analysis. Please try again." }, corsOrigin);
-  }
+  if (!out) return json(502, { error: "Couldn't read the analysis. Please try again.", code: "bad_json " + lastInfo }, corsOrigin);
 
   // Normalise so the page can trust the shape
   const bull = clamp(out.bullish);
