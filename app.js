@@ -50,13 +50,13 @@
       ? `<div><span>Entry zone</span><span>1.0000 – 1.0000</span></div><div><span>Invalidation</span><span>1.0000</span></div><div><span>Target</span><span>1.0000</span></div>`
       : `<div><span>Entry zone</span><span>${esc(s.entry)}</span></div><div><span>Invalidation</span><span>${esc(s.stop)}</span></div><div><span>Target</span><span>${esc(s.target)}</span></div>`;
     setupList.insertAdjacentHTML("beforeend", `
-      <article class="setup reveal ${locked ? "setup--locked" : "setup--free"}">
-        ${s.example ? `<span class="badge-sample">SAMPLE</span>` : ""}
+      <article class="setup ${locked ? "setup--locked" : "setup--free"}">
+        ${s.example ? `<span class="badge-sample">Sample, not a real trade</span>` : ""}
         <div class="setup__top"><span class="setup__sym">${esc(s.instrument)}</span>${accessPill}</div>
         <div class="setup__meta"><span class="pill ${dirPill}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
         <div class="setup__levels">${levels}</div>
         <p class="setup__note">${esc(s.note)}</p>
-        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>UGX 10,000</span></span></button></div>` : ""}
+        ${locked ? `<div class="setup__lock"><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>UGX 10,000</span></span></button></div>` : ""}
       </article>`);
   });
   const free = (C.setups || []).find((s) => s.access === "free");
@@ -71,7 +71,7 @@
 
   /* ---------- Content: analysis ---------- */
   $("#analysisList").innerHTML = (C.analysis || []).map((a) => `
-    <article class="card reveal">
+    <article class="card">
       <span class="pill">${esc(a.tag)}</span>
       <h3>${esc(a.title)}</h3>
       <p class="muted">${esc(a.excerpt)}</p>
@@ -178,7 +178,7 @@
       theme: "dark",
       style: "1",
       locale: "en",
-      backgroundColor: "rgba(16, 20, 23, 1)",
+      backgroundColor: "rgba(11, 12, 13, 1)",
       gridColor: "rgba(255, 255, 255, 0.04)",
       hide_top_toolbar: true,
       hide_side_toolbar: true,
@@ -229,7 +229,7 @@
 
   function renderAnalysis() {
     const data = (C.instrumentAnalysis || {})[current.code];
-    $("#anaTitle").innerHTML = esc(current.label) + (data && data.sample ? ' <span class="badge-inline">SAMPLE</span>' : "");
+    $("#anaTitle").innerHTML = esc(current.label) + (data && data.sample ? ' <span class="badge-inline">Sample, not a real trade</span>' : "");
     $("#anaUpdated").textContent = data && data.updated ? "Updated " + data.updated : "";
     const rows = (data && data.rows) || [];
     $("#anaBody").innerHTML = rows.length
@@ -290,7 +290,7 @@
     });
     const n = slots.filter((s) => s.file).length;
     analyseBtn.disabled = n < 3;
-    $("#analyseLabel").textContent = n < 3 ? `Add ${3 - n} more screenshot${3 - n === 1 ? "" : "s"}` : "⚡ Analyse my charts";
+    $("#analyseLabel").textContent = n < 3 ? `Add ${3 - n} more screenshot${3 - n === 1 ? "" : "s"}` : "Analyse my charts";
   }
   function setFile(i, file) {
     if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { toastMsg("Please use a PNG, JPG or WebP screenshot."); return; }

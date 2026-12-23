@@ -22,7 +22,7 @@
       ${s.note ? `<p class="setup__note">${esc(s.note)}</p>` : ""}
       ${s.details ? `<p class="setup__note"><strong>Nerd Pro:</strong> ${esc(s.details)}</p>` : ""}
       <p class="setup__note">Valid until ${esc(ends)}</p>
-      ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>${esc(ugx)}</span></span></button></div>` : ""}
+      ${locked ? `<div class="setup__lock"><strong>Entry, invalidation and target are for members</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>${esc(ugx)}</span></span></button></div>` : ""}
     </article>`;
   }
 

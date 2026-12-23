@@ -82,7 +82,7 @@
 
     if (pro) {
       const days = profile.pro_until ? Math.max(0, Math.ceil((new Date(profile.pro_until) - new Date()) / 86400000)) : null;
-      $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
+      $("#planPill").textContent = "Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
       $("#planText").textContent = profile.pro_until ? `Active until ${A.fmtDate(profile.pro_until)} · ${days} day${days === 1 ? "" : "s"} left` : "Active — no end date";
       $("#planList").innerHTML = ["2 premium setups every week", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
@@ -121,12 +121,12 @@
     const pct = Math.round((n / mods.length) * 100);
     $("#progPct").textContent = pct + "%";
     $("#progRing").style.setProperty("--p", pct);
-    $("#progText").textContent = n === mods.length ? "Course complete — well done! 🎉" : `${n} of ${mods.length} modules complete`;
+    $("#progText").textContent = n === mods.length ? "Course complete. Well done!" : `${n} of ${mods.length} modules complete`;
     const pro = A.isPro(state.profile);
     $("#modList").innerHTML = mods.map((m, i) => {
       const isDone = done.has(m.id), locked = m.pro && !pro;
       return `<li class="${isDone ? "is-done" : ""}${locked ? " is-locked" : ""}">
-        <a href="academy.html#${m.id}"><span class="mods__tick">${isDone ? "✓" : locked ? "🔒" : String(i + 1).padStart(2, "0")}</span>
+        <a href="academy.html#${m.id}"><span class="mods__tick">${isDone ? "✓" : String(i + 1)}</span>
         <span class="mods__t">${esc(m.title)}</span>${m.pro ? '<span class="mods__pro">PRO</span>' : ""}</a></li>`;
     }).join("");
     const next = mods.find((m) => !done.has(m.id) && !(m.pro && !pro));

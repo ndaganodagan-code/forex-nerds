@@ -76,21 +76,21 @@
   function renderFeed() {
     const list = [];
     members.forEach((m) => {
-      list.push({ at: m.created_at, icon: "👤", text: `${person(m.id)} joined`, sub: m.email });
+      list.push({ at: m.created_at, text: `${person(m.id)} joined`, sub: m.email });
       // the first visit is the sign-up itself, so only show later ones
-      if (m.last_seen && new Date(m.last_seen) - new Date(m.created_at) > 600000) list.push({ at: m.last_seen, icon: "👀", text: `${person(m.id)} visited`, sub: `${m.modules_done}/${TOTAL} Academy modules done` });
+      if (m.last_seen && new Date(m.last_seen) - new Date(m.created_at) > 600000) list.push({ at: m.last_seen, text: `${person(m.id)} visited`, sub: `${m.modules_done}/${TOTAL} Academy modules done` });
     });
-    payments.forEach((p) => list.push({ at: p.created_at, icon: "💰", text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: p.mode === "live" ? `${p.days} days of Nerd Pro` : "Practice payment" }));
+    payments.forEach((p) => list.push({ at: p.created_at, text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: p.mode === "live" ? `${p.days} days of Nerd Pro` : "Practice payment" }));
     signals.forEach((s) => {
-      list.push({ at: s.posted, icon: "📈", text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "Nerd Pro signal" : "Free signal" });
-      if (s.ends <= Date.now()) list.push({ at: s.ends, icon: "⏱", text: `${s.instrument} ended`, sub: "Removed from the website" });
+      list.push({ at: s.posted, text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "Nerd Pro signal" : "Free signal" });
+      if (s.ends <= Date.now()) list.push({ at: s.ends, text: `${s.instrument} ended`, sub: "Removed from the website" });
     });
     list.sort((a, b) => new Date(b.at) - new Date(a.at));
-    $("#feed").innerHTML = list.slice(0, 40).map((x) => `<div class="feed"><span class="feed__i">${x.icon}</span><span class="feed__t"><strong>${esc(x.text)}</strong><small>${esc(x.sub || "")}</small></span><time>${ago(x.at)}</time></div>`).join("")
+    $("#feed").innerHTML = list.slice(0, 40).map((x) => `<div class="feed"><span class="feed__t"><strong>${esc(x.text)}</strong><small>${esc(x.sub || "")}</small></span><time>${ago(x.at)}</time></div>`).join("")
       || '<div class="mtable__empty">Nothing yet. New members, visits, payments and signals will show here.</div>';
   }
   function renderPayments() {
-    $("#payList").innerHTML = payments.map((p) => `<div class="feed"><span class="feed__i">💰</span><span class="feed__t"><strong>${esc(person(p.uid))} · ${esc(money(p.amount, p.currency))}</strong><small>${p.mode === "live" ? "" : "Practice · "}${esc(String(p.days))} days of Nerd Pro · ${esc(p.id)}</small></span><time>${A.fmtDate(p.created_at)}</time></div>`).join("")
+    $("#payList").innerHTML = payments.map((p) => `<div class="feed"><span class="feed__t"><strong>${esc(person(p.uid))} · ${esc(money(p.amount, p.currency))}</strong><small>${p.mode === "live" ? "" : "Practice · "}${esc(String(p.days))} days of Nerd Pro · ${esc(p.id)}</small></span><time>${A.fmtDate(p.created_at)}</time></div>`).join("")
       || '<div class="mtable__empty">No Mobile Money payments yet.</div>';
   }
 
@@ -137,7 +137,7 @@
         const st = status(m);
         const pill = st === "free" ? '<span class="pill">Free</span>'
           : st === "ended" ? '<span class="pill pill--red">Pro ended</span>'
-          : `<span class="pill pill--gold">⭐ Nerd Pro</span>`;
+          : `<span class="pill pill--gold">Nerd Pro</span>`;
         const until = m.plan !== "pro" ? "" : !m.pro_until ? "No end date"
           : st === "ended" ? "Ended " + A.fmtDate(m.pro_until) : `Until ${A.fmtDate(m.pro_until)} · ${daysLeft(m.pro_until)}d left`;
         const pct = Math.round(m.modules_done / TOTAL * 100);
@@ -199,7 +199,7 @@
     try { await A.setPlan(target.id, plan, d); }
     catch (e) { return toast("Couldn't update: " + e.message); }
     finally { btns.forEach((b) => (b.disabled = false)); }
-    toast(plan === "pro" ? `${target.full_name || target.email} is now Nerd Pro ⭐` : `${target.full_name || target.email} moved to Free`);
+    toast(plan === "pro" ? `${target.full_name || target.email} is now Nerd Pro` : `${target.full_name || target.email} moved to Free`);
     closeEdit(); load();
   }
   $("#pmSave").addEventListener("click", () => setPlan("pro", days));

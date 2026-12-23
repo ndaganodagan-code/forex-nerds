@@ -44,7 +44,7 @@
     const words = m.textContent.split(/\s+/).length;
     const mins = Math.max(3, Math.round(words / 200));
     totalMins += mins;
-    const n = String(i + 1).padStart(2, "0");
+    const n = String(i + 1);
     road.insertAdjacentHTML("beforeend",
       `<li data-mod="${m.id}"><a href="#${m.id}">
         <span class="road__bar" style="background:var(--lvl${m.dataset.level})"></span>
@@ -77,7 +77,7 @@
     else {
       done.add(id);
       const next = document.getElementById("m" + (Number(id.slice(1)) + 1));
-      toast(next ? "Nice! Up next: " + next.dataset.title : "Course complete 🎉");
+      toast(next ? "Nice! Up next: " + next.dataset.title : "Course complete");
     }
     store.set([...done]); paintProgress();
     saveRemote(id, done.has(id));
@@ -107,7 +107,6 @@
       const text = `Hi Notoriety 👋\nI'd like to join Nerd Pro (${price}) to unlock the CRT on Gold module.${email ? `\nMy Forex Nerds login email: ${email}` : ""}\n\n📎 My proof of payment is attached.`;
       const first = $(".lesson", m);
       const html = `<div class="pro-lock">
-          <span class="pro-lock__icon">🔒</span>
           <h3>This module is part of Nerd Pro</h3>
           <p>The full CRT on Gold method — entry model, examples and checklist — is for Nerd Pro members.</p>
           <div class="pro-lock__btns">

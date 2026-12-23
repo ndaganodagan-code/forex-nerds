@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forex Nerds by Notoriety — Trade · Analyse · Profit</title>
-  <meta name="description" content="Forex research and education from Notoriety. Weekly setups, CRT + SMC analysis, live charts and copy trading — built for traders in Uganda and beyond." />
+  <title>Forex Nerds by Notoriety: weekly forex setups and lessons</title>
+  <meta name="description" content="Forex research and education from Notoriety. Weekly setups, CRT + SMC analysis, live charts and copy trading, for traders in Uganda and beyond." />
   <meta property="og:title" content="Forex Nerds by Notoriety" />
   <meta property="og:description" content="Weekly setups, CRT + SMC analysis, live charts and copy trading." />
   <meta property="og:image" content="assets/logo.jpg" />
-  <meta name="theme-color" content="#050607" />
+  <meta name="theme-color" content="#0b0c0d" />
   <link rel="icon" href="assets/logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..118,400..760&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -20,7 +20,6 @@
   <!-- ================= SIGNALS ANNOUNCEMENT ================= -->
   <div class="announce" id="announce" hidden>
     <div class="wrap announce__inner">
-      <span class="announce__live"><span class="announce__ping"></span>LIVE</span>
       <p class="announce__text"><strong id="announceHead">New Nerd Pro signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
       <button class="announce__btn" data-access>Get access<span class="announce__amt"> · <span data-amount>UGX 10,000</span></span></button>
       <button class="announce__close" id="announceClose" aria-label="Dismiss">×</button>
@@ -31,7 +30,7 @@
   <header class="nav" id="top">
     <div class="wrap nav__inner">
       <a href="#top" class="brand" aria-label="Forex Nerds by Notoriety home">
-        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <img src="assets/logo-mark.png" alt="Notoriety logo" width="50" height="48" />
         <span class="brand__text">Forex Nerds<small>by Notoriety</small></span>
       </a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
@@ -54,102 +53,71 @@
 
   <main>
 
-    <!-- ================= HERO ================= -->
+    <!-- ================= OPENING ================= -->
     <section class="hero">
-      <div class="hero__glow"></div>
-      <div class="wrap hero__grid">
-        <div class="hero__copy reveal">
-          <p class="eyebrow"><span class="dot"></span> Forex research &amp; education · Uganda</p>
-          <h1>Trade with clarity,<br /><span class="silver">not noise.</span></h1>
-          <p class="lead">Weekly setups, honest analysis and a simple path to the markets. Learn the CRT + SMC method — or copy my trades while you learn.</p>
-          <div class="hero__actions">
-            <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary btn--lg">
-              Copy my trades <span aria-hidden="true">→</span>
-            </a>
-            <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open an HFM broker account <span aria-hidden="true">↗</span></a>
-          </div>
-          <ul class="hero__trust">
-            <li><strong>1</strong> free setup every week</li>
-            <li><strong>9</strong> markets tracked live</li>
-            <li><strong>CRT + SMC</strong> methodology</li>
-          </ul>
+      <div class="hero__copy">
+        <h1>One free forex setup every week, with the chart work shown</h1>
+        <p class="lead">I'm Notoriety. I trade currencies and Gold from Uganda using CRT and Smart Money Concepts. Take the setups yourself, learn the method in the Academy, or copy my trades on HFM.</p>
+        <div class="hero__actions">
+          <a href="#setups" class="btn btn--primary btn--lg">See this week's setups</a>
+          <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Copy my trades on HFM</a>
         </div>
-
-        <div class="hero__visual reveal">
-          <div class="hero__img">
-            <img src="assets/phone-charts.jpg" alt="Trader checking live market prices on a phone" />
-          </div>
-          <div class="float-card float-card--top">
-            <span class="float-card__label" id="sessionLabel">Market session</span>
-            <span class="float-card__price" id="sessionName">—</span>
-            <span class="float-card__sub muted small" id="sessionTime"></span>
-          </div>
-          <div class="float-card float-card--bottom">
-            <span class="pill pill--green">Free setup</span>
-            <span class="float-card__title" id="heroSetup">This week's free setup is live</span>
-          </div>
+        <div class="hero__now">
+          <p class="hero__row"><span id="sessionLabel">Market session</span><span id="sessionName">—</span><span class="muted" id="sessionTime"></span></p>
+          <div class="hero__row float-card--bottom"><span class="pill pill--green">Free setup</span><span id="heroSetup">This week's free setup is live</span></div>
         </div>
       </div>
+      <figure class="shot">
+          <svg viewBox="0 0 560 560" role="img" aria-label="Example candlestick chart: price dips below the low of a large candle, closes back inside its range, then travels to the high.">
+            <path stroke="#f4f4f2" stroke-width="1.5" stroke-dasharray="6 5" d="M140 150H540M140 420H540"/>
+            <path stroke="#ff4b45" stroke-width="2" d="M40 170V232"/><rect x="30" y="190" width="20" height="32" fill="#ff4b45"/><path stroke="#ff4b45" stroke-width="2" d="M72 205V268"/><rect x="62" y="222" width="20" height="28" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M104 226V262"/><rect x="94" y="232" width="20" height="6" fill="#1fd655"/><path stroke="#ff4b45" stroke-width="2" d="M140 150V420"/><rect x="127" y="180" width="26" height="208" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M180 330V404"/><rect x="170" y="342" width="20" height="46" fill="#1fd655"/><path stroke="#ff4b45" stroke-width="2" d="M212 322V384"/><rect x="202" y="342" width="20" height="30" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M244 340V398"/><rect x="234" y="352" width="20" height="20" fill="#1fd655"/><path stroke="#ff4b45" stroke-width="2" d="M276 344V404"/><rect x="266" y="352" width="20" height="44" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M308 330V500"/><rect x="298" y="352" width="20" height="44" fill="#1fd655"/><path stroke="#1fd655" stroke-width="2" d="M340 286V366"/><rect x="330" y="294" width="20" height="58" fill="#1fd655"/><path stroke="#ff4b45" stroke-width="2" d="M372 282V330"/><rect x="362" y="294" width="20" height="24" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M404 240V326"/><rect x="394" y="248" width="20" height="70" fill="#1fd655"/><path stroke="#1fd655" stroke-width="2" d="M436 212V262"/><rect x="426" y="220" width="20" height="28" fill="#1fd655"/><path stroke="#ff4b45" stroke-width="2" d="M468 206V256"/><rect x="458" y="220" width="20" height="24" fill="#ff4b45"/><path stroke="#1fd655" stroke-width="2" d="M500 142V250"/><rect x="490" y="152" width="20" height="92" fill="#1fd655"/>
+            <g fill="#f4f4f2" font-size="19" font-weight="600">
+              <text x="172" y="140">Candle high</text><text x="440" y="444">Candle low</text>
+              <text x="24" y="60">3. Target is the other end of the range</text>
+              <text x="24" y="534">1. Price dips under the low, taking out the stops</text>
+              <text x="362" y="382">2. It closes back</text><text x="362" y="404">inside the range</text>
+            </g>
+            <g stroke="#f4f4f2" stroke-width="1.5" fill="none"><path d="M392 56H500V130M494 122l6 9 6-9"/><path d="M356 376H322"/></g>
+          </svg>
+          <figcaption>The CRT pattern, drawn as an example. Not a live signal. <a href="academy.html#m8">Learn it in the Academy</a></figcaption>
+      </figure>
     </section>
 
     <!-- ================= TICKER ================= -->
     <div class="ticker" aria-label="Live market prices" id="ticker"></div>
 
-    <!-- ================= TWO WAYS TO START ================= -->
-    <section class="section" id="start">
+    <!-- ================= SETUPS ================= -->
+    <section class="section" id="setups">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow">Get started</p>
-          <h2>Two simple ways to start</h2>
-          <p class="muted">Pick the one that fits you. Both take a few minutes.</p>
+        <div class="section__head">
+          <h2>Trade setups</h2>
+          <p class="muted" id="weekLabel">This week</p>
+          <p>One is free for everyone. The other two are for Nerd Pro members.</p>
         </div>
 
-        <div class="paths">
-          <article class="path reveal">
-            <div class="path__img"><img src="assets/market-board.jpg" alt="Market data board" loading="lazy" /></div>
-            <div class="path__body">
-              <span class="pill pill--green">Hands-off</span>
-              <h3>Copy my trades</h3>
-              <p class="muted">Follow my strategy on HFM. When I open a trade, your account mirrors it automatically — in proportion to your balance.</p>
-              <ol class="steps">
-                <li>Open the Notoriety strategy page</li>
-                <li>Sign in or register with HFM</li>
-                <li>Choose your amount and start copying</li>
-              </ol>
-              <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary">Start copy trading →</a>
-            </div>
-          </article>
+        <div class="setups" id="setupList"></div>
 
-          <article class="path reveal">
-            <div class="path__img"><img src="assets/laptop-trader.jpg" alt="Trader analysing charts on a laptop" loading="lazy" /></div>
-            <div class="path__body">
-              <span class="pill">Hands-on</span>
-              <h3>Trade it yourself</h3>
-              <p class="muted">Open your own HFM account and take the weekly setups using the method taught in the Academy.</p>
-              <ol class="steps">
-                <li>Open your HFM broker account</li>
-                <li>Verify your ID and fund your account</li>
-                <li>Follow the weekly setups here</li>
-              </ol>
-              <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">Open HFM broker account <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
+        <div class="outlook" id="outlook">
+          <div class="outlook__text">
+                        <h3 id="outlookTitle"></h3>
+            <p class="muted" id="outlookSummary"></p>
+          </div>
+          <ul class="outlook__list" id="outlookPoints"></ul>
         </div>
       </div>
     </section>
 
     <!-- ================= LIVE MARKETS ================= -->
-    <section class="section section--alt" id="markets">
+    <section class="section" id="markets">
       <div class="wrap">
-        <div class="section__head section__head--row reveal">
+        <div class="section__head section__head--row">
           <div>
-            <p class="eyebrow">Live markets</p>
-            <h2>The charts I'm watching</h2>
+            <h2>Live charts and my daily read</h2>
           </div>
           <div class="status is-live" id="status"><span class="status__dot"></span><span id="statusText">Live</span></div>
         </div>
 
-        <div class="chart-card reveal" id="chartCard">
+        <div class="chart-card" id="chartCard">
           <div class="chart-card__bar">
             <div class="chips" id="symbolChips" role="tablist" aria-label="Instrument"></div>
             <div class="chips chips--tf" id="tfChips" role="tablist" aria-label="Timeframe"></div>
@@ -171,7 +139,7 @@
           </div>
         </div>
         <!-- My analysis for the selected instrument -->
-        <div class="ana reveal" id="ana">
+        <div class="ana" id="ana">
           <div class="ana__head">
             <div>
               <p class="eyebrow">My daily analysis</p>
@@ -180,7 +148,6 @@
             <div class="ana__actions">
               <span class="muted small" id="anaUpdated"></span>
               <button class="btn btn--sm btn--gold btn-auto" id="autoBtn">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
                 <span>Auto analyse my charts</span>
               </button>
             </div>
@@ -195,15 +162,14 @@
             <a id="anaChartLink" href="#" target="_blank" rel="noopener" title="Open full size"><img id="anaChartImg" alt="" loading="lazy" /></a>
             <figcaption class="muted small" id="anaChartCap"></figcaption>
           </figure>
-          <p class="ana__note">Analysis only — this is how I'm reading the chart, not a buy or sell call. Always wait for your own confirmation and manage your risk.</p>
+          <p class="ana__note">This is how I'm reading the chart, not a buy or sell call. Always wait for your own confirmation and manage your risk.</p>
         </div>
 
         <!-- ⚡ Auto analysis: upload screenshots -->
         <div class="auto" id="auto" hidden aria-live="polite">
           <div class="auto__head">
             <div>
-              <p class="eyebrow eyebrow--gold">⚡ Auto analysis</p>
-              <h3 id="autoTitle">Upload your charts</h3>
+                            <h3 id="autoTitle">Upload your charts</h3>
               <p class="muted small" id="autoSub">One screenshot per timeframe, same pair. We'll read them with the CRT + SMC method.</p>
             </div>
             <button class="auto__close" id="autoClose" aria-label="Close">×</button>
@@ -288,33 +254,31 @@
             </div>
 
             <div class="res__foot">
-              <button class="btn btn--ghost btn--sm" id="newAnalysis">↻ Analyse new charts</button>
+              <button class="btn btn--ghost btn--sm" id="newAnalysis">Analyse new charts</button>
               <p class="muted small">Chances are estimates from the visible chart, not predictions. This is educational analysis, not a signal or financial advice.</p>
             </div>
           </div>
         </div>
 
-        <p class="muted small center">Live charts by TradingView. For research and education only — the last candle is still forming and isn't a confirmed signal.</p>
+        <p class="muted small section__note">Live charts by TradingView. The last candle is still forming, so don't treat it as confirmed.</p>
       </div>
     </section>
 
-    <!-- ================= SETUPS ================= -->
     <!-- ================= LIVE NEWS ================= -->
     <section class="section" id="news">
       <div class="wrap">
-        <div class="section__head section__head--row reveal">
+        <div class="section__head section__head--row">
           <div>
-            <p class="eyebrow">Market news</p>
-            <h2>What's moving the markets</h2>
+            <h2>News and economic calendar</h2>
           </div>
           <div class="status is-live"><span class="status__dot"></span><span>Live</span></div>
         </div>
 
-        <div class="news reveal">
+        <div class="news">
           <div class="news__bar">
             <div class="seg" role="tablist" aria-label="News view">
-              <button class="seg__btn is-on" role="tab" data-news-tab="headlines">📰 Headlines</button>
-              <button class="seg__btn" role="tab" data-news-tab="calendar">📅 Calendar</button>
+              <button class="seg__btn is-on" role="tab" data-news-tab="headlines">Headlines</button>
+              <button class="seg__btn" role="tab" data-news-tab="calendar">Calendar</button>
             </div>
             <div class="chips" id="newsFilters" aria-label="Filter headlines">
               <button class="chip is-active" data-feed="market">All forex</button>
@@ -333,100 +297,86 @@
           <div class="news__panel" id="newsHeadlines"><div class="chart__msg">Loading live headlines…</div></div>
           <div class="news__panel" id="newsCalendar" hidden><div class="chart__msg">Loading calendar…</div></div>
         </div>
-        <p class="muted small center">Headlines and calendar by TradingView. Times shown in your local time. High-impact releases can move prices fast — take care trading around them.</p>
+        <p class="muted small section__note">Headlines and calendar by TradingView. Times shown in your local time. High-impact releases can move prices fast, so take care around them.</p>
       </div>
     </section>
 
-    <section class="section" id="setups">
+    <!-- ================= TWO WAYS TO START ================= -->
+    <section class="section section--alt" id="start">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" id="weekLabel">This week</p>
-          <h2>Weekly trade setups</h2>
-          <p class="muted">One free setup for everyone. Two premium setups for Nerd Pro members.</p>
-        </div>
-
-        <div class="setups" id="setupList"></div>
-
-        <div class="outlook reveal" id="outlook">
-          <div class="outlook__text">
-            <span class="pill pill--green">Big picture</span>
-            <h3 id="outlookTitle"></h3>
-            <p class="muted" id="outlookSummary"></p>
-          </div>
-          <ul class="outlook__list" id="outlookPoints"></ul>
+        <div class="section__head"><h2>Copy my trades, or place your own</h2></div>
+        <div class="paths">
+          <article class="path">
+            <h3>Copy my trades</h3>
+            <p>When I open a trade, your HFM account opens the same one, sized to your balance. You choose the amount and can stop at any time.</p>
+            <ol class="steps">
+              <li>Open the Notoriety strategy page</li>
+              <li>Sign in or register with HFM</li>
+              <li>Choose your amount and start copying</li>
+            </ol>
+            <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary">Start copy trading <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="path">
+            <h3>Trade it yourself</h3>
+            <p>Open your own HFM account and take the weekly setups, using the method taught in the Academy.</p>
+            <ol class="steps">
+              <li>Open your HFM broker account</li>
+              <li>Verify your ID and fund your account</li>
+              <li>Follow the weekly setups here</li>
+            </ol>
+            <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">Open HFM broker account <span aria-hidden="true">↗</span></a>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- ================= METHOD ================= -->
-    <section class="section section--alt" id="method">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow">The method</p>
-          <h2>Three lenses. One clear plan.</h2>
+    <section class="section" id="method">
+      <div class="wrap split">
+        <div class="section__head">
+          <h2>How I read a chart</h2>
+          <p class="muted">Every setup goes through the same three checks before I publish it.</p>
         </div>
-        <div class="method">
-          <div class="method__item reveal">
-            <span class="method__num">01</span>
-            <h3>CRT</h3>
-            <p class="muted">Candle Range Theory. Reading how price sweeps a previous candle's high or low — and what it does next.</p>
-          </div>
-          <div class="method__item reveal">
-            <span class="method__num">02</span>
-            <h3>SMC</h3>
-            <p class="muted">Smart Money Concepts. Market structure, liquidity and the zones where big players leave footprints.</p>
-          </div>
-          <div class="method__item reveal">
-            <span class="method__num">03</span>
-            <h3>Technical analysis</h3>
-            <p class="muted">Key levels, trend and timing — the confirmation layer before any setup is published.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= ANALYSIS ================= -->
-    <section class="section" id="analysis">
-      <div class="wrap">
-        <div class="section__head section__head--row reveal">
-          <div>
-            <p class="eyebrow">Market intelligence</p>
-            <h2>Latest analysis</h2>
-          </div>
-        </div>
-        <div class="cards" id="analysisList"></div>
+        <dl class="defs">
+          <div><dt>CRT<small>Candle Range Theory</small></dt><dd>How price sweeps the high or low of a previous candle, and what it does next.</dd></div>
+          <div><dt>SMC<small>Smart Money Concepts</small></dt><dd>Market structure, liquidity and the zones where large orders leave a mark.</dd></div>
+          <div><dt>Technical analysis</dt><dd>Key levels, trend and timing. This is the last confirmation.</dd></div>
+        </dl>
       </div>
     </section>
 
     <!-- ================= ACADEMY ================= -->
     <section class="section section--alt" id="academy">
-      <div class="wrap academy">
-        <div class="academy__img reveal">
-          <img src="assets/laptop-trader.jpg" alt="Learning to trade on a laptop" loading="lazy" />
+      <div class="wrap split">
+        <div class="section__head">
+          <h2>The Academy</h2>
+          <p>Ten short modules in the order you should learn them, with diagrams, quizzes and a glossary you can search.</p>
+          <p style="margin-top:22px"><a href="academy.html" class="btn btn--primary">Open the Academy</a></p>
         </div>
-        <div class="academy__copy reveal">
-          <p class="eyebrow">Forex Academy</p>
-          <h2>Learn at your own pace</h2>
-          <p class="muted">10 short modules in the right order, with summaries, diagrams, quizzes and a searchable glossary. No fluff, no get-rich-quick promises.</p>
-          <ul class="courses">
-            <li><span class="course__lvl">Beginner</span><div><strong>Foundations, charts, price action &amp; risk</strong><span class="muted small">Pips, lots, candles, support &amp; resistance, position sizing</span></div></li>
-            <li><span class="course__lvl">Intermediate</span><div><strong>Indicators, top-down analysis &amp; SMC</strong><span class="muted small">Sessions in Uganda time, liquidity, BOS/CHOCH, order blocks, FVGs</span></div></li>
-            <li><span class="course__lvl course__lvl--pro">Advanced</span><div><strong>The CRT model on Gold</strong><span class="muted small">The full Nerd Pro method, plus your plan, journal and mindset</span></div></li>
-          </ul>
-          <a href="academy.html" class="btn btn--primary">Open the Academy →</a>
-        </div>
+        <dl class="defs">
+          <div><dt>Beginner</dt><dd>Foundations, charts, price action and risk. Pips, lots, candles, support and resistance, position sizing.</dd></div>
+          <div><dt>Intermediate</dt><dd>Indicators, top-down analysis and SMC. Sessions in Uganda time, liquidity, BOS and CHOCH, order blocks, fair value gaps.</dd></div>
+          <div><dt>Advanced</dt><dd>The full CRT model on Gold for Nerd Pro members, plus your trading plan, journal and mindset.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================= ARTICLES ================= -->
+    <section class="section" id="analysis">
+      <div class="wrap">
+        <div class="section__head"><h2>Articles I'm writing</h2></div>
+        <div class="cards" id="analysisList"></div>
       </div>
     </section>
 
     <!-- ================= MEMBERSHIP ================= -->
     <section class="section" id="membership">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow">Membership</p>
-          <h2>Start free. Upgrade when you're ready.</h2>
+        <div class="section__head">
+          <h2>Free, or Nerd Pro</h2>
         </div>
         <div class="plans">
-          <div class="plan reveal">
+          <div class="plan">
             <h3>Free</h3>
             <p class="plan__price">UGX 0</p>
             <ul class="plan__list">
@@ -437,9 +387,8 @@
             </ul>
             <a href="#setups" class="btn btn--ghost btn--block">View this week's setup</a>
           </div>
-          <div class="plan plan--pro reveal">
-            <span class="plan__badge">Most value</span>
-            <h3>Nerd Pro</h3>
+          <div class="plan plan--pro">
+                        <h3>Nerd Pro</h3>
             <p class="plan__price" id="proPrice">Launching soon</p>
             <ul class="plan__list">
               <li>Everything in Free</li>
@@ -456,13 +405,12 @@
 
     <!-- ================= FAQ ================= -->
     <section class="section section--alt" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="section__head reveal">
-          <p class="eyebrow">FAQ</p>
-          <h2>Good questions</h2>
+      <div class="wrap split">
+        <div class="section__head">
+          <h2>Questions people ask</h2>
         </div>
         <div class="faq">
-          <details class="reveal"><summary>What is copy trading?</summary><p>Copy trading lets your HFM account automatically mirror the trades I place on my strategy. You stay in control — you choose how much to allocate and can stop copying at any time. Past results never guarantee future results.</p></details>
+          <details class="reveal"><summary>What is copy trading?</summary><p>Copy trading lets your HFM account automatically mirror the trades I place on my strategy. You choose how much to allocate and can stop copying at any time. Past results never guarantee future results.</p></details>
           <details class="reveal"><summary>Do I need experience to start?</summary><p>No. Start with the free weekly setup and the beginner lessons. If you'd rather not trade manually yet, copy trading lets you take part while you learn.</p></details>
           <details class="reveal"><summary>Is my Forex Nerds login the same as an HFM account?</summary><p>No, they are separate. <strong>Member login</strong> is free and belongs to this website: it saves your Academy progress and holds your Nerd Pro membership. An <strong>HFM account</strong> is a trading account with the broker, where you deposit money and place or copy trades. You can use either one without the other.</p></details>
           <details class="reveal"><summary>Which broker do you use?</summary><p>I trade with HFM. You can open an account through any "Open HFM account" button on this page. Funding options, including mobile money, depend on what HFM offers in your country.</p></details>
@@ -474,15 +422,14 @@
     <!-- ================= CONTACT + FEEDBACK ================= -->
     <section class="section" id="contact">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow">Contact</p>
+        <div class="section__head">
           <h2>Talk to Notoriety</h2>
           <p class="muted">Questions about signals, copy trading or your membership? Reach out, or send feedback below.</p>
         </div>
 
         <div class="contact">
           <!-- Direct contacts -->
-          <div class="contact__card reveal">
+          <div class="contact__card">
             <h3>Reach me directly</h3>
             <p class="muted small">Tap any option to open a chat.</p>
             <div class="clinks">
@@ -502,9 +449,9 @@
           </div>
 
           <!-- Feedback form -->
-          <form class="contact__card fb reveal" id="fbForm" novalidate>
+          <form class="contact__card fb" id="fbForm" novalidate>
             <h3>Send feedback</h3>
-            <p class="muted small">Suggestions, issues or wins — I read everything. Choose how you'd like to send it.</p>
+            <p class="muted small">Suggestions, problems or wins. I read everything. Choose how you'd like to send it.</p>
 
             <div class="fb__row">
               <label class="fb__field">
@@ -542,21 +489,8 @@
             </fieldset>
 
             <button type="submit" class="btn btn--primary btn--block btn--lg" id="fbSend">Send via WhatsApp</button>
-            <p class="muted small center" id="fbHint">WhatsApp opens with your message ready — just tap send.</p>
+            <p class="muted small center" id="fbHint">WhatsApp opens with your message ready. Just tap send.</p>
           </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= FINAL CTA ================= -->
-    <section class="cta-band">
-      <div class="cta-band__bg"><img src="assets/market-board.jpg" alt="" loading="lazy" /></div>
-      <div class="wrap cta-band__inner reveal">
-        <h2>Ready when you are.</h2>
-        <p class="lead">Copy the strategy, or open your own HFM broker account and trade the weekly setups.</p>
-        <div class="hero__actions hero__actions--center">
-          <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary btn--lg">Copy my trades →</a>
-          <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open HFM broker account <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -566,7 +500,7 @@
   <footer class="footer">
     <div class="wrap">
       <div class="footer__top">
-        <a href="#top" class="brand"><img src="assets/logo.jpg" alt="Notoriety logo" /><span class="brand__text">Forex Nerds<small>by Notoriety</small></span></a>
+        <a href="#top" class="brand"><img src="assets/logo-mark.png" alt="Notoriety logo" width="50" height="48" /><span class="brand__text">Forex Nerds<small>by Notoriety</small></span></a>
         <nav class="footer__links" aria-label="Footer">
           <a href="#markets">Markets</a><a href="#setups">Setups</a><a href="academy.html">Academy</a><a href="#membership">Membership</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
         </nav>
@@ -576,7 +510,7 @@
         <p><strong>Risk warning:</strong> Trading forex and CFDs involves a high level of risk and may not be suitable for everyone. Leverage can work against you, and you can lose more than you deposit. Copy trading does not guarantee profits, and past performance is not a reliable indicator of future results. Content on this website is for education and research only and is not financial advice.</p>
         <p><strong>Partner disclosure:</strong> Links to HFM on this site are partner links. Notoriety may receive compensation when you open an HFM account, at no extra cost to you.</p>
       </div>
-      <p class="footer__copy">© <span id="year"></span> Forex Nerds by Notoriety · Trade · Analyse · Profit</p>
+      <p class="footer__copy">© <span id="year"></span> Forex Nerds by Notoriety. Trade, analyse, profit.</p>
     </div>
   </footer>
 
@@ -617,14 +551,13 @@
 
       <!-- Step 2: reminder -->
       <section class="pstep" data-step="2" hidden>
-        <div class="clip-anim" aria-hidden="true">📎</div>
         <h3 class="center">Don't forget your proof of payment</h3>
         <p class="muted center">Attach a screenshot of your <strong data-amount>UGX 10,000</strong> payment to the Telegram message so your signals can be sent.</p>
         <div class="payto payto--pay">
           <div class="payto__row"><span class="muted small">Send payment to</span><strong class="mono" id="payNumber">0794378419</strong><button class="copy" data-copy="#payNumber">Copy</button></div>
         </div>
         <div class="tgmsg"><pre id="tgMessage"></pre><button class="copy" data-copy="#tgMessage">Copy</button></div>
-        <a class="btn btn--tg btn--block btn--lg" id="tgBtn" href="#" target="_blank" rel="noopener"><span>Got it — open Telegram</span></a>
+        <a class="btn btn--tg btn--block btn--lg" id="tgBtn" href="#" target="_blank" rel="noopener"><span>Open Telegram</span></a>
         <button class="back center-self" data-back="1">← Back</button>
       </section>
 
@@ -649,7 +582,7 @@
         <button class="back center-self" data-back="1">← Back</button>
       </section>
       <section class="pstep" data-step="momo-wait" hidden>
-        <div class="phone-anim" aria-hidden="true"><span class="phone-anim__ring"></span><span class="phone-anim__ring"></span><span class="phone-anim__icon">📱</span></div>
+        <div class="phone-anim" aria-hidden="true"><span class="phone-anim__ring"></span><span class="phone-anim__ring"></span><span class="phone-anim__icon"></span></div>
         <h3 class="center">Check your phone</h3>
         <p class="muted center" id="momoWait" role="status">Enter your Mobile Money PIN on your phone to approve <strong data-amount>UGX 10,000</strong>.</p>
         <button class="back center-self" data-back="1">← Back</button>

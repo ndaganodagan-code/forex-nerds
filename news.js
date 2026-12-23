@@ -37,7 +37,7 @@
 
   function loadHeadlines() {
     const base = {
-      isTransparent: true, displayMode: "regular", colorTheme: "dark", locale: "en",
+      isTransparent: true, displayMode: "regular", colorTheme: "light", locale: "en",
       width: "100%", height: "100%"
     };
     const cfg = feed === "market"
@@ -48,7 +48,7 @@
 
   function loadCalendar() {
     embed(calendar, "embed-widget-events.js", {
-      colorTheme: "dark", isTransparent: true, locale: "en",
+      colorTheme: "light", isTransparent: true, locale: "en",
       width: "100%", height: "100%",
       importanceFilter: highImpact.checked ? "1" : "-1,0,1",
       countryFilter: "us,eu,gb,jp,au,ca,ch,nz,cn"

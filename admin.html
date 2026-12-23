@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — Forex Nerds by Notoriety</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#050607" />
+  <meta name="theme-color" content="#0b0c0d" />
   <link rel="icon" href="assets/logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..118,400..760&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="members.css" />
   <link rel="stylesheet" href="admin.css" />
@@ -19,7 +19,7 @@
   <header class="nav" id="top">
     <div class="wrap nav__inner">
       <a href="index.html" class="brand" aria-label="Forex Nerds home">
-        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <img src="assets/logo-mark.png" alt="Notoriety logo" width="50" height="48" />
         <span class="brand__text">Forex Nerds<small>Admin</small></span>
       </a>
       <nav class="nav__links" id="navLinks" aria-label="Main">
@@ -38,8 +38,7 @@
       <div class="mem-loading" id="vLoading"><span class="spin"></span></div>
 
       <section class="mem-card mem-card--narrow mem-center" id="vDenied" hidden>
-        <div class="big-icon">🔒</div>
-        <h1 id="deniedTitle">Admins only</h1>
+                <h1 id="deniedTitle">Admins only</h1>
         <p class="muted" id="deniedText">This page is only for the Forex Nerds team.</p>
         <a href="account.html" class="btn btn--ghost" id="deniedBtn">Go to my profile</a>
       </section>
@@ -47,11 +46,10 @@
       <section class="adm" id="vAdmin" hidden>
         <div class="adm__top">
           <div>
-            <p class="eyebrow">Admin</p>
-            <h1>Dashboard</h1>
+                        <h1>Dashboard</h1>
           </div>
           <div class="adm__actions">
-            <button class="btn btn--sm btn--ghost" id="btnRefresh">↻ Refresh</button>
+            <button class="btn btn--sm btn--ghost" id="btnRefresh">Refresh</button>
           </div>
         </div>
 
@@ -94,7 +92,7 @@
             <button class="seg__btn" data-f="soon">Ending soon</button>
             <button class="seg__btn" data-f="ended">Ended</button>
           </div>
-          <button class="btn btn--sm btn--ghost" id="btnCsv">⬇ Download CSV</button>
+          <button class="btn btn--sm btn--ghost" id="btnCsv">Download CSV</button>
         </div>
 
         <div class="mtable" id="members" role="table" aria-label="Members"></div>

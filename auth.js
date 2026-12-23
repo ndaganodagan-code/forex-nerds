@@ -263,7 +263,7 @@
       $$(".setup--locked .setup__lock").forEach((box) => {
         if (box.dataset.pro) return;
         box.dataset.pro = "1";
-        box.innerHTML = `<span class="setup__lock-icon">⭐</span><strong>You're Nerd Pro</strong>
+        box.innerHTML = `<strong>You're Nerd Pro</strong>
           <a href="${esc(tgUrl)}" target="_blank" rel="noopener" class="btn btn--sm btn--gold">Get this setup on Telegram</a>`;
       });
       $$("[data-access]").forEach((b) => {
