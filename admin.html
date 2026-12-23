@@ -48,16 +48,43 @@
         <div class="adm__top">
           <div>
             <p class="eyebrow">Admin</p>
-            <h1>Members</h1>
+            <h1>Dashboard</h1>
           </div>
           <div class="adm__actions">
             <button class="btn btn--sm btn--ghost" id="btnRefresh">↻ Refresh</button>
-            <button class="btn btn--sm btn--ghost" id="btnCsv">⬇ Download CSV</button>
           </div>
         </div>
 
-        <div class="stats" id="stats"></div>
+        <div class="seg adm__tabs" id="tabs" role="tablist">
+          <button class="seg__btn is-on" data-tab="activity" role="tab">Activity</button>
+          <button class="seg__btn" data-tab="signals" role="tab">Signals</button>
+          <button class="seg__btn" data-tab="members" role="tab">Members</button>
+          <button class="seg__btn" data-tab="payments" role="tab">Payments</button>
+        </div>
 
+        <!-- Activity -->
+        <section class="adm__pane" data-pane="activity">
+          <div class="stats" id="stats"></div>
+          <h2>Latest activity</h2>
+          <div class="mtable" id="feed"></div>
+        </section>
+
+        <!-- Signals -->
+        <section class="adm__pane" data-pane="signals" hidden>
+          <div class="adm__bar">
+            <p class="muted small adm__hint" id="sigHint"></p>
+            <button class="btn btn--sm btn--primary" id="btnNewSig">+ New signal</button>
+          </div>
+          <div class="mtable" id="sigList"></div>
+        </section>
+
+        <!-- Payments -->
+        <section class="adm__pane" data-pane="payments" hidden>
+          <div class="mtable" id="payList"></div>
+        </section>
+
+        <!-- Members -->
+        <section class="adm__pane" data-pane="members" hidden>
         <div class="adm__bar">
           <input class="mfield-input adm__search" id="search" type="search" placeholder="Search name, email or country…" autocomplete="off" />
           <div class="seg" id="filters" role="tablist">
@@ -67,10 +94,12 @@
             <button class="seg__btn" data-f="soon">Ending soon</button>
             <button class="seg__btn" data-f="ended">Ended</button>
           </div>
+          <button class="btn btn--sm btn--ghost" id="btnCsv">⬇ Download CSV</button>
         </div>
 
         <div class="mtable" id="members" role="table" aria-label="Members"></div>
         <p class="muted small center" id="countText"></p>
+        </section>
       </section>
     </div>
   </main>
@@ -99,11 +128,44 @@
     </div>
   </div>
 
+  <!-- Add / edit signal dialog -->
+  <div class="modal" id="sigModal" role="dialog" aria-modal="true" aria-labelledby="sgTitle" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel">
+      <button class="modal__x" data-close aria-label="Close">×</button>
+      <form class="mem-form sig-form" id="sigForm" novalidate>
+        <h3 id="sgTitle">New signal</h3>
+        <label class="mfield"><span>Who can see it?</span>
+          <select name="access"><option value="premium">Nerd Pro members only</option><option value="free">Everyone (free)</option></select></label>
+        <div class="sig-form__row">
+          <label class="mfield"><span>Pair</span><input name="instrument" list="pairs" maxlength="20" placeholder="XAU/USD" autocomplete="off" /></label>
+          <label class="mfield"><span>Timeframe</span>
+            <select name="timeframe"><option>M5</option><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option></select></label>
+        </div>
+        <datalist id="pairs"><option>XAU/USD</option><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>USD/CHF</option><option>AUD/USD</option><option>NZD/USD</option><option>USD/CAD</option><option>XAG/USD</option></datalist>
+        <label class="mfield"><span>Direction</span>
+          <select name="direction"><option>Bullish</option><option>Bearish</option></select></label>
+        <div class="sig-form__row">
+          <label class="mfield"><span>Entry zone</span><input name="entry" maxlength="60" placeholder="2,640 – 2,645" autocomplete="off" /></label>
+          <label class="mfield"><span>Invalidation</span><input name="stop" maxlength="60" placeholder="2,632" autocomplete="off" /></label>
+        </div>
+        <label class="mfield"><span>Target</span><input name="target" maxlength="60" placeholder="2,668" autocomplete="off" /></label>
+        <label class="mfield"><span>Short note <em>(everyone sees this)</em></span><textarea name="note" rows="2" maxlength="300"></textarea></label>
+        <label class="mfield" id="sgPrivate"><span>Nerd Pro note <em>(optional, members only)</em></span><textarea name="details" rows="2" maxlength="600"></textarea></label>
+        <label class="mfield"><span>Remove from the website after</span>
+          <select name="days"><option value="keep" hidden>Keep the current end time</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="5" selected>5 days</option><option value="7">1 week</option></select></label>
+        <p class="form-msg" role="alert"></p>
+        <button class="btn btn--primary btn--block btn--lg" type="submit">Post signal</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="content.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="admin.js"></script>
+  <script src="admin-signals.js"></script>
 </body>
 </html>

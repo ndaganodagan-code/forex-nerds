@@ -2,7 +2,16 @@
 
 Open `index.html` to view the site. All weekly edits happen in `content.js`.
 
-## Nerd Pro signals
+## Posting signals (admin page)
+Log in and open `admin.html` → **Signals** → **+ New signal**. You can do it from your phone.
+- **Free** signals show in full to everyone. For **Nerd Pro** signals, visitors see only the pair, direction, timeframe and short note. Entry, invalidation, target and the Nerd Pro note go only to members with active Nerd Pro.
+- Each signal leaves the website by itself at the end time you choose, and is erased 7 days later. You can also edit or delete it at any time.
+- The banner, bell and "Get access" buttons follow your live Nerd Pro signals. With none live, buying is switched off.
+- Once you post your first signal, the `setups` in `content.js` are no longer shown.
+
+The **Activity** tab shows new members, visits by logged-in members, payments and signals. It doesn't count visitors who aren't logged in.
+
+## Nerd Pro signals (before the first one is posted)
 In `content.js` → `signals`:
 - `available: true` shows the gold banner at the top, the ringing bell, and the "Get access · UGX 10,000" buttons.
 - `available: false` hides the banner. The buttons then say "No signals right now".
@@ -123,6 +132,7 @@ Members sign up and log in with their Google (Gmail) account at `account.html`.
 - Firebase project **Forex Nerds** (`forexnerds-ug`): https://console.firebase.google.com/project/forexnerds-ug
 - `firebase-config.js` connects the website to it. Those values are safe to be public.
 - The database rules are in the `firebase` folder next to `website` (`firestore.rules`). Changing that file does nothing until it is published to Firebase.
+- `signals` holds two records: `public` (what everyone sees) and `pro` (the locked details).
 - `profiles` holds one record per member: name, email, plan, Pro end date and Academy progress. `payments` holds Nylon Pay payments and only the website's server can write to it.
 
 ### If the website address changes

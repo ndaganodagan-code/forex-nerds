@@ -9,7 +9,8 @@
        FNAuth.isPro(p)   → true if the profile has an active Nerd Pro plan
        FNAuth.getToken() → Promise<Firebase ID token, or null if logged out>
        FNAuth.signIn(), signOut(), refresh(), saveProfile(), addModules(),
-       removeModule(), listMembers(), setPlan()
+       removeModule(), getSignals()
+       Admin only: listMembers(), setPlan(), listPayments(), saveSignal(), deleteSignal()
    ===================================================================== */
 (function () {
   "use strict";
@@ -109,6 +110,43 @@
     }
   }
 
+  /* ---------- Signals ----------
+     signals/public  { items: [...] }     what everyone sees
+     signals/pro     { items: { id: … } } entry, stop, target and private note of Nerd Pro signals
+     Ended signals leave the website at once and are erased for good after KEEP_DAYS. */
+  const KEEP_DAYS = 7;
+  const sigRef = (which) => FS.doc(db, "signals", which);
+  const SECRET = ["entry", "stop", "target", "details"];
+
+  async function readSignals(profile) {
+    const snap = await FS.getDoc(sigRef("public"));
+    if (!snap.exists()) return null;                // nothing has ever been posted
+    let pro = {};
+    if (profile && (profile.is_admin || isPro(profile))) {
+      const p = await FS.getDoc(sigRef("pro"));
+      pro = (p.exists() && p.data().items) || {};
+    }
+    return (snap.data().items || []).map((s) => ({ ...s, ...(pro[s.id] || {}) }));
+  }
+  /* change(items) gets every signal in full and returns the new list. Both records are saved together. */
+  function changeSignals(change) {
+    return FS.runTransaction(db, async (tx) => {
+      const a = await tx.get(sigRef("public")), b = await tx.get(sigRef("pro"));
+      const pro = (b.exists() && b.data().items) || {};
+      const full = ((a.exists() && a.data().items) || []).map((s) => ({ ...s, ...(pro[s.id] || {}) }));
+      const next = change(full).filter((s) => s.ends > Date.now() - KEEP_DAYS * 86400000);
+      const secrets = {};
+      const open = next.map((s) => {
+        if (s.access !== "premium") return s;
+        const pub = { ...s }; secrets[s.id] = {};
+        SECRET.forEach((k) => { secrets[s.id][k] = s[k] || ""; delete pub[k]; });
+        return pub;
+      });
+      tx.set(sigRef("public"), { items: open });
+      tx.set(sigRef("pro"), { items: secrets });
+    });
+  }
+
   /* Academy modules (must match the ids in academy.html) */
   const MODULES = [
     { id: "m1", title: "Forex foundations", level: 1 },
@@ -144,11 +182,25 @@
     saveProfile(changes) { return FS.updateDoc(profileRef(auth.currentUser.uid), changes); },
     addModules(ids) { return FS.updateDoc(profileRef(auth.currentUser.uid), { modules: FS.arrayUnion(...ids) }); },
     removeModule(id) { return FS.updateDoc(profileRef(auth.currentUser.uid), { modules: FS.arrayRemove(id) }); },
+    /* Every signal still on record, newest first, or null if none was ever posted. Check s.ends for live ones. */
+    async getSignals() {
+      const state = await ready;
+      return db ? readSignals(state.profile) : null;
+    },
     /* Admin only (the database rules refuse everyone else) */
     async listMembers() {
       const res = await FS.getDocs(FS.query(FS.collection(db, "profiles"), FS.orderBy("created_at", "desc")));
       return res.docs.map((d) => { const p = toProfile(d); return { ...p, modules_done: p.modules.length }; });
     },
+    async listPayments() {
+      const res = await FS.getDocs(FS.query(FS.collection(db, "payments"), FS.orderBy("created_at", "desc"), FS.limit(200)));
+      return res.docs.map((d) => ({ ...d.data(), id: d.id, created_at: iso(d.data().created_at) }));
+    },
+    saveSignal(sig) { return changeSignals((all) => [sig, ...all.filter((s) => s.id !== sig.id)].sort((a, b) => b.posted - a.posted)); },
+    deleteSignal(id) { return changeSignals((all) => all.filter((s) => s.id !== id)); },
+    /* Erases signals that ended long ago */
+    tidySignals() { return changeSignals((all) => all); },
+    KEEP_DAYS,
     /* days = 7, 30, 90… (null = no end date). Extends from the current end date if still Pro, otherwise from now. */
     setPlan(id, plan, days) {
       return FS.runTransaction(db, async (tx) => {

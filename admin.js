@@ -6,7 +6,7 @@
   const A = window.FNAuth, esc = A.esc;
   const TOTAL = A.modules.length;
   const DAY = 86400000;
-  let members = [], filter = "all", query = "", editing = null, days = 30;
+  let members = [], payments = [], signals = [], filter = "all", query = "", editing = null, days = 30;
 
   const toggle = $("#navToggle"), links = $("#navLinks");
   toggle.addEventListener("click", () => { const o = links.classList.toggle("is-open"); toggle.setAttribute("aria-expanded", o); });
@@ -47,13 +47,59 @@
 
   /* ---------- Load ---------- */
   async function load() {
-    try { members = await A.listMembers(); }
-    catch (e) { toast("Couldn't load members: " + e.message); return; }
-    render();
+    const [m, p, s] = await Promise.allSettled([A.listMembers(), A.listPayments(), A.getSignals()]);
+    if (m.status === "fulfilled") members = m.value;
+    if (p.status === "fulfilled") payments = p.value;
+    if (s.status === "fulfilled") signals = s.value || [];
+    const old = Date.now() - A.KEEP_DAYS * DAY;      // erase signals that ended long ago
+    if (signals.some((x) => x.ends <= old)) { A.tidySignals().catch(() => {}); signals = signals.filter((x) => x.ends > old); }
+    const bad = [m, p, s].find((r) => r.status === "rejected");
+    if (bad) toast("Couldn't load everything: " + bad.reason.message);
+    render(); renderFeed(); renderPayments();
+    document.dispatchEvent(new CustomEvent("fn:signals", { detail: signals }));
+  }
+  document.addEventListener("fn:reload", load);
+
+  /* ---------- Tabs ---------- */
+  function tab(name) {
+    $$("#tabs .seg__btn").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === name));
+    $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== name));
+    history.replaceState(null, "", "#" + name);
+  }
+  $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
+  const first = location.hash.slice(1);
+  if ($(`[data-pane="${CSS.escape(first)}"]`)) tab(first);
+
+  /* ---------- Activity ---------- */
+  const person = (id) => { const m = members.find((x) => x.id === id); return m ? m.full_name || m.email || "A member" : "A member"; };
+  const money = (n, cur) => `${cur || "UGX"} ${Number(n || 0).toLocaleString("en-US")}`;
+  function renderFeed() {
+    const list = [];
+    members.forEach((m) => {
+      list.push({ at: m.created_at, icon: "👤", text: `${person(m.id)} joined`, sub: m.email });
+      // the first visit is the sign-up itself, so only show later ones
+      if (m.last_seen && new Date(m.last_seen) - new Date(m.created_at) > 600000) list.push({ at: m.last_seen, icon: "👀", text: `${person(m.id)} visited`, sub: `${m.modules_done}/${TOTAL} Academy modules done` });
+    });
+    payments.forEach((p) => list.push({ at: p.created_at, icon: "💰", text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: p.mode === "live" ? `${p.days} days of Nerd Pro` : "Practice payment" }));
+    signals.forEach((s) => {
+      list.push({ at: s.posted, icon: "📈", text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "Nerd Pro signal" : "Free signal" });
+      if (s.ends <= Date.now()) list.push({ at: s.ends, icon: "⏱", text: `${s.instrument} ended`, sub: "Removed from the website" });
+    });
+    list.sort((a, b) => new Date(b.at) - new Date(a.at));
+    $("#feed").innerHTML = list.slice(0, 40).map((x) => `<div class="feed"><span class="feed__i">${x.icon}</span><span class="feed__t"><strong>${esc(x.text)}</strong><small>${esc(x.sub || "")}</small></span><time>${ago(x.at)}</time></div>`).join("")
+      || '<div class="mtable__empty">Nothing yet. New members, visits, payments and signals will show here.</div>';
+  }
+  function renderPayments() {
+    $("#payList").innerHTML = payments.map((p) => `<div class="feed"><span class="feed__i">💰</span><span class="feed__t"><strong>${esc(person(p.uid))} · ${esc(money(p.amount, p.currency))}</strong><small>${p.mode === "live" ? "" : "Practice · "}${esc(String(p.days))} days of Nerd Pro · ${esc(p.id)}</small></span><time>${A.fmtDate(p.created_at)}</time></div>`).join("")
+      || '<div class="mtable__empty">No Mobile Money payments yet.</div>';
   }
 
   function renderStats() {
-    const week = Date.now() - 7 * DAY;
+    const week = Date.now() - 7 * DAY, now = new Date();
+    const thisMonth = (d) => { const x = new Date(d); return x.getMonth() === now.getMonth() && x.getFullYear() === now.getFullYear(); };
+    const income = payments.filter((p) => p.mode === "live" && thisMonth(p.created_at)).reduce((a, p) => a + Number(p.amount || 0), 0);
+    const seen = members.filter((m) => m.last_seen && Date.now() - new Date(m.last_seen) < DAY).length;
+    const live = signals.filter((s) => s.ends > Date.now()).length;
     const s = {
       total: members.length,
       pro: members.filter(isActivePro).length,
@@ -63,7 +109,8 @@
       avg: members.length ? Math.round(members.reduce((a, m) => a + m.modules_done, 0) / members.length / TOTAL * 100) : 0
     };
     $("#stats").innerHTML = [
-      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["Free", s.free, ""],
+      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["Active in last 24 h", seen, "green"], ["Paid this month (UGX)", income.toLocaleString("en-US"), "gold"],
+      ["Live signals", live, live ? "green" : "red"],
       ["Pro ending in 7 days", s.soon, s.soon ? "red" : ""], ["New this week", s.newWeek, "green"], ["Avg. Academy progress", s.avg + "%", ""]
     ].map(([l, v, c]) => `<div class="stat ${c ? "stat--" + c : ""}"><span class="stat__v">${v}</span><span class="stat__l">${l}</span></div>`).join("");
   }
@@ -113,7 +160,7 @@
     const b = e.target.closest("[data-f]"); if (!b) return;
     filter = b.dataset.f; $$("#filters .seg__btn").forEach((x) => x.classList.toggle("is-on", x === b)); render();
   });
-  $("#btnRefresh").addEventListener("click", () => { load(); toast("Updated"); });
+  $("#btnRefresh").addEventListener("click", () => { load().then(() => toast("Updated")); });
 
   /* ---------- Change plan dialog ---------- */
   const modal = $("#planModal");
