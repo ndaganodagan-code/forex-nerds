@@ -1,12 +1,14 @@
 /* =====================================================================
    FOREX NERDS — SCREENSHOT AUTO ANALYSIS (server function)
    ---------------------------------------------------------------------
-   Receives 3 chart screenshots (H4, H1 and M15 or M5) from the website,
-   sends them to Claude's vision model together with the Forex Nerds
+   Receives 3 to 5 chart screenshots from the website, sends them to an
+   AI vision model together with the Forex Nerds
    rulebook (built from the CRT, SMC, XAUUSD Bible and BabyPips material),
    and returns a structured analysis as JSON.
 
-   Visitors choose a trading style first:
+   Only for Nerd Pro members (and the admin): see ../lib/pro.mjs.
+
+   Members choose a trading style first:
      swing = Daily + H4 + H1,  scalp = H1 + M15 + M5,
    and may add up to 2 screenshots of other timeframes.
    The reply describes the chart, estimates the chances of each side, says
@@ -104,8 +106,8 @@ EXAMPLE PLAN
   const drawing = style ? `
 DRAWING ON THE CHART
  The website draws your marks on the reader's own screenshots, so positions must be exact. All positions are whole numbers from 0 to 1000, relative to that image: y from the top, x from the left.
- - "axis": for EACH image, 4 to 6 price labels printed on its price scale, spread from top to bottom, each with the exact printed price and its box [ymin, xmin, ymax, xmax]. Use only evenly spaced scale labels, not the highlighted current-price tag. If the scale is not readable, leave that image out.
- - "marks": at most 4 per image, only the ones that matter most.
+ - "axis": some charts are followed by a "price labels" picture: numbered rows cut from that chart's price scale. For each one, give the number printed in every row: "n" is the blue row number, "price" is the full number exactly as printed, or null if the row is not a complete price. Do not guess and do not fill in a pattern.
+ - "marks": usually 2 to 4 per image, only the ones that matter most. Cover the levels you talk about in "levels" and "plan".
      type "line": a horizontal level at "price".
      type "zone": an area between "price" and "price2" (fair value gap, order block, supply or demand), starting at the candles at "x".
      type "point": one candle's wick tip at "price" and "x" (a swing high, swing low or liquidity sweep). "side" is "high" if it marks the top of a candle, "low" if the bottom.
@@ -113,7 +115,7 @@ DRAWING ON THE CHART
  - Leave out any mark whose price you cannot read reliably.
 ` : "";
   const extra = style ? `,
-  "axis": [ { "tf": "${a}", "labels": [ { "price": 2650.0, "box": [112, 930, 130, 985] } ] } ],
+  "axis": [ { "tf": "${a}", "labels": [ { "n": 1, "price": 2650.0 }, { "n": 2, "price": null } ] } ],
   "marks": [ { "tf": "${a}", "type": "line", "price": 2650.5, "price2": null, "x": null, "side": "", "label": "Range high", "note": "...", "bias": "bearish" } ]${wantPlan ? `,
   "plan": { "direction": "long | short", "entry": 2640.0, "stop": 2632.0, "targets": [2650.0, 2662.0], "condition": "...", "why": "..." }` : ""}` : "";
   return BASE_RULES + plan + drawing + `
@@ -148,6 +150,12 @@ Use exactly these timeframe names: ${tfs.join(", ")}. Give at most 5 levels and 
    Each returns the model's raw text reply, or throws { status, message }. */
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
+/* Each chart, followed by the numbered strip of its price labels if the page sent one */
+const withStrips = (images) => images.flatMap((i) => [
+  { name: `${i.tf} chart`, type: i.type, data: i.data },
+  ...(i.scale ? [{ name: `${i.tf} price labels`, type: "image/jpeg", data: i.scale }] : [])
+]);
+
 /* Google's models are sometimes overloaded (503), out of free quota (429) or
    retired (404). When that happens, try the next model in this list. */
 const GEMINI_BACKUPS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
@@ -174,8 +182,8 @@ async function callGemini(images, prompt, rules, deadline) {
 
 async function callGeminiModel(model, images, prompt, rules, signal) {
   const parts = [];
-  for (const img of images) {
-    parts.push({ text: `${img.tf} chart:` });
+  for (const img of withStrips(images)) {
+    parts.push({ text: `${img.name}:` });
     parts.push({ inline_data: { mime_type: img.type, data: img.data } });
   }
   parts.push({ text: prompt });
@@ -206,8 +214,8 @@ async function callGeminiModel(model, images, prompt, rules, signal) {
 async function callGroq(images, prompt, rules) {
   const model = process.env.GROQ_MODEL || "qwen/qwen3.6-27b";
   const content = [];
-  for (const img of images) {
-    content.push({ type: "text", text: `${img.tf} chart:` });
+  for (const img of withStrips(images)) {
+    content.push({ type: "text", text: `${img.name}:` });
     content.push({ type: "image_url", image_url: { url: `data:${img.type};base64,${img.data}` } });
   }
   content.push({ type: "text", text: prompt });
@@ -227,8 +235,8 @@ async function callGroq(images, prompt, rules) {
 async function callAnthropic(images, prompt, rules) {
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
   const content = [];
-  for (const img of images) {
-    content.push({ type: "text", text: `${img.tf} chart:` });
+  for (const img of withStrips(images)) {
+    content.push({ type: "text", text: `${img.name}:` });
     content.push({ type: "image", source: { type: "base64", media_type: img.type, data: img.data } });
   }
   content.push({ type: "text", text: prompt });
@@ -267,7 +275,7 @@ const json = (status, body, origin) =>
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": origin || "*",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Allow-Methods": "POST, OPTIONS"
     }
   });
@@ -288,8 +296,8 @@ const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "objec
 function cleanAxis(axis, order) {
   return list(axis).filter((a) => order.includes(a.tf)).slice(0, order.length).map((a) => ({
     tf: a.tf,
-    labels: list(a.labels).slice(0, 8).map((l) => ({ price: num(l.price), box: (Array.isArray(l.box) ? l.box : []).map(pos) }))
-      .filter((l) => l.price !== null && l.price > 0 && l.box.length === 4 && !l.box.includes(null))
+    labels: list(a.labels).slice(0, 20).map((l) => ({ n: num(l.n), price: num(l.price) }))
+      .filter((l) => l.price !== null && l.price > 0 && Number.isInteger(l.n) && l.n > 0)
   }));
 }
 
@@ -333,7 +341,7 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: 3 }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: "4-test" }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
@@ -359,6 +367,7 @@ export default async (req) => {
     if (!/^image\/(jpeg|png|webp)$/.test(img.type || "") || typeof img.data !== "string") {
       return json(400, { error: "Screenshots must be JPG, PNG or WebP images." }, corsOrigin);
     }
+    img.scale = style && typeof img.scale === "string" && img.scale.length < 400_000 ? img.scale : "";
     if (img.data.length * 0.75 > MAX_IMAGE_BYTES) return json(413, { error: "One of the screenshots is too large." }, corsOrigin);
   }
 
