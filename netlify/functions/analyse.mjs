@@ -97,7 +97,8 @@ function buildRules(style, tfs, wantPlan) {
   const plan = wantPlan ? `
 EXAMPLE PLAN
  - The reader is ${STYLES[style].about}.
- - "plan" is an educational example, not an instruction. Give one only when the timeframes support one direction and the entry, stop and targets sit at prices you can read on the charts. Otherwise set "plan" to null. Null is a good and common answer.
+ - "plan" is an educational example, not an instruction. If "bullish" or "bearish" is 60 or more, give a plan in that direction. Set "plan" to null when the picture is more mixed than that, or when you can't read the prices it needs.
+ - Entry, stop and targets must sit inside the price range shown on the charts. The entry may wait for price to come back to a level.
  - long: stop below entry, targets above entry. short: stop above entry, targets below entry. The first target must be at least as far from the entry as the stop is.
  - "condition" = what must happen first (for example a candle close back above a level). "why" = one short sentence.
 ` : `
@@ -160,15 +161,20 @@ const withStrips = (images) => images.flatMap((i) => [
    retired (404). When that happens, try the next model in this list. */
 const GEMINI_BACKUPS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 const GEMINI_TOTAL_MS = 100_000; // give up after this (Vercel allows up to 300 seconds)
-const GEMINI_MODEL_MS = 40_000;  // longest wait for one model while backups remain
+const GEMINI_MODEL_MS = 35_000;  // longest wait for one model while backups remain
 
 async function callGemini(images, prompt, rules, deadline) {
   const models = [...new Set([process.env.GEMINI_MODEL || "gemini-flash-latest", ...GEMINI_BACKUPS])];
+  const queue = [...models, ...models]; // overloads often pass in seconds, so go round twice
   let last;
-  for (const [i, model] of models.entries()) {
+  for (const [i, model] of queue.entries()) {
+    if (i === models.length) {
+      if (last.status === 429) break; // out of free quota: trying again won't help
+      await new Promise((ok) => setTimeout(ok, 3000));
+    }
     const left = deadline - Date.now();
     if (last && left < 5000) break;
-    const wait = i === models.length - 1 ? left : Math.min(left, GEMINI_MODEL_MS);
+    const wait = i === queue.length - 1 ? left : Math.min(left, GEMINI_MODEL_MS);
     try {
       return await callGeminiModel(model, images, prompt, rules, AbortSignal.timeout(Math.max(wait, 1000)));
     } catch (e) {
@@ -341,7 +347,7 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: "4-test" }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: "5-test" }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
