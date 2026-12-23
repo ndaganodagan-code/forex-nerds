@@ -600,6 +600,8 @@
         <label class="field field--plain">
           <input id="payName" type="text" autocomplete="name" placeholder="Your name (optional)" maxlength="60" />
         </label>
+        <!-- Shown by pay.js once Mobile Money payments are switched on -->
+        <button class="btn btn--gold btn--block btn--lg" id="momoBtn" hidden><span>Pay <span data-amount>UGX 10,000</span> with Mobile Money</span></button>
         <button class="btn btn--tg btn--block btn--lg" id="requestBtn">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
           <span>Request on Telegram</span>
@@ -618,6 +620,46 @@
         <a class="btn btn--tg btn--block btn--lg" id="tgBtn" href="#" target="_blank" rel="noopener"><span>Got it — open Telegram</span></a>
         <button class="back center-self" data-back="1">← Back</button>
       </section>
+
+      <!-- Mobile Money (pay.js): number → PIN prompt → result -->
+      <section class="pstep" data-step="momo" hidden>
+        <h3>Pay with Mobile Money</h3>
+        <p class="muted small">Enter the MTN or Airtel number you want to pay with. A prompt will come up on that phone, and you approve it with your PIN there. Never type your PIN on this website.</p>
+        <form class="momo" id="momoForm" novalidate>
+          <label class="field" id="momoField">
+            <span class="field__prefix">+256</span>
+            <input id="momoPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456" maxlength="18" aria-label="Mobile Money number" aria-describedby="momoHint" />
+          </label>
+          <p class="field__hint" id="momoHint" role="alert"></p>
+          <button class="btn btn--gold btn--block btn--lg" id="momoPay" type="submit"><span>Pay <span data-amount>UGX 10,000</span></span></button>
+        </form>
+        <button class="back center-self" data-back="1">← Back</button>
+      </section>
+      <section class="pstep" data-step="momo-login" hidden>
+        <h3 class="center">Log in first</h3>
+        <p class="muted center">Your payment switches on Nerd Pro for your account, so we need to know which account is yours. It's free to create one.</p>
+        <a class="btn btn--gold btn--block btn--lg" href="account.html">Log in or sign up</a>
+        <button class="back center-self" data-back="1">← Back</button>
+      </section>
+      <section class="pstep" data-step="momo-wait" hidden>
+        <div class="phone-anim" aria-hidden="true"><span class="phone-anim__ring"></span><span class="phone-anim__ring"></span><span class="phone-anim__icon">📱</span></div>
+        <h3 class="center">Check your phone</h3>
+        <p class="muted center" id="momoWait" role="status">Enter your Mobile Money PIN on your phone to approve <strong data-amount>UGX 10,000</strong>.</p>
+        <button class="back center-self" data-back="1">← Back</button>
+      </section>
+      <section class="pstep" data-step="momo-failed" hidden>
+        <h3 class="center">Payment not completed</h3>
+        <p class="muted center" id="momoReason" role="alert"></p>
+        <button class="btn btn--gold btn--block btn--lg" id="momoRetry">Try again</button>
+        <button class="back center-self" data-back="1">← Other ways to pay</button>
+      </section>
+      <section class="pstep" data-step="momo-paid" hidden>
+        <div class="tick-anim" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg></div>
+        <h3 class="center">Payment received</h3>
+        <p class="muted center" id="momoPaid" role="status"></p>
+        <a class="btn btn--tg btn--block btn--lg" id="momoTg" href="#" target="_blank" rel="noopener"><span>Get my signals on Telegram</span></a>
+        <button class="back center-self" id="momoDone">Done</button>
+      </section>
     </div>
   </div>
 
@@ -629,5 +671,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="supabase-config.js"></script>
   <script src="auth.js"></script>
+  <script src="pay.js"></script>
 </body>
 </html>

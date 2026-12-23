@@ -500,6 +500,9 @@ body.modal-open { overflow: hidden; }
 .clip-anim { font-size: 3rem; text-align: center; animation: wiggle 2.4s ease-in-out infinite; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 92% { transform: rotate(10deg); } }
 .center-self { align-self: center; }
+.momo { display: grid; gap: 10px; }
+.pstep .btn[hidden] { display: none; }
+#momoBtn:not([hidden]) + #requestBtn { background: rgba(255,255,255,.05); border: 1px solid var(--line-2); color: var(--text); box-shadow: none; }
 
 .payto--pay { border-color: rgba(255,207,90,.35); background: rgba(255,207,90,.06); }
 .payto--pay .payto__row { grid-template-columns: 1fr auto auto; }

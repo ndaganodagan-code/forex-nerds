@@ -8,6 +8,43 @@ In `content.js` → `signals`:
 - `available: false` hides the banner. The buttons then say "No signals right now".
 - Change `headline` and `detail` each time you post new signals. You can also change `amount` and the `telegram` link there.
 
+## 📱 Mobile Money payments (Nylon Pay)
+The signals pop-up can take MTN and Airtel Money directly. The member enters their number, approves with their PIN on their phone, and the website confirms the payment with Nylon Pay. Then:
+- **With member accounts on:** the member must be logged in, and Nerd Pro is switched on for them automatically.
+- **Without member accounts:** they get a Telegram button with their payment ID and receipt already typed. Check the ID in your Nylon Pay dashboard before sending signals.
+
+Until the keys below are set, the button stays hidden and the pop-up works through Telegram as before.
+
+**Price and length** are in `content.js` → `signals`: `amount` is the price in UGX, and `proDays` is how many days of Nerd Pro each payment adds (7 to start with). Paying again early adds the days on top.
+
+**Cost:** Nylon Pay's price list (checked 23 Dec 2026) says 3% per Ugandan Mobile Money payment, so UGX 300 on UGX 10,000. Moving money out has its own fee.
+
+### Practice first (no real money, no ID needed)
+1. Sign up at nylonpay.com and verify your email. You start in sandbox (practice) mode.
+2. In **Accounts**, create a collection account. In **API Settings**, click **Create Key**. The secret is shown only once.
+3. In Vercel, open the **forexnerds** project → **Settings → Environment Variables** and add:
+
+| Variable | Value |
+|---|---|
+| `NYLONPAY_API_KEY` | starts with `npk_test_` |
+| `NYLONPAY_API_SECRET` | starts with `nps_test_` |
+| `NYLONPAY_WEBHOOK_SECRET` | the secret from step 4 |
+
+4. In Nylon Pay → **Webhooks**, add `https://forexnerds.vercel.app/api/pay/webhook` and copy its secret into the table above. This switches Nerd Pro on even if the member closes the page.
+5. Redeploy, then open `https://forexnerds.vercel.app/index.html?paytest=1`. With practice keys the button only shows at that address, so visitors never see it. Practice payments can only unlock an admin's own account.
+
+### Going live
+1. In Nylon Pay, open **Settings → KYC**. You need your National ID and a phone number registered in your name. They say approval takes 1 to 2 business days.
+2. Create a **live** key and replace the first two values in Vercel with the `npk_live_` and `nps_live_` ones. Check the webhook covers live payments too, then redeploy.
+3. Pay once yourself with a real number before telling members.
+
+### Switching on Nerd Pro automatically
+Needs the Firebase accounts. In Firebase → **Project settings → Service accounts**, click **Generate new private key**. Open the file, copy everything, and add it in Vercel as `FIREBASE_SERVICE_ACCOUNT`. Then delete the file.
+
+⚠ Keys go **only** in Vercel. Never put them in this folder, on GitHub, or in a chat.
+
+**If something looks wrong:** `https://forexnerds.vercel.app/api/pay/status` should show `"ok": true` and `"mode": "live"`. Vercel → your project → **Logs** shows details. Search there for `PAID BUT NOT UNLOCKED` if a member paid but isn't Pro yet, and upgrade them from `admin.html`.
+
 ## How a member requests signals
 1. Taps **Get access**, which opens a short window showing the price and what's included. They can add their name if they want.
 2. Taps **Request on Telegram**. A message saying they're interested in the signals is written for them and copied.

@@ -167,6 +167,7 @@ window.FN = {
     headline: "New Nerd Pro signals are live",
     detail: "2 premium setups · EUR/USD & GBP/USD",
     amount: 10000,                 // UGX
+    proDays: 7,                    // days of Nerd Pro a Mobile Money payment adds
     payNumber: "0794378419",      // number members send payment to
     telegram: "https://t.me/forexnerdsbynotoriety"
   }
