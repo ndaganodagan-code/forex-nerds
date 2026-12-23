@@ -34,14 +34,14 @@ const unsubscribeUrl = (uid) => `${SITE}/api/unsubscribe?u=${encodeURIComponent(
 /* ---------- The look of every email ---------- */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* { subject, title, lines: [text], button: { text, url } } for one member */
-function compose({ subject, title, lines, button }, to) {
-  const first = (to.name || "").trim().split(/\s+/)[0], hi = first ? `Hi ${first},` : "Hi,", off = unsubscribeUrl(to.uid);
-  const why = "You get this email because you're a Nerd Pro member of Forex Nerds.";
+/* { subject, title, lines: [text], button: { text, url }, optOut } for one member */
+function compose({ subject, title, lines, button, optOut }, to) {
+  const first = (to.name || "").trim().split(/\s+/)[0], hi = first ? `Hi ${first},` : "Hi,", off = optOut ? unsubscribeUrl(to.uid) : null;
+  const why = "You get this email because you're a member of Forex Nerds.";
   const risk = "Trading is risky. Forex Nerds content is education, not financial advice.";
   return {
     subject, off,
-    text: [hi, title, ...lines, `${button.text}: ${button.url}`, risk, `${why} Stop these emails: ${off}`].join("\n\n"),
+    text: [hi, title, ...lines, `${button.text}: ${button.url}`, risk, why + (off ? ` Stop these emails: ${off}` : "")].join("\n\n"),
     html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(subject)}</title></head>
 <body style="margin:0;background:#eef1f3;font-family:Arial,Helvetica,sans-serif;color:#14181b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
@@ -50,10 +50,10 @@ function compose({ subject, title, lines, button }, to) {
 <tr><td style="padding:26px 24px 8px;font-size:16px;line-height:1.55">
 <p style="margin:0 0 12px">${esc(hi)}</p>
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${esc(title)}</h1>
-${lines.map((l) => `<p style="margin:0 0 12px">${esc(l)}</p>`).join("\n")}
+${lines.map((l) => `<p style="margin:0 0 12px">${esc(l).replace(/\n/g, "<br>")}</p>`).join("\n")}
 <p style="margin:22px 0"><a href="${esc(button.url)}" style="display:inline-block;background:#1fdc4f;color:#04140a;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:12px">${esc(button.text)}</a></p>
 </td></tr>
-<tr><td style="padding:16px 24px 24px;border-top:1px solid #e3e7ea;font-size:12px;line-height:1.5;color:#5c666d">${esc(risk)}<br>${esc(why)} <a href="${esc(off)}" style="color:#5c666d">Stop these emails</a></td></tr>
+<tr><td style="padding:16px 24px 24px;border-top:1px solid #e3e7ea;font-size:12px;line-height:1.5;color:#5c666d">${esc(risk)}<br>${esc(why)}${off ? ` <a href="${esc(off)}" style="color:#5c666d">Stop these emails</a>` : ""}</td></tr>
 </table></td></tr></table></body></html>`
   };
 }
@@ -67,7 +67,7 @@ function message(from, to, mail) {
   return [
     `From: Forex Nerds <${from}>`, `To: <${to}>`, `Subject: ${header(mail.subject)}`,
     `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`, `Message-ID: <${randomUUID()}@${from.split("@")[1]}>`,
-    `List-Unsubscribe: <${mail.off}>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click",
+    ...(mail.off ? [`List-Unsubscribe: <${mail.off}>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click"] : []),
     "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${line}"`, "",
     part("text/plain", mail.text) + part("text/html", mail.html) + `--${line}--`
   ].join("\r\n");
@@ -120,6 +120,7 @@ async function connect({ user, pass }) {
    "login" (Gmail refused the password), "limit" (Gmail's daily limit) or "mail". */
 export async function sendMail(content, people) {
   const config = mailConfig(), queue = people.filter((p) => ADDRESS.test(p.email));
+  const deadline = Date.now() + 240000;      // stop before Vercel cuts the function off at 5 minutes
   let sent = 0, failed = people.length - queue.length, error = failed ? "mail" : null, stop = false;
   const problem = (e) => {
     console.error("Email not sent:", e.message);
@@ -128,7 +129,7 @@ export async function sendMail(content, people) {
   };
   async function worker() {
     let line = null;
-    while (queue.length && !stop) {
+    while (queue.length && !stop && Date.now() < deadline) {
       if (!line?.open) {
         try { line = await connect(config); }
         catch (e) { problem(e); if ([534, 535].includes(e.code)) error = "login"; stop = true; break; }

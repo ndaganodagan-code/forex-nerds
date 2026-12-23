@@ -1,0 +1,23 @@
+/* Forex Nerds — tells members their Nerd Pro ends within 3 days.
+   Vercel opens /api/email-reminders once a day (see "schedules" in vercel.json).
+   Each member gets one reminder per end date, so opening it more often changes nothing. */
+import { serviceAccount } from "../lib/members.mjs";
+import { mailConfig } from "../lib/mail.mjs";
+import { audience, isOn, sendOnce } from "../lib/mailing.mjs";
+import { endingEmail } from "../lib/email-texts.mjs";
+import { json } from "../lib/signals.mjs";
+
+export const config = { path: "/api/email-reminders", method: "GET" };
+
+export default async (req) => {
+  if (req.method !== "GET") return json(405, { error: "Use GET" });
+  try {
+    if (!serviceAccount() || !mailConfig() || !(await isOn())) return json(200, { ok: true });
+    const soon = (await audience("pro")).filter((m) => m.until && Date.parse(m.until) - Date.now() < 3 * 86400000);
+    for (const m of soon) await sendOnce(`ending-${m.uid}-${Date.parse(m.until)}`, endingEmail(m.until), m);
+    return json(200, { ok: true });
+  } catch (e) {
+    console.error("Reminders failed:", e.message);
+    return json(502, { ok: false });
+  }
+};

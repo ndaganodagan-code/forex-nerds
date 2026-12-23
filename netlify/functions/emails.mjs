@@ -1,15 +1,22 @@
 /* =====================================================================
-   FOREX NERDS — EMAILS TO NERD PRO MEMBERS (admin only)
+   FOREX NERDS — EMAILS TO MEMBERS
    ---------------------------------------------------------------------
-   POST /api/emails { action: "status" }
-                    { action: "test" }                 to the admin only
-                    { action: "switch", on: true }     members get emails from now on
-                    { action: "signal", signal: id }   email a posted signal, once
-   See README → "Signal emails" for the setup.
+   POST /api/emails, by any logged-in member:
+     { action: "welcome" }                 once, right after they join
+   By the admin only:
+     { action: "status" }
+     { action: "test" }                    one of each automatic email, to the admin only
+     { action: "switch", on: true }        automatic emails go out from now on
+     { action: "signal", signal: id }      email a posted signal, once
+     { action: "announce", to: "pro" | "all", subject, message, id }
+                    + test: true           to the admin only
+                    + count: true          only says how many people would get it
+   See README → "Emails to members" for the setup.
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { MAX_PER_MAILING, SITE, mailConfig, sendMail } from "../lib/mail.mjs";
-import { claim, isOn, mailings, person, proMembers, record, release, setOn } from "../lib/mailing.mjs";
+import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
+import { audience, claim, isOn, mailings, person, record, release, sendOnce, setOn } from "../lib/mailing.mjs";
+import { announcementEmail, endingEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 
 export const config = { path: "/api/emails", method: "POST" };
@@ -20,13 +27,38 @@ const PROBLEM = {
   mail: "Gmail didn't accept the email. Please try again."
 };
 
-/* Pair, direction and timeframe are public on the website. The levels stay behind the login. */
-const signalEmail = (s) => ({
-  subject: `New signal: ${s.instrument} is live`,
-  title: `A new ${s.instrument} signal is live`,
-  lines: [[s.direction, s.timeframe].filter(Boolean).join(" · "), "Log in with your Google account to see the entry zone, invalidation and target."].filter(Boolean),
-  button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
-});
+const samples = () => [
+  signalEmail({ instrument: "XAU/USD", direction: "Bullish", timeframe: "H1" }),
+  welcomeEmail(),
+  receiptEmail({ mode: "live", amount: 30000, operatorTid: "123456789", reference: "example", metadata: { item: "pro" } }, Date.now() + 30 * 86400000),
+  endingEmail(Date.now() + 3 * 86400000)
+].map((m) => ({ ...m, subject: `Test: ${m.subject}` }));
+
+/* One mailing to many people. kept in "emails" under this id, so it can't go out twice */
+async function mailing(id, content, people) {
+  if (!people.length) return json(200, { sent: 0, failed: 0 });
+  if (!(await claim("emails", id))) return json(200, { already: true });
+  const now = people.slice(0, MAX_PER_MAILING);
+  const res = await sendMail(content, now);
+  if (!res.sent) { await release("emails", id); return json(502, { error: PROBLEM[res.error] }); }   // nobody got it, so it can be tried again
+  const total = { sent: res.sent, failed: res.failed + people.length - now.length };
+  await record(id, total);
+  return json(200, total);
+}
+
+async function announce(body, me) {
+  const to = body.to === "all" ? "all" : "pro";
+  if (body.count) return json(200, { count: (await audience(to)).length, max: MAX_PER_MAILING });
+  const subject = String(body.subject || "").trim().slice(0, 100), message = String(body.message || "").trim().slice(0, 4000);
+  if (!subject || !message) return json(400, { error: "Write a subject and a message first." });
+  const content = announcementEmail({ subject, message });
+  if (body.test) {
+    const res = await sendMail({ ...content, subject: `Test: ${subject}` }, [me]);
+    return res.sent ? json(200, { sent: 1, email: me.email }) : json(502, { error: PROBLEM[res.error] });
+  }
+  if (!/^[a-z0-9]{8,40}$/.test(body.id || "")) return json(400, { error: "Bad request" });
+  return mailing(`announcement-${body.id}`, content, await audience(to));
+}
 
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST" });
@@ -34,41 +66,34 @@ export default async (req) => {
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
-    const uid = await memberFromRequest(req), me = uid && await person(uid);
+    const uid = await memberFromRequest(req), me = uid && await person(uid), action = body?.action;
+
+    if (action === "welcome") {      // only for someone who joined in the last hour
+      if (me && Date.now() - Date.parse(me.joined) < 3600000) await sendOnce(`welcome-${uid}`, welcomeEmail(), me);
+      return json(200, { ok: true });
+    }
     if (!me?.admin) return json(403, { error: "Admins only" });
     const ready = !!mailConfig();
 
-    if (body?.action === "status") {
+    if (action === "status") {
       const [on, sent] = await Promise.all([isOn(), mailings()]);
       return json(200, { ready, on, sent, email: me.email });
     }
-    if (body?.action === "switch") {
-      if (body.on === true && !ready) return json(409, { error: "Add the Gmail details in Vercel first." });
-      await setOn(body.on === true);
-      return json(200, { on: body.on === true });
-    }
+    if (action === "switch" && body.on !== true) { await setOn(false); return json(200, { on: false }); }
     if (!ready) return json(409, { error: "Add the Gmail details in Vercel first." });
 
-    if (body?.action === "test") {
-      const email = signalEmail({ instrument: "XAU/USD", direction: "Bullish", timeframe: "H1" });
-      const res = await sendMail({ ...email, subject: `Test: ${email.subject}` }, [me]);
-      return res.sent ? json(200, { sent: 1, email: me.email }) : json(502, { error: PROBLEM[res.error] });
+    if (action === "switch") { await setOn(true); return json(200, { on: true }); }
+    if (action === "test") {
+      let sent = 0, error;
+      for (const m of samples()) { const res = await sendMail(m, [me]); sent += res.sent; error ??= res.error; if (!res.sent) break; }
+      return error ? json(502, { error: PROBLEM[error] }) : json(200, { sent, email: me.email });
     }
-
-    if (body?.action === "signal") {
+    if (action === "announce") return await announce(body, me);
+    if (action === "signal") {
       if (!(await isOn())) return json(200, { off: true });
       const signal = await postedSignal(String(body.signal));
       if (!signal) return json(404, { error: "That signal isn't live." });
-      const people = await proMembers();
-      if (!people.length) return json(200, { sent: 0, failed: 0 });
-      if (!(await claim(signal.id))) return json(200, { already: true });
-
-      const now = people.slice(0, MAX_PER_MAILING);
-      const res = await sendMail(signalEmail(signal), now);
-      if (!res.sent) { await release(signal.id); return json(502, { error: PROBLEM[res.error] }); }   // nobody got it, so it can be tried again
-      const total = { sent: res.sent, failed: res.failed + people.length - now.length };
-      await record(signal.id, total);
-      return json(200, total);
+      return await mailing(signal.id, signalEmail(signal), await audience("pro"));
     }
     return json(400, { error: "Bad request" });
   } catch (e) {

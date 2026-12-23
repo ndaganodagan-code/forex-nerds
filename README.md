@@ -11,19 +11,27 @@ Log in and open `admin.html` → **Signals** → **+ New signal**. You can do it
 
 The **Activity** tab shows new members, visits by logged-in members, payments and signals. It doesn't count visitors who aren't logged in.
 
-## 📧 Signal emails (Nerd Pro members)
-When you post a new signal, every member with active Nerd Pro gets an email with the pair, direction and timeframe, and a button to log in and see the levels. The levels are never in the email. Editing a signal doesn't send another email. Members can stop the emails with the link at the bottom of each one.
+## 📧 Emails to members
+`admin.html` → **Emails**. Once switched on, these go out by themselves:
+- **New signal**, to members with active Nerd Pro, when you post one. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
+- **Welcome**, when someone joins.
+- **Payment receipt**, when a Mobile Money payment arrives.
+- **Reminder**, 3 days before someone's Nerd Pro ends. Checked once a day.
+
+Under **Write to your members** you can send your own announcement to everyone or only Nerd Pro. This works even while automatic emails are off.
+
+Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
 
 ### Setting it up
-Emails are sent from your own Gmail, up to about 450 a day.
+Emails are sent from your own Gmail, which allows 500 a day. One mailing stops at 450.
 1. Log in to the Gmail you want to send from, and turn on 2-Step Verification: https://myaccount.google.com/signinoptions/twosv
 2. Create an app password named "Forex Nerds": https://myaccount.google.com/apppasswords. Google shows 16 letters, once.
 3. In Vercel, open the **forexnerds** project → **Settings → Environment Variables** and add `GMAIL_ADDRESS` (the Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters). Then redeploy.
-4. In `admin.html` → **Signals**, tap **Send me a test**. If it looks right, tap **Switch on**.
+4. In `admin.html` → **Emails**, tap **Send me a test**. If they look right, tap **Switch on**.
 
 ⚠ The app password opens that whole mailbox. It goes only in Vercel, never in this folder or a chat. Changing the Gmail password cancels it, and you then need a new one.
 
-`emails` in the database records each mailing, `email_optout` lists members who stopped the emails, and `settings` holds the on/off switch. Only the website's server can use them.
+The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedules` in `vercel.json`. In the database, `emails` and `emails_once` record what was sent, `email_optout` lists members who stopped the emails, and `settings` holds the on/off switch. Only the website's server can use them.
 
 ## Prices
 In `content.js`:

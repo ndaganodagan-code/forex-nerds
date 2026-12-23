@@ -1,4 +1,4 @@
-/* Forex Nerds — admin page: emails to Nerd Pro members about new signals */
+/* Forex Nerds — admin page: automatic emails and announcements to members */
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s);
@@ -18,20 +18,20 @@
   function paint() {
     bar.hidden = false;
     test.hidden = flip.hidden = !state || !state.ready;
-    $("#mailText").textContent = !state ? "Couldn't check signal emails. Refresh to try again."
-      : !state.ready ? "Signal emails aren't set up yet. The steps are in the README."
-      : state.on ? "Signal emails are on. Nerd Pro members get one when you post a new signal."
-      : "Signal emails are off. Send yourself a test, then switch them on.";
+    $("#mailText").textContent = !state ? "Couldn't check the emails. Refresh to try again."
+      : !state.ready ? "Emails aren't set up yet. The steps are in the README."
+      : state.on ? "Automatic emails are on."
+      : "Automatic emails are off. Send yourself a test, then switch them on.";
     if (state) { flip.textContent = state.on ? "Switch off" : "Switch on"; flip.className = `btn btn--sm ${state.on ? "btn--ghost" : "btn--primary"}`; }
     document.dispatchEvent(new CustomEvent("fn:mail"));
   }
   async function load() { try { state = await ask({ action: "status" }); } catch (e) { console.warn(e); state = null; } paint(); }
   async function run(btn, work) { btn.disabled = true; try { await work(); } catch (e) { toast(e.message); } finally { btn.disabled = false; } }
 
-  test.addEventListener("click", () => run(test, async () => { const r = await ask({ action: "test" }); toast(`Test sent to ${r.email} ✓`); }));
+  test.addEventListener("click", () => run(test, async () => { const r = await ask({ action: "test" }); toast(`${r.sent} tests sent to ${r.email} ✓`); }));
   flip.addEventListener("click", () => {
     const on = !state.on;
-    if (on && !confirm("Switch on signal emails? From now on, every new signal you post is emailed to your Nerd Pro members.")) return;
+    if (on && !confirm("Switch on automatic emails? From now on, members get an email for new signals (Nerd Pro only), when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
     run(flip, async () => { state.on = (await ask({ action: "switch", on })).on; paint(); });
   });
 
@@ -44,12 +44,36 @@
       toast("Signal posted ✓ Emailing members…");
       try {
         const r = await ask({ action: "signal", signal: id });
-        toast(r.already ? "Members were already emailed about this one." : r.off ? "Signal emails are off."
+        toast(r.already ? "Members were already emailed about this one." : r.off ? "Automatic emails are off."
           : !r.sent ? "No Nerd Pro members to email yet." : `Emailed ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}`);
       } catch (e) { toast("The signal is posted, but no email went out. " + e.message); }
       await load();
     }
   };
+
+  /* ---------- Announcements ---------- */
+  const form = $("#annForm"), msg = form.querySelector(".form-msg"), go = form.querySelector("[type=submit]");
+  let id = null;                                    // the same announcement keeps its id, so a second tap can't send it twice
+  const draft = () => ({ action: "announce", to: form.to.value, subject: form.subject.value, message: form.message.value });
+  const written = () => { msg.textContent = form.subject.value.trim() && form.message.value.trim() ? "" : "Write a subject and a message first."; return !msg.textContent; };
+  form.addEventListener("input", () => { id = null; });
+  $("#annTest").addEventListener("click", (e) => { if (written()) run(e.target, async () => { const r = await ask({ ...draft(), test: true }); toast(`Test sent to ${r.email} ✓`); }); });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!written()) return;
+    run(go, async () => {
+      const mail = draft(), { count, max } = await ask({ ...mail, count: true });
+      if (!count) return toast("There's nobody to email yet.");
+      const extra = count > max ? ` Gmail's daily limit means only the first ${max} will get it.` : "";
+      if (!confirm(`Send "${mail.subject.trim()}" to ${count} member${count === 1 ? "" : "s"} now? This can't be undone.${extra}`)) return;
+      id ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+      toast("Sending…");
+      const r = await ask({ ...mail, id });
+      if (r.already) return toast("This one was already sent.");
+      toast(`Sent to ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}`);
+      form.reset(); id = null;
+    });
+  });
 
   A.ready.then((s) => { if (s.profile && s.profile.is_admin) load(); });
 })();

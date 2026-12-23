@@ -74,6 +74,9 @@
           email: user.email, full_name: user.name.slice(0, 80), country: "", plan: "free", pro_until: null,
           is_admin: false, created_at: FS.serverTimestamp(), last_seen: FS.serverTimestamp(), modules: []
         });
+        auth.currentUser.getIdToken().then((t) => fetch("/api/emails", {      // the welcome email
+          method: "POST", keepalive: true, headers: { "content-type": "application/json", authorization: `Bearer ${t}` }, body: '{"action":"welcome"}'
+        })).catch(() => {});
       } catch (e) { console.warn("Profile not created", e); }   // another tab may have created it first
       snap = await FS.getDoc(profileRef(user.id));
     }

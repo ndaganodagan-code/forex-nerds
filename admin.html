@@ -60,6 +60,7 @@
           <button class="seg__btn" data-tab="signals" role="tab">Signals</button>
           <button class="seg__btn" data-tab="members" role="tab">Members</button>
           <button class="seg__btn" data-tab="payments" role="tab">Payments</button>
+          <button class="seg__btn" data-tab="emails" role="tab">Emails</button>
         </div>
 
         <!-- Activity -->
@@ -75,17 +76,35 @@
             <p class="muted small adm__hint" id="sigHint"></p>
             <button class="btn btn--sm btn--primary" id="btnNewSig">+ New signal</button>
           </div>
-          <div class="mailbar" id="mailBar" hidden>
-            <p class="muted small" id="mailText"></p>
-            <button class="btn btn--sm btn--ghost" id="mailTest" hidden>Send me a test</button>
-            <button class="btn btn--sm btn--primary" id="mailSwitch" hidden>Switch on</button>
-          </div>
           <div class="mtable" id="sigList"></div>
         </section>
 
         <!-- Payments -->
         <section class="adm__pane" data-pane="payments" hidden>
           <div class="mtable" id="payList"></div>
+        </section>
+
+        <!-- Emails -->
+        <section class="adm__pane" data-pane="emails" hidden>
+          <h2>Automatic emails</h2>
+          <div class="mailbar" id="mailBar" hidden>
+            <p class="muted small" id="mailText"></p>
+            <button class="btn btn--sm btn--ghost" id="mailTest" hidden>Send me a test</button>
+            <button class="btn btn--sm btn--primary" id="mailSwitch" hidden>Switch on</button>
+          </div>
+          <p class="muted small">New signal (Nerd Pro members) · welcome · payment receipt · reminder 3 days before Nerd Pro ends</p>
+          <h2>Write to your members</h2>
+          <form class="mem-card mem-form" id="annForm" novalidate>
+            <label class="mfield"><span>Send to</span>
+              <select name="to"><option value="all">All members</option><option value="pro">Nerd Pro members only</option></select></label>
+            <label class="mfield"><span>Subject</span><input name="subject" maxlength="100" autocomplete="off" /></label>
+            <label class="mfield"><span>Message</span><textarea name="message" rows="7" maxlength="4000"></textarea></label>
+            <p class="form-msg" role="alert"></p>
+            <div class="adm__actions">
+              <button class="btn btn--sm btn--ghost" type="button" id="annTest">Send me a test</button>
+              <button class="btn btn--sm btn--primary" type="submit">Send to members</button>
+            </div>
+          </form>
         </section>
 
         <!-- Members -->
