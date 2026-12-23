@@ -2,8 +2,8 @@
    Uses TradingView's free widgets (no API key needed):
      • News feed  → embed-widget-timeline.js
      • Calendar   → embed-widget-events.js
-   Widgets only load when the News section scrolls into view,
-   so they don't slow down the rest of the page. */
+   The section is a closed drop-down. Widgets only load when someone
+   opens it, so they don't slow down the rest of the page. */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -79,12 +79,12 @@
   /* High-impact switch */
   highImpact.addEventListener("change", loadCalendar);
 
-  /* Lazy start when the section comes into view */
-  function start() { if (started) return; started = true; loadHeadlines(); }
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { start(); io.disconnect(); }
-    }, { rootMargin: "300px" });
-    io.observe(section);
-  } else start();
+  /* Drop-down: load on first open. A tap on any "News" link opens it too. */
+  const box = $("#newsBox");
+  box.addEventListener("toggle", () => {
+    if (box.open && !started) { started = true; loadHeadlines(); }
+  });
+  const openFromLink = () => { box.open = true; };
+  $$('a[href="#news"]').forEach((a) => a.addEventListener("click", openFromLink));
+  if (location.hash === "#news") openFromLink();
 })();

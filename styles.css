@@ -1071,3 +1071,19 @@ iframe, embed, object, video { display: block; }
   .chart-card.is-full .chart-card__bar { flex-wrap: nowrap; padding-bottom: 8px; }
   .chart-card.is-full .chart-card__foot { padding-top: 8px; }
 }
+
+/* =========================================================
+   MARKET NEWS — closed drop-down
+   ========================================================= */
+.section--news { padding: 0 0 40px; }
+.news__toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; list-style: none; border-radius: 12px; }
+.news__toggle::-webkit-details-marker { display: none; }
+.news__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 6px; }
+.news__title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; min-width: 0; }
+.news__title .eyebrow { margin: 0; }
+.news__cue { display: inline-flex; align-items: center; gap: 6px; flex: none; font-weight: 700; font-size: .9rem; }
+.news__cue svg { transition: transform .25s; }
+.news__hide, .news[open] .news__show { display: none; }
+.news[open] .news__hide { display: inline; }
+.news[open] .news__cue svg { transform: rotate(180deg); }
+.news[open] .news__toggle { margin-bottom: 18px; }
