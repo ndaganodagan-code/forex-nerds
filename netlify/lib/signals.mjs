@@ -3,6 +3,25 @@ import { grantPro, serviceAccount } from "./members.mjs";
 
 export const PRODUCT = "nerd-pro-signals";
 
+/* Signals posted on admin.html. Anyone may read this document, so no key is needed.
+   true/false = is a Nerd Pro signal live right now? null = none posted yet (or no answer) */
+const POSTED = "https://firestore.googleapis.com/v1/projects/forexnerds-ug/databases/(default)/documents/signals/public";
+async function premiumLive() {
+  try {
+    const res = await fetch(POSTED, { signal: AbortSignal.timeout(4000) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = (await res.json()).fields?.items?.arrayValue?.values || [];
+    return items.some(({ mapValue }) => {
+      const f = mapValue?.fields || {};
+      return f.access?.stringValue === "premium" && Number(f.ends?.integerValue ?? f.ends?.doubleValue) > Date.now();
+    });
+  } catch (e) {
+    console.error("Couldn't check the posted signals, using content.js:", e.message);
+    return null;
+  }
+}
+
 /* Price, days and on/off come from content.js, the same file the page uses,
    so a visitor can't change the price in their browser. */
 export async function signalsOffer() {
@@ -10,7 +29,7 @@ export async function signalsOffer() {
   await import("../../content.js");
   const s = (globalThis.window.FN && globalThis.window.FN.signals) || {};
   return {
-    available: !!s.available,
+    available: !!s.available && (await premiumLive()) !== false,
     amount: Math.round(Number(s.amount)) || 0,
     days: Math.round(Number(s.proDays)) || 7
   };
