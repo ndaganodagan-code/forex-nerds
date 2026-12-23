@@ -56,7 +56,7 @@
         <div class="setup__meta"><span class="pill ${dirPill}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
         <div class="setup__levels">${levels}</div>
         <p class="setup__note">${esc(s.note)}</p>
-        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>UGX 10,000</span></span></button></div>` : ""}
+        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · from <span data-amount>UGX 10,000</span></span></button></div>` : ""}
       </article>`);
   });
   const free = (C.setups || []).find((s) => s.access === "free");
@@ -78,15 +78,10 @@
       <div class="card__foot"><span>${esc(a.read)}</span><span>Coming soon</span></div>
     </article>`).join("");
 
-  /* ---------- Nerd Pro price / CTA ---------- */
-  const pro = C.nerdPro || {};
-  if (pro.price) {
-    $("#proPrice").innerHTML = `${esc(pro.price)} <small>${esc(pro.interval || "")}</small>`;
-    $("#proCta").textContent = "Join Nerd Pro";
-  }
-  const proCta = $("#proCta");
-  proCta.setAttribute("data-access", "");
-  proCta.textContent = "Get Nerd Pro signals";
+  /* ---------- Nerd Pro price ---------- */
+  const ugx = (n) => "UGX " + Number(n).toLocaleString("en-US");
+  if (C.nerdPro) $("#proPrice").innerHTML = `${ugx(C.nerdPro.amount)} <small>${esc(C.nerdPro.per)}</small>` +
+    (C.signals && C.signals.amount ? `<small class="plan__or">or ${ugx(C.signals.amount)} for a single signal</small>` : "");
 
   /* ---------- Reveal on scroll ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
@@ -274,13 +269,11 @@
 
   /* Nerd Pro members (and the admin) only. The server checks this too, so hiding the page isn't the lock. */
   function gate(kind) {
-    const SIG = C.signals || {}, tg = SIG.telegram || "https://t.me/forexnerdsbynotoriety";
     const btn = (href, text, attr = "") => `<a href="${href}" class="btn btn--gold"${attr}>${text}</a>`;
     const [text, buttons] = {
       checking: ["Checking your membership…", ""],
       login: ["Log in to use this tool. You need an active Nerd Pro membership.", btn("account.html", "Member login")],
-      free: ["Your membership doesn't include this tool yet. Get Nerd Pro to use it.", SIG.available ? btn("#", "Get Nerd Pro", " data-access")
-        : btn(`${tg}?text=${encodeURIComponent("Hi Notoriety 👋 I'd like Nerd Pro so I can use the AI chart analysis.")}`, "Ask for Nerd Pro on Telegram", ' target="_blank" rel="noopener"')],
+      free: ["Your membership doesn't include this tool yet. Get Nerd Pro to use it.", btn("#", "Get Nerd Pro", " data-access")],
       error: ["We couldn't check your membership. Check your connection and refresh the page.", ""]
     }[kind];
     $("#gateText").textContent = text; $("#gateBtns").innerHTML = buttons;
@@ -574,7 +567,7 @@
 })();
 
 /* =========================================================
-   NERD PRO SIGNALS — banner, access buttons, Telegram request
+   NERD PRO — banner, bell and the payment pop-up (see pay.js)
    ========================================================= */
 (function () {
   "use strict";
@@ -584,7 +577,6 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const amount = Number(SIG.amount) || 10000;
   const ugx = "UGX " + amount.toLocaleString("en-US");
-  const TG = SIG.telegram || "https://t.me/forexnerdsbynotoriety";
 
   const store = {
     get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
@@ -592,13 +584,12 @@
   };
 
   $$("[data-amount]").forEach((el) => (el.textContent = ugx));
-  if (SIG.payNumber) $("#payNumber").textContent = SIG.payNumber;
 
-  /* ---------- Availability: banner, bell, buttons ---------- */
+  /* ---------- Banner and bell ---------- */
   const announce = $("#announce"), bell = $("#bell");
   if (SIG.available) {
     if (SIG.headline) $("#announceHead").textContent = SIG.headline;
-    if (SIG.detail) { $("#announceDetail").textContent = SIG.detail; $("#paySignalDetail").textContent = SIG.detail; }
+    if (SIG.detail) $("#announceDetail").textContent = SIG.detail;
     if (store.get("fn_announce_closed") !== "1") announce.hidden = false;
     bell.hidden = false;
     const heroCard = $(".float-card--bottom");
@@ -608,85 +599,28 @@
       pill.textContent = "Signals live"; pill.className = "pill pill--gold";
       $("#heroSetup").textContent = "Tap to get Nerd Pro signals";
     }
-  } else {
-    $$("[data-access]").forEach((b) => {
-      if (b.closest("#announce") || b === bell) return;
-      if (b.id === "proCta") { b.textContent = "Get notified on Telegram"; b.href = TG; b.target = "_blank"; b.rel = "noopener"; b.removeAttribute("data-access"); return; }
-      b.disabled = true; b.textContent = "No signals right now";
-    });
   }
   $("#announceClose").addEventListener("click", () => { announce.hidden = true; store.set("fn_announce_closed", "1"); });
 
-  /* ---------- Toast + copy ---------- */
-  const toastEl = $("#toast"); let toastT;
-  function toast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add("is-on");
-    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), 2200);
-  }
-  async function copyText(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand("copy"); } catch {}
-      ta.remove(); return ok;
-    }
-  }
-
-  /* ---------- Modal ---------- */
+  /* ---------- Pop-up: every [data-access] button opens it ---------- */
   const modal = $("#payModal");
   let lastFocus = null;
-  function show(step) { $$(".pstep", modal).forEach((s) => (s.hidden = s.dataset.step !== String(step))); }
-  function open() {
-    if (!SIG.available) return;
+  function open(signal) {           // signal: id of the signal whose button was tapped, if any
     lastFocus = document.activeElement;
     modal.hidden = false; document.body.classList.add("modal-open");
-    show(1);
+    document.dispatchEvent(new CustomEvent("fn:pay-open", { detail: { signal } }));
   }
   function close() {
     modal.hidden = true; document.body.classList.remove("modal-open");
     if (lastFocus) lastFocus.focus();
   }
+  window.FNPay = { open, close };
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-access]");
-    if (t && !t.disabled) { e.preventDefault(); open(); }
+    if (t) { e.preventDefault(); open(t.dataset.signal); }
   });
   $$("[data-close]", modal).forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
-  $$("[data-back]", modal).forEach((b) => b.addEventListener("click", () => show(b.dataset.back)));
-
-  function buildMessage() {
-    const name = $("#payName").value.trim();
-    return [
-      "Hi Notoriety 👋",
-      "",
-      `I'm interested in this week's Nerd Pro signals (${ugx}).`,
-      SIG.detail ? `Signals: ${SIG.detail}` : null,
-      name ? `Name: ${name}` : null,
-      "",
-      "📎 My proof of payment is attached.",
-      "Thank you!"
-    ].filter((l) => l !== null).join("\n");
-  }
-
-  /* Step 1 → reminder popup */
-  $("#requestBtn").addEventListener("click", async () => {
-    const msg = buildMessage();
-    $("#tgMessage").textContent = msg;
-    $("#tgBtn").href = `${TG}?text=${encodeURIComponent(msg)}`;
-    show(2);
-    if (await copyText(msg)) toast("Message copied ✓");
-  });
-
-  /* Step 2 → Telegram */
-  $("#tgBtn").addEventListener("click", () => setTimeout(close, 300));
-
-  $$("[data-copy]", modal).forEach((b) => b.addEventListener("click", async () => {
-    const src = $(b.dataset.copy, modal);
-    if (src && await copyText(src.textContent.trim())) {
-      const old = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = old), 1500);
-    }
-  }));
 })();
 
 /* =========================================================

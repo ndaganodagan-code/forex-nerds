@@ -22,29 +22,24 @@
       ${s.note ? `<p class="setup__note">${esc(s.note)}</p>` : ""}
       ${s.details ? `<p class="setup__note"><strong>Nerd Pro:</strong> ${esc(s.details)}</p>` : ""}
       <p class="setup__note">Valid until ${esc(ends)}</p>
-      ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · <span data-amount>${esc(ugx)}</span></span></button></div>` : ""}
+      ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access data-signal="${esc(s.id)}"><span>Get access · <span data-amount>${esc(ugx)}</span></span></button></div>` : ""}
     </article>`;
   }
 
-  /* Banner, bell and "Get access" buttons follow the live Nerd Pro signals */
+  /* The banner and bell follow the live Nerd Pro signals. Nerd Pro itself can always be bought. */
   function offer(live) {
     const pro = live.filter((s) => s.access === "premium");
     const pairs = [...new Set(pro.map((s) => s.instrument))].join(" & ");
     const hero = $("#heroSetup"), free = live.find((s) => s.access !== "premium");
     if (pro.length) {
       SIG.detail = `${pro.length} premium setup${pro.length === 1 ? "" : "s"} · ${pairs}`;
-      $("#announceDetail").textContent = SIG.detail; $("#paySignalDetail").textContent = SIG.detail;
+      $("#announceDetail").textContent = SIG.detail;
       return;
     }
-    SIG.available = false;                          // stops the payment pop-up opening
     $("#announce").hidden = true; $("#bell").hidden = true;
     const box = hero.closest(".float-card--bottom");
     if (box) { box.removeAttribute("data-access"); const p = $(".pill", box); if (p) { p.textContent = "Signals"; p.className = "pill"; } }
     hero.textContent = free ? `${free.instrument} · ${free.direction} · ${free.timeframe}` : "No live signals right now";
-    $$("[data-access]").forEach((b) => {
-      if (b.id === "proCta") { b.textContent = "Get notified on Telegram"; b.href = SIG.telegram; b.target = "_blank"; b.rel = "noopener"; b.removeAttribute("data-access"); }
-      else { b.disabled = true; b.textContent = "No signals right now"; }
-    });
   }
 
   function paint() {
@@ -56,5 +51,13 @@
     if (live.length) timer = setTimeout(paint, Math.min(...live.map((s) => s.ends)) - Date.now() + 500);
   }
 
-  A.getSignals().then((s) => { if (s) { all = s; paint(); } }).catch((e) => console.warn("Signals unavailable", e));
+  /* Used by pay.js: what can be bought, and showing the levels of a signal once it's bought */
+  window.FNSignals = {
+    onSale: () => all.filter((s) => s.access === "premium" && !s.entry && s.ends > Date.now()),
+    reveal(items) {
+      all = all.map((s) => { const got = items.find((x) => x.id === s.id); return got ? { ...s, ...got } : s; });
+      if (all.length) paint();
+    }
+  };
+  window.FNSignals.ready = A.getSignals().then((s) => { if (s) { all = s; paint(); } }).catch((e) => console.warn("Signals unavailable", e));
 })();

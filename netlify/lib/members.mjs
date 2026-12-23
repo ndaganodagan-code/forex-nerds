@@ -13,6 +13,7 @@
    Data:
      profiles/{uid}         plan, pro_until, is_admin
      payments/{reference}   one per confirmed payment
+     signals/pro            the levels of every Nerd Pro signal
    ===================================================================== */
 import { createPublicKey, createSign, createVerify } from "node:crypto";
 
@@ -128,7 +129,7 @@ export async function grantPro({ uid, reference, days, amount, currency, operato
           update: { name: root + payPath, fields: {
             uid: { stringValue: uid }, amount: { integerValue: String(amount) }, currency: { stringValue: currency },
             operator_tid: { stringValue: operatorTid || "" }, mode: { stringValue: mode }, days: { integerValue: String(days) },
-            pro_until: until, created_at: now
+            item: { stringValue: "pro" }, pro_until: until, created_at: now
           } },
           currentDocument: { exists: false }
         },
@@ -140,4 +141,50 @@ export async function grantPro({ uid, reference, days, amount, currency, operato
     if (!["ALREADY_EXISTS", "FAILED_PRECONDITION", "ABORTED"].includes(res.error)) throw new Error(`Saving payment: ${res.message}`);
   }
   throw new Error("Saving payment: too many attempts");
+}
+
+/* ---------- One signal, without Nerd Pro ----------
+   The payment record is the proof of purchase. Returns { saved } or { skipped } */
+export async function recordSignal({ uid, reference, signal, name, amount, currency, operatorTid, mode }) {
+  const sa = serviceAccount();
+  // Practice payments may only unlock signals for the owner
+  if (mode !== "live") {
+    const prof = await firestore(sa, `/profiles/${uid}`);
+    if (!prof.ok && prof.status !== 404) throw new Error(`Reading member ${uid}: ${prof.message}`);
+    if (!prof.body.fields?.is_admin?.booleanValue) return { skipped: "test_payment" };
+  }
+  const res = await firestore(sa, `/payments?documentId=${reference}`, {
+    method: "POST",
+    body: JSON.stringify({ fields: {
+      uid: { stringValue: uid }, amount: { integerValue: String(amount) }, currency: { stringValue: currency },
+      operator_tid: { stringValue: operatorTid || "" }, mode: { stringValue: mode },
+      item: { stringValue: "signal" }, signal: { stringValue: signal }, name: { stringValue: name || "" },
+      created_at: { timestampValue: new Date().toISOString() }
+    } })
+  });
+  if (!res.ok && res.error !== "ALREADY_EXISTS") throw new Error(`Saving payment: ${res.message}`);
+  return { saved: true };
+}
+
+/* Ids of the signals a member has bought */
+export async function signalsBoughtBy(uid) {
+  const res = await firestore(serviceAccount(), ":runQuery", {
+    method: "POST",
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "payments" }],
+      where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: { stringValue: uid } } }
+    } })
+  });
+  if (!res.ok) throw new Error(`Reading purchases of ${uid}: ${res.message || res.status}`);
+  return [...new Set(res.body.map((r) => r.document?.fields?.signal?.stringValue).filter(Boolean))];
+}
+
+/* { id: { entry, stop, target, details } } */
+export async function privateSignals() {
+  const res = await firestore(serviceAccount(), "/signals/pro");
+  if (res.status === 404) return {};
+  if (!res.ok) throw new Error(`Reading signals: ${res.message}`);
+  const items = res.body.fields?.items?.mapValue?.fields || {};
+  return Object.fromEntries(Object.entries(items).map(([id, v]) => [id,
+    Object.fromEntries(Object.entries(v.mapValue?.fields || {}).filter(([, x]) => "stringValue" in x).map(([k, x]) => [k, x.stringValue]))]));
 }

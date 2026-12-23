@@ -1,13 +1,14 @@
 /* =====================================================================
-   FOREX NERDS — START A SIGNALS PAYMENT (Nylon Pay, Mobile Money)
+   FOREX NERDS — START A PAYMENT (Nylon Pay, Mobile Money)
    ---------------------------------------------------------------------
-   POST /api/pay { phone, name, reference }
+   POST /api/pay { reference, phone, item: "pro" }
+   POST /api/pay { reference, phone, item: "signal", signal: "<id>" }
    Sends the Mobile Money PIN prompt to the visitor's phone.
    See README → "Mobile Money payments" for the keys it needs.
    ===================================================================== */
 import { collectPayment, nylonConfig } from "../lib/nylon.mjs";
-import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { PRODUCT, json, signalsOffer } from "../lib/signals.mjs";
+import { memberFromRequest, serviceAccount, signalsBoughtBy } from "../lib/members.mjs";
+import { PRODUCT, json, offer } from "../lib/signals.mjs";
 
 export const config = {
   path: "/api/pay",
@@ -53,23 +54,26 @@ export default async (req) => {
   const phoneNumber = ugandaNumber(body.phone);
   if (!phoneNumber) return json(400, { error: "Enter a Ugandan MTN or Airtel number, like 0772 123 456.", field: "phone" });
 
-  const offer = await signalsOffer();
-  if (!offer.available || offer.amount < 500) return json(409, { error: "There are no signals on sale right now." });
-
   try {
+    const buying = await offer(body.item, body.signal);
+    if (!buying) return json(409, { error: body.item === "signal" ? "This signal has ended, so it can't be bought any more." : "Nerd Pro isn't on sale right now." });
     const accounts = !!serviceAccount();
     const uid = accounts ? await memberFromRequest(req) : null;
-    if (accounts && !uid) return json(401, { error: "Log in first, so Nerd Pro is added to your account.", login: true });
+    if (accounts && !uid) return json(401, { error: "Log in first, so we know who to give it to.", login: true });
 
-    const metadata = { product: PRODUCT, days: String(offer.days), price: String(offer.amount) };
+    if (uid && body.item === "signal" && (await signalsBoughtBy(uid)).includes(body.signal)) {
+      return json(409, { error: "You've already bought this signal. Refresh the page to see it." });
+    }
+
+    const metadata = { product: PRODUCT, price: String(buying.amount), ...buying.metadata };
     if (uid) metadata.uid = uid;
     await collectPayment({
       reference: body.reference,
-      amount: offer.amount,
+      amount: buying.amount,
       currency: "UGX",
       method: "mobileMoney",
-      customer: { name: String(body.name || "").trim().slice(0, 60) || "Forex Nerds member", phoneNumber },
-      description: "Forex Nerds signals",
+      customer: { name: "Forex Nerds member", phoneNumber },
+      description: `Forex Nerds: ${buying.name}`.slice(0, 80),
       metadata
     });
     return json(200, { status: "pending" });
@@ -79,6 +83,6 @@ export default async (req) => {
     if (e.type === "unreachable" || e.type === "unverified") return json(202, { status: "unknown" });
     if (e.type === "validation" || e.type === "provider") return json(400, { error: "That number couldn't be charged. Check it and try again.", field: "phone" });
     if (e.type === "rate_limit") return json(429, { error: "Too many payments right now. Please try again in a minute." });
-    return json(502, { error: "Mobile Money isn't working right now. Please request your signals on Telegram instead." });
+    return json(502, { error: "Mobile Money isn't working right now. Nothing was charged. Please try again later." });
   }
 };

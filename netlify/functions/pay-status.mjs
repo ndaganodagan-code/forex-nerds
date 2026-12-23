@@ -3,11 +3,12 @@
    ---------------------------------------------------------------------
    GET /api/pay/status             is Mobile Money switched on?
    GET /api/pay/status?ref=<id>    has this payment gone through?
+   GET /api/pay/status?mine=1      signals this member has bought
    The answer always comes from Nylon Pay itself, never from the browser.
    ===================================================================== */
 import { getTransaction, nylonConfig } from "../lib/nylon.mjs";
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { isPaid, isSignalsPayment, json, signalsOffer, unlock } from "../lib/signals.mjs";
+import { boughtSignals, forSale, isPaid, isSignalsPayment, json, unlock } from "../lib/signals.mjs";
 
 export const config = { path: "/api/pay/status", method: "GET" };
 
@@ -24,13 +25,22 @@ const REASONS = {
 export default async (req) => {
   if (req.method !== "GET") return json(405, { error: "Use GET" });
   const cfg = nylonConfig();
-  const ref = new URL(req.url).searchParams.get("ref");
+  const query = new URL(req.url).searchParams, ref = query.get("ref");
+
+  if (query.has("mine")) {
+    try {
+      const uid = serviceAccount() && await memberFromRequest(req);
+      return json(200, { signals: uid ? await boughtSignals(uid) : [] });
+    } catch (e) {
+      console.error("Couldn't list bought signals:", e.message);
+      return json(502, { signals: [] });
+    }
+  }
 
   if (!ref) {
     let accounts = false;
     try { accounts = !!serviceAccount(); } catch (e) { console.error(e.message); return json(200, { ok: false }); }
-    const offer = await signalsOffer();
-    return json(200, { ok: !!cfg && offer.available, mode: cfg ? cfg.mode : "none", accounts });
+    return json(200, { ok: !!cfg && await forSale(), mode: cfg ? cfg.mode : "none", accounts });
   }
   if (!cfg) return json(503, { error: "not_configured" });
 
@@ -66,6 +76,7 @@ export default async (req) => {
   }
   return json(200, {
     status: "paid", mode: tx.mode, amount: Number(tx.amount),
-    receipt: tx.operatorTid || "", proUntil: pro.proUntil || null, unlocked: "proUntil" in pro
+    receipt: tx.operatorTid || "", proUntil: pro.proUntil || null, unlocked: "proUntil" in pro || "signals" in pro,
+    item: tx.metadata.item || "pro", name: tx.metadata.name || "", signals: pro.signals || []
   });
 };

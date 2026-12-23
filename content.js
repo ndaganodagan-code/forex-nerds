@@ -150,26 +150,28 @@ window.FN = {
     }
   ],
 
-  /* ---------- Nerd Pro price ----------
-     Leave price as "" to show "Launching soon". */
+  /* ---------- Nerd Pro membership ----------
+     amount: price in UGX. days: how long one payment lasts.
+     The website and the payment server both read the prices from here.
+     forSale: false stops all buying, single signals too. */
   nerdPro: {
-    price: "UGX 10,000",
-    interval: "/ signal pack"
+    forSale: true,
+    amount: 30000,
+    days: 30,
+    per: "a month"
   },
 
   /* =================================================================
-     NERD PRO SIGNALS — notification + Telegram request
+     SIGNALS — price of one signal, and the notification at the top
      -----------------------------------------------------------------
-     available: true  → banner shows at the top, access buttons appear
-     available: false → banner hides, buttons say "No signals right now"
+     available: true  → banner and bell show at the top
+     available: false → they hide. Nerd Pro can still be bought.
      ================================================================= */
   signals: {
     available: true,
     headline: "New Nerd Pro signals are live",
     detail: "2 premium setups · EUR/USD & GBP/USD",
-    amount: 10000,                 // UGX
-    proDays: 7,                    // days of Nerd Pro a Mobile Money payment adds
-    payNumber: "0794378419",      // number members send payment to
+    amount: 10000,                 // UGX, for one signal without Nerd Pro
     telegram: "https://t.me/forexnerdsbynotoriety"
   }
 };

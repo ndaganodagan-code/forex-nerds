@@ -450,10 +450,6 @@ h3 { font-size: 1.35rem; font-weight: 600; }
 .field__hint.is-warn { color: var(--gold); }
 .field__hint.is-bad { color: var(--red); }
 
-.payto { display: grid; border-radius: 16px; border: 1px solid var(--line-2); overflow: hidden; }
-.payto__row { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px; padding: 14px 16px; }
-.payto__row + .payto__row { border-top: 1px solid var(--line); }
-.payto__row strong { font-size: 1rem; overflow-wrap: anywhere; }
 .copy { background: rgba(255,255,255,.06); border: 1px solid var(--line-2); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: .75rem; font-weight: 700; cursor: pointer; font-family: var(--body); }
 .copy:hover { border-color: var(--green); color: var(--green); }
 
@@ -494,20 +490,27 @@ body.modal-open { overflow: hidden; }
   .modal__panel { width: 100%; border-radius: 26px 26px 0 0; max-height: 92vh; padding: 30px 20px calc(24px + env(safe-area-inset-bottom)); animation: sheet .35s ease; }
   @keyframes sheet { from { transform: translateY(100%); } }
   .paysum { flex-direction: column; }
-  .payto__row { grid-template-columns: 80px 1fr auto; }
 }
 
 .clip-anim { font-size: 3rem; text-align: center; animation: wiggle 2.4s ease-in-out infinite; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 92% { transform: rotate(10deg); } }
 .center-self { align-self: center; }
 .momo { display: grid; gap: 10px; }
+.plan__price .plan__or { display: block; margin-top: 4px; }
+.plansel { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.plansel legend { margin-bottom: 8px; padding: 0; }
+.plansel__opt { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line-2); cursor: pointer; }
+.plansel__opt input { position: absolute; opacity: 0; }
+.plansel__opt:has(:checked) { border-color: var(--gold); background: rgba(255,207,90,.08); }
+.plansel__opt:has(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.plansel__opt:has(:disabled) { opacity: .55; cursor: default; }
+.plansel__opt small { grid-column: 1; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.plansel__opt b { grid-row: 1 / span 2; grid-column: 2; text-align: right; color: var(--gold); white-space: nowrap; }
+.plansel__opt b small { display: block; font-weight: 500; }
+#momoNumber { display: grid; gap: 8px; margin-top: 6px; }
+#momoNumber[hidden] { display: none; }
 .pstep .btn[hidden] { display: none; }
-#momoBtn:not([hidden]) + #requestBtn { background: rgba(255,255,255,.05); border: 1px solid var(--line-2); color: var(--text); box-shadow: none; }
 
-.payto--pay { border-color: rgba(255,207,90,.35); background: rgba(255,207,90,.06); }
-.payto--pay .payto__row { grid-template-columns: 1fr auto auto; }
-.payto--pay strong { font-size: 1.15rem; color: var(--gold); letter-spacing: .03em; }
-@media (max-width: 640px) { .payto--pay .payto__row { grid-template-columns: 1fr auto; } .payto--pay .payto__row > span { grid-column: 1 / -1; } }
 
 /* TradingView widgets */
 .ticker { min-height: 46px; }

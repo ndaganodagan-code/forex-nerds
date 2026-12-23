@@ -80,7 +80,7 @@
       // the first visit is the sign-up itself, so only show later ones
       if (m.last_seen && new Date(m.last_seen) - new Date(m.created_at) > 600000) list.push({ at: m.last_seen, icon: "👀", text: `${person(m.id)} visited`, sub: `${m.modules_done}/${TOTAL} Academy modules done` });
     });
-    payments.forEach((p) => list.push({ at: p.created_at, icon: "💰", text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: p.mode === "live" ? `${p.days} days of Nerd Pro` : "Practice payment" }));
+    payments.forEach((p) => list.push({ at: p.created_at, icon: "💰", text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: (p.mode === "live" ? "" : "Practice · ") + bought(p) }));
     signals.forEach((s) => {
       list.push({ at: s.posted, icon: "📈", text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "Nerd Pro signal" : "Free signal" });
       if (s.ends <= Date.now()) list.push({ at: s.ends, icon: "⏱", text: `${s.instrument} ended`, sub: "Removed from the website" });
@@ -89,8 +89,9 @@
     $("#feed").innerHTML = list.slice(0, 40).map((x) => `<div class="feed"><span class="feed__i">${x.icon}</span><span class="feed__t"><strong>${esc(x.text)}</strong><small>${esc(x.sub || "")}</small></span><time>${ago(x.at)}</time></div>`).join("")
       || '<div class="mtable__empty">Nothing yet. New members, visits, payments and signals will show here.</div>';
   }
+  function bought(p) { return p.item === "signal" ? `Signal ${p.name || ""}`.trim() : `${p.days} days of Nerd Pro`; }
   function renderPayments() {
-    $("#payList").innerHTML = payments.map((p) => `<div class="feed"><span class="feed__i">💰</span><span class="feed__t"><strong>${esc(person(p.uid))} · ${esc(money(p.amount, p.currency))}</strong><small>${p.mode === "live" ? "" : "Practice · "}${esc(String(p.days))} days of Nerd Pro · ${esc(p.id)}</small></span><time>${A.fmtDate(p.created_at)}</time></div>`).join("")
+    $("#payList").innerHTML = payments.map((p) => `<div class="feed"><span class="feed__i">💰</span><span class="feed__t"><strong>${esc(person(p.uid))} · ${esc(money(p.amount, p.currency))}</strong><small>${p.mode === "live" ? "" : "Practice · "}${esc(bought(p))} · ${esc(p.id)}</small></span><time>${A.fmtDate(p.created_at)}</time></div>`).join("")
       || '<div class="mtable__empty">No Mobile Money payments yet.</div>';
   }
 

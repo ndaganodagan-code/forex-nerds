@@ -101,10 +101,7 @@
       if (card) return;
       m.classList.add("mod--locked");
       const C = window.FN || {};
-      const tg = (C.signals && C.signals.telegram) || "https://t.me/forexnerdsbynotoriety";
-      const price = (C.nerdPro && C.nerdPro.price) || "UGX 10,000";
-      const email = state.user ? state.user.email : "";
-      const text = `Hi Notoriety 👋\nI'd like to join Nerd Pro (${price}) to unlock the CRT on Gold module.${email ? `\nMy Forex Nerds login email: ${email}` : ""}\n\n📎 My proof of payment is attached.`;
+      const price = `UGX ${Number(C.nerdPro.amount).toLocaleString("en-US")} ${C.nerdPro.per}`;
       const first = $(".lesson", m);
       const html = `<div class="pro-lock">
           <span class="pro-lock__icon">🔒</span>
@@ -112,7 +109,7 @@
           <p>The full CRT on Gold method — entry model, examples and checklist — is for Nerd Pro members.</p>
           <div class="pro-lock__btns">
             ${state.user ? "" : '<a class="btn btn--ghost" href="account.html">Member login</a>'}
-            <a class="btn btn--gold" href="${tg}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Get Nerd Pro · ${esc(price)}</a>
+            <a class="btn btn--gold" href="index.html?pay=1">Get Nerd Pro · ${esc(price)}</a>
           </div>
         </div>`;
       if (first) first.insertAdjacentHTML("afterend", html); else m.insertAdjacentHTML("beforeend", html);

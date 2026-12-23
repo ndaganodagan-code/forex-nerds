@@ -22,7 +22,7 @@
     <div class="wrap announce__inner">
       <span class="announce__live"><span class="announce__ping"></span>LIVE</span>
       <p class="announce__text"><strong id="announceHead">New Nerd Pro signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
-      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · <span data-amount>UGX 10,000</span></span></button>
+      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · from <span data-amount>UGX 10,000</span></span></button>
       <button class="announce__close" id="announceClose" aria-label="Dismiss">×</button>
     </div>
   </div>
@@ -359,7 +359,7 @@
         <div class="section__head reveal">
           <p class="eyebrow" id="weekLabel">This week</p>
           <h2>Weekly trade setups</h2>
-          <p class="muted">One free setup for everyone. Two premium setups for Nerd Pro members.</p>
+          <p class="muted">Three signals a week, one of them free. Nerd Pro includes all three, or you can buy a single signal.</p>
         </div>
 
         <div class="setups" id="setupList"></div>
@@ -460,13 +460,13 @@
             <p class="plan__price" id="proPrice">Launching soon</p>
             <ul class="plan__list">
               <li>Everything in Free</li>
-              <li>2 premium setups every week</li>
+              <li>All 3 signals every week, at no extra cost</li>
               <li>AI analysis of your own chart screenshots</li>
               <li>Setup updates when levels change</li>
               <li>Full CRT + SMC Academy</li>
               <li>Publication alerts</li>
             </ul>
-            <a href="#" id="proCta" class="btn btn--primary btn--block">Join the waitlist</a>
+            <a href="#" id="proCta" class="btn btn--primary btn--block" data-access>Get Nerd Pro</a>
           </div>
         </div>
       </div>
@@ -610,80 +610,46 @@
     <div class="modal__panel">
       <button class="modal__x" data-close aria-label="Close">×</button>
 
-      <!-- Step 1: request -->
-      <section class="pstep" data-step="1">
-        <span class="pill pill--gold">Nerd Pro signals</span>
-        <h3 id="payTitle">Get this week's signals</h3>
-        <div class="paysum">
-          <div><span class="muted small">Access</span><strong class="paysum__amt" data-amount>UGX 10,000</strong></div>
-          <ul class="paysum__list">
-            <li id="paySignalDetail">2 premium setups</li>
-            <li>Entry, stop loss &amp; targets</li>
-            <li>Delivered on Telegram</li>
-            <li>AI analysis of your own charts</li>
-          </ul>
-        </div>
-        <label class="field field--plain">
-          <input id="payName" type="text" autocomplete="name" placeholder="Your name (optional)" maxlength="60" />
-        </label>
-        <!-- Shown by pay.js once Mobile Money payments are switched on -->
-        <button class="btn btn--gold btn--block btn--lg" id="momoBtn" hidden><span>Pay <span data-amount>UGX 10,000</span> with Mobile Money</span></button>
-        <button class="btn btn--tg btn--block btn--lg" id="requestBtn">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-          <span>Request on Telegram</span>
-        </button>
-      </section>
-
-      <!-- Step 2: reminder -->
-      <section class="pstep" data-step="2" hidden>
-        <div class="clip-anim" aria-hidden="true">📎</div>
-        <h3 class="center">Don't forget your proof of payment</h3>
-        <p class="muted center">Attach a screenshot of your <strong data-amount>UGX 10,000</strong> payment to the Telegram message so your signals can be sent.</p>
-        <div class="payto payto--pay">
-          <div class="payto__row"><span class="muted small">Send payment to</span><strong class="mono" id="payNumber">0794378419</strong><button class="copy" data-copy="#payNumber">Copy</button></div>
-        </div>
-        <div class="tgmsg"><pre id="tgMessage"></pre><button class="copy" data-copy="#tgMessage">Copy</button></div>
-        <a class="btn btn--tg btn--block btn--lg" id="tgBtn" href="#" target="_blank" rel="noopener"><span>Got it — open Telegram</span></a>
-        <button class="back center-self" data-back="1">← Back</button>
-      </section>
-
-      <!-- Mobile Money (pay.js): number → PIN prompt → result -->
-      <section class="pstep" data-step="momo" hidden>
-        <h3>Pay with Mobile Money</h3>
-        <p class="muted small">Enter the MTN or Airtel number you want to pay with. A prompt will come up on that phone, and you approve it with your PIN there. Never type your PIN on this website.</p>
+      <!-- Choose a plan and pay (pay.js) -->
+      <section class="pstep" data-step="momo">
+        <span class="pill pill--gold" id="payTag">Nerd Pro</span>
+        <h3 id="payTitle">Get access</h3>
         <form class="momo" id="momoForm" novalidate>
-          <label class="field" id="momoField">
-            <span class="field__prefix">+256</span>
-            <input id="momoPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456" maxlength="18" aria-label="Mobile Money number" aria-describedby="momoHint" />
-          </label>
+          <fieldset class="plansel" id="planSel"><legend class="muted small">Choose what you want</legend></fieldset>
+          <div id="momoNumber">
+            <label class="muted small" for="momoPhone">MTN or Airtel number to pay with</label>
+            <span class="field" id="momoField">
+              <span class="field__prefix">+256</span>
+              <input id="momoPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456" maxlength="18" aria-describedby="momoHint" />
+            </span>
+          </div>
           <p class="field__hint" id="momoHint" role="alert"></p>
-          <button class="btn btn--gold btn--block btn--lg" id="momoPay" type="submit"><span>Pay <span data-amount>UGX 10,000</span></span></button>
+          <button class="btn btn--gold btn--block btn--lg" id="momoPay" type="submit" disabled>Loading…</button>
         </form>
-        <button class="back center-self" data-back="1">← Back</button>
+        <p class="muted small center" id="momoNote">You approve with your PIN on your own phone. Never type your PIN on this website. Payments by Nylon Pay.</p>
       </section>
       <section class="pstep" data-step="momo-login" hidden>
         <h3 class="center">Log in first</h3>
-        <p class="muted center">Your payment switches on Nerd Pro for your Forex Nerds membership, so we need to know who you are. Joining is free. This isn't your HFM trading account.</p>
+        <p class="muted center">What you buy is added to your Forex Nerds login, so we need to know who you are. Signing up is free. This isn't your HFM trading account.</p>
         <a class="btn btn--gold btn--block btn--lg" href="account.html">Member login or sign up</a>
-        <button class="back center-self" data-back="1">← Back</button>
+        <button class="back center-self" data-back="momo">← Back</button>
       </section>
       <section class="pstep" data-step="momo-wait" hidden>
         <div class="phone-anim" aria-hidden="true"><span class="phone-anim__ring"></span><span class="phone-anim__ring"></span><span class="phone-anim__icon">📱</span></div>
         <h3 class="center">Check your phone</h3>
-        <p class="muted center" id="momoWait" role="status">Enter your Mobile Money PIN on your phone to approve <strong data-amount>UGX 10,000</strong>.</p>
-        <button class="back center-self" data-back="1">← Back</button>
+        <p class="muted center" id="momoWait" role="status">Enter your Mobile Money PIN on your phone to approve the payment.</p>
+        <button class="back center-self" data-back="momo">← Back</button>
       </section>
       <section class="pstep" data-step="momo-failed" hidden>
         <h3 class="center">Payment not completed</h3>
         <p class="muted center" id="momoReason" role="alert"></p>
         <button class="btn btn--gold btn--block btn--lg" id="momoRetry">Try again</button>
-        <button class="back center-self" data-back="1">← Other ways to pay</button>
       </section>
       <section class="pstep" data-step="momo-paid" hidden>
         <div class="tick-anim" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg></div>
         <h3 class="center">Payment received</h3>
         <p class="muted center" id="momoPaid" role="status"></p>
-        <a class="btn btn--tg btn--block btn--lg" id="momoTg" href="#" target="_blank" rel="noopener"><span>Get my signals on Telegram</span></a>
+        <a class="btn btn--tg btn--block btn--lg" id="momoTg" href="#" target="_blank" rel="noopener"><span>Send my receipt on Telegram</span></a>
         <button class="back center-self" id="momoDone">Done</button>
       </section>
     </div>

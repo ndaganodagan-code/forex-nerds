@@ -58,6 +58,10 @@
     if (!user) return show("vAuth");
     const profile = await A.refresh();
     state = { user, profile: profile || { full_name: user.name, plan: "free", modules: [] } };
+    // They were buying something on the home page: take them back to it
+    let next = null;
+    try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
+    if (next) return void location.replace(`index.html?pay=1&signal=${encodeURIComponent(next)}`);
     paintDashboard();
     show("vDash");
     syncProgress();
@@ -77,7 +81,7 @@
     const card = $("#planCard");
     card.classList.toggle("is-pro", pro);
     const tg = (C.signals && C.signals.telegram) || "https://t.me/forexnerdsbynotoriety";
-    const price = (C.nerdPro && C.nerdPro.price) || "UGX 10,000";
+    const price = `UGX ${Number(C.nerdPro.amount).toLocaleString("en-US")} ${C.nerdPro.per}`;
     const btn = $("#planBtn");
 
     if (pro) {
@@ -85,18 +89,18 @@
       $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
       $("#planText").textContent = profile.pro_until ? `Active until ${A.fmtDate(profile.pro_until)} · ${days} day${days === 1 ? "" : "s"} left` : "Active — no end date";
-      $("#planList").innerHTML = ["2 premium setups every week", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
       const m = `Hi Notoriety 👋\nI'm a Nerd Pro member (${user.email}). Please send me this week's signals. Thank you!`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = "Get my signals on Telegram";
+      if (profile.pro_until && !$("#planMore")) btn.insertAdjacentHTML("afterend", '<a class="btn btn--ghost btn--block" id="planMore" href="index.html?pay=1">Add more time</a>');
     } else {
       $("#planPill").textContent = expired ? "Nerd Pro ended" : "Free member";
       $("#planPill").className = expired ? "pill pill--red" : "pill";
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
-      $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting premium setups.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
-      $("#planList").innerHTML = ["2 premium setups every week", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
-      const m = `Hi Notoriety 👋\nI'd like to ${expired ? "renew" : "join"} Nerd Pro (${price}).\nMy Forex Nerds login email: ${user.email}\n\n📎 My proof of payment is attached.`;
-      btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
+      $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting every signal.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      btn.href = "index.html?pay=1"; btn.removeAttribute("target");
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
     }
   }

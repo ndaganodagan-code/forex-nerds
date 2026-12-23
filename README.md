@@ -6,27 +6,26 @@ Open `index.html` to view the site. All weekly edits happen in `content.js`.
 Log in and open `admin.html` → **Signals** → **+ New signal**. You can do it from your phone.
 - **Free** signals show in full to everyone. For **Nerd Pro** signals, visitors see only the pair, direction, timeframe and short note. Entry, invalidation, target and the Nerd Pro note go only to members with active Nerd Pro.
 - Each signal leaves the website by itself at the end time you choose, and is erased 7 days later. You can also edit or delete it at any time.
-- The banner, bell and "Get access" buttons follow your live Nerd Pro signals. With none live, buying is switched off.
+- The banner and bell follow your live Nerd Pro signals. Each live Nerd Pro signal can also be bought on its own. Nerd Pro can be bought at any time.
 - Once you post your first signal, the `setups` in `content.js` are no longer shown.
 
 The **Activity** tab shows new members, visits by logged-in members, payments and signals. It doesn't count visitors who aren't logged in.
 
-## Nerd Pro signals (before the first one is posted)
-In `content.js` → `signals`:
-- `available: true` shows the gold banner at the top, the ringing bell, and the "Get access · UGX 10,000" buttons.
-- `available: false` hides the banner. The buttons then say "No signals right now".
-- Change `headline` and `detail` each time you post new signals. You can also change `amount` and the `telegram` link there.
+## Prices
+In `content.js`:
+- `nerdPro` → `amount` (UGX 30,000) and `days` (30): Nerd Pro, with every feature.
+- `signals` → `amount` (UGX 10,000): one signal without Nerd Pro. Only signals posted from `admin.html` can be bought one by one.
+- `nerdPro` → `forSale: false` stops all buying.
+- `signals` → `available: false` hides the banner and bell. Until your first posted signal, `headline` and `detail` are the banner text.
 
 ## 📱 Mobile Money payments (Nylon Pay)
-The signals pop-up can take MTN and Airtel Money directly. The member enters their number, approves with their PIN on their phone, and the website confirms the payment with Nylon Pay. Then:
-- **With member accounts on:** the member must be logged in, and Nerd Pro is switched on for them automatically.
-- **Without member accounts:** they get a Telegram button with their payment ID and receipt already typed. Check the ID in your Nylon Pay dashboard before sending signals.
+Every "Get access" and "Get Nerd Pro" button opens the same pop-up. The member chooses Nerd Pro for a month or one signal, enters their MTN or Airtel number and approves with their PIN on their phone. The website confirms the payment with Nylon Pay. Then:
+- **With `FIREBASE_SERVICE_ACCOUNT` set:** the member must be logged in, and Nerd Pro or the signal opens for them automatically.
+- **Without it:** they get a Telegram button with their payment ID and receipt already typed. Check the ID in your Nylon Pay dashboard, then upgrade them from `admin.html`.
 
-Until the keys below are set, the button stays hidden and the pop-up works through Telegram as before.
+Paying for Nerd Pro again early adds the days on top.
 
-**Price and length** are in `content.js` → `signals`: `amount` is the price in UGX, and `proDays` is how many days of Nerd Pro each payment adds (7 to start with). Paying again early adds the days on top.
-
-**Cost:** Nylon Pay's price list (checked 23 Dec 2026) says 3% per Ugandan Mobile Money payment, so UGX 300 on UGX 10,000. Moving money out has its own fee.
+**Cost:** Nylon Pay's price list (checked 23 Dec 2026) says 3% per Ugandan Mobile Money payment, so UGX 900 on UGX 30,000. Moving money out has its own fee.
 
 ### Practice first (no real money, no ID needed)
 1. Sign up at nylonpay.com and verify your email. You start in sandbox (practice) mode.
@@ -39,8 +38,8 @@ Until the keys below are set, the button stays hidden and the pop-up works throu
 | `NYLONPAY_API_SECRET` | starts with `nps_test_` |
 | `NYLONPAY_WEBHOOK_SECRET` | the secret from step 4 |
 
-4. In Nylon Pay → **Webhooks**, add `https://forexnerds.vercel.app/api/pay/webhook` and copy its secret into the table above. This switches Nerd Pro on even if the member closes the page.
-5. Redeploy, then open `https://forexnerds.vercel.app/index.html?paytest=1`. With practice keys the button only shows at that address, so visitors never see it. Practice payments can only unlock an admin's own account.
+4. In the same **Create API Key** form, choose the Forex Nerds account and fill in the webhook address `https://forexnerds.vercel.app/api/pay/webhook`. Click **Generate** next to the signing secret and copy it into the table above. This opens what they paid for even if the member closes the page.
+5. Redeploy, then open `https://forexnerds.vercel.app/index.html?paytest=1`. With practice keys, only you (logged in as admin) and that address can pay. Everyone else is told that payments open soon. Practice payments can only unlock an admin's own account.
 
 ### Going live
 1. In Nylon Pay, open **Settings → KYC**. You need your National ID and a phone number registered in your name. They say approval takes 1 to 2 business days.
@@ -53,12 +52,6 @@ Needs the Firebase accounts. In Firebase → **Project settings → Service acco
 ⚠ Keys go **only** in Vercel. Never put them in this folder, on GitHub, or in a chat.
 
 **If something looks wrong:** `https://forexnerds.vercel.app/api/pay/status` should show `"ok": true` and `"mode": "live"`. Vercel → your project → **Logs** shows details. Search there for `PAID BUT NOT UNLOCKED` if a member paid but isn't Pro yet, and upgrade them from `admin.html`.
-
-## How a member requests signals
-1. Taps **Get access**, which opens a short window showing the price and what's included. They can add their name if they want.
-2. Taps **Request on Telegram**. A message saying they're interested in the signals is written for them and copied.
-3. A reminder pops up: **"Don't forget your proof of payment"**.
-4. Taps **Got it — open Telegram**. Telegram opens at t.me/forexnerdsbynotoriety with the message already typed. They attach their payment screenshot and send.
 
 ## ⚡ Auto analysis (screenshot upload, Nerd Pro only)
 Members tap **Auto analyse my charts** under the chart. They choose **Swing trader** (Daily, H4, H1) or **Scalper** (H1, M15, M5), add one screenshot per timeframe of the same pair, and can add up to two more timeframes. The result shows:
@@ -145,7 +138,7 @@ In Firebase, open **Authentication → Settings → Authorized domains** and add
 3. They refresh the site, and an **Admin** button appears on their account page.
 
 ### Day-to-day: upgrading someone to Nerd Pro
-1. They pay and send proof on Telegram. The message the site prepares for them includes their account email.
+1. Normally you don't need to: paying on the website does it. Do it by hand for a member whose payment didn't open Nerd Pro. Their receipt message on Telegram includes their login email.
 2. Open `admin.html`, search their email and click **Upgrade**.
 3. Choose 1 week / 1 month / 3 months / 1 year / no end date, then confirm.
 
