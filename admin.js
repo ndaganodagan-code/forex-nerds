@@ -47,9 +47,8 @@
 
   /* ---------- Load ---------- */
   async function load() {
-    const { data, error } = await A.client.rpc("admin_members");
-    if (error) { toast("Couldn't load members: " + error.message); return; }
-    members = data || [];
+    try { members = await A.listMembers(); }
+    catch (e) { toast("Couldn't load members: " + e.message); return; }
     render();
   }
 
@@ -150,9 +149,9 @@
   async function setPlan(plan, d) {
     const target = editing; if (!target) return;
     const btns = [$("#pmSave"), $("#pmEnd")]; btns.forEach((b) => (b.disabled = true));
-    const { error } = await A.client.rpc("admin_set_plan", { target: target.id, new_plan: plan, days: d });
-    btns.forEach((b) => (b.disabled = false));
-    if (error) return toast("Couldn't update: " + error.message);
+    try { await A.setPlan(target.id, plan, d); }
+    catch (e) { return toast("Couldn't update: " + e.message); }
+    finally { btns.forEach((b) => (b.disabled = false)); }
     toast(plan === "pro" ? `${target.full_name || target.email} is now Nerd Pro ⭐` : `${target.full_name || target.email} moved to Free`);
     closeEdit(); load();
   }
@@ -176,7 +175,7 @@
 
   /* ---------- Start ---------- */
   A.ready.then((s) => {
-    if (!s.configured) { $("#deniedTitle").textContent = "Accounts aren't set up yet"; $("#deniedText").textContent = "Add your Supabase details to supabase-config.js — see the README."; $("#deniedBtn").href = "index.html"; $("#deniedBtn").textContent = "Back to the site"; return view("vDenied"); }
+    if (!s.configured) { $("#deniedTitle").textContent = "Accounts aren't set up yet"; $("#deniedText").textContent = "Add your Firebase details to firebase-config.js — see the README."; $("#deniedBtn").href = "index.html"; $("#deniedBtn").textContent = "Back to the site"; return view("vDenied"); }
     if (!s.user) { $("#deniedText").textContent = "Please log in with your admin account."; $("#deniedBtn").textContent = "Log in"; return view("vDenied"); }
     if (!s.profile || !s.profile.is_admin) return view("vDenied");
     view("vAdmin"); load();

@@ -88,12 +88,8 @@
   let member = null;
   async function saveRemote(id, isDone) {
     if (!member) return;
-    const db = window.FNAuth.client;
-    const q = isDone
-      ? db.from("academy_progress").upsert({ user_id: member.id, module_id: id }, { onConflict: "user_id,module_id", ignoreDuplicates: true })
-      : db.from("academy_progress").delete().eq("user_id", member.id).eq("module_id", id);
-    const { error } = await q;
-    if (error) toast("Couldn't save to your account — check your connection.");
+    try { await (isDone ? window.FNAuth.addModules([id]) : window.FNAuth.removeModule(id)); }
+    catch { toast("Couldn't save to your account — check your connection."); }
   }
 
   /* Nerd Pro lock for Pro-only modules */
@@ -129,16 +125,13 @@
       lockProModules(state);
       const badge = $("#acctBadge");
       if (badge) badge.hidden = false;
-      if (!state.user) return;
+      if (!state.user || !state.profile) return;
       member = state.user;
-      const db = window.FNAuth.client;
-      const { data, error } = await db.from("academy_progress").select("module_id").eq("user_id", member.id);
-      if (error) return;
-      const remote = new Set(data.map((r) => r.module_id));
+      const remote = new Set(state.profile.modules);
       const valid = new Set(mods.map((m) => m.id));
       const missing = [...done].filter((id) => valid.has(id) && !remote.has(id));
       if (missing.length) {
-        await db.from("academy_progress").upsert(missing.map((module_id) => ({ user_id: member.id, module_id })), { onConflict: "user_id,module_id", ignoreDuplicates: true });
+        try { await window.FNAuth.addModules(missing); } catch { return; }
       }
       done = new Set([...remote, ...missing]);
       store.set([...done]); paintProgress();

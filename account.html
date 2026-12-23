@@ -51,69 +51,17 @@
       <section class="mem-card mem-card--narrow" id="vAuth" hidden>
         <div class="mem-head">
           <img src="assets/logo.jpg" alt="" class="mem-logo" />
-          <h1 id="authTitle">Welcome back</h1>
-          <p class="muted" id="authSub">Log in to see your Academy progress and Nerd Pro status.</p>
+          <h1>Log in or sign up</h1>
+          <p class="muted">Use your Gmail to save your Academy progress and manage Nerd Pro.</p>
         </div>
 
-        <div class="seg mem-tabs" role="tablist">
-          <button class="seg__btn is-on" data-tab="login" role="tab">Log in</button>
-          <button class="seg__btn" data-tab="signup" role="tab">Create account</button>
-        </div>
-
-        <form class="mem-form" id="fLogin" novalidate>
-          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
-          <label class="mfield"><span>Password</span>
-            <span class="pw"><input type="password" name="password" autocomplete="current-password" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
-          </label>
-          <button type="button" class="linkish" data-show="forgot">Forgot password?</button>
-          <p class="form-msg" role="alert"></p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">Log in</button>
-        </form>
-
-        <form class="mem-form" id="fSignup" novalidate hidden>
-          <label class="mfield"><span>Full name</span><input type="text" name="full_name" autocomplete="name" maxlength="80" required /></label>
-          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
-          <label class="mfield"><span>Password <em>(at least 8 characters)</em></span>
-            <span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
-          </label>
-          <label class="mfield"><span>Country</span>
-            <select name="country">
-              <option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option>
-              <option>South Sudan</option><option>Nigeria</option><option>South Africa</option><option>Other</option>
-            </select>
-          </label>
-          <label class="check"><input type="checkbox" name="terms" required /><span>I understand trading is risky and Forex Nerds content is education, not financial advice.</span></label>
-          <p class="form-msg" role="alert"></p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">Create free account</button>
-        </form>
-
-        <form class="mem-form" id="fForgot" novalidate hidden>
-          <p class="muted small">Enter your email and we'll send you a link to set a new password.</p>
-          <label class="mfield"><span>Email</span><input type="email" name="email" autocomplete="email" required /></label>
-          <p class="form-msg" role="alert"></p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">Send reset link</button>
-          <button type="button" class="linkish" data-show="login">← Back to log in</button>
-        </form>
-      </section>
-
-      <!-- Set a new password (from the email link) -->
-      <section class="mem-card mem-card--narrow" id="vReset" hidden>
-        <h1>Set a new password</h1>
-        <form class="mem-form" id="fReset" novalidate>
-          <label class="mfield"><span>New password <em>(at least 8 characters)</em></span>
-            <span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw__eye" aria-label="Show password">Show</button></span>
-          </label>
-          <p class="form-msg" role="alert"></p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">Save new password</button>
-        </form>
-      </section>
-
-      <!-- Check your email -->
-      <section class="mem-card mem-card--narrow mem-center" id="vCheck" hidden>
-        <div class="big-icon">✉️</div>
-        <h1>Check your email</h1>
-        <p class="muted" id="checkText">We've sent you a link to confirm your account. Open it on this device to finish signing up.</p>
-        <button class="btn btn--ghost" data-go-login>Back to log in</button>
+        <button class="btn btn--block btn--lg gbtn" id="googleBtn" type="button">
+          <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.7 6c4.5-4.2 6.8-10.300 6.800-17.600z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200C.900 16.500 0 20.100 0 24s.900 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <p class="form-msg" id="authMsg" role="alert"></p>
+        <p class="muted small mem-inapp" id="inApp" hidden>Google sign-in doesn't work inside some apps. If the button does nothing, open this page in Chrome or Safari.</p>
+        <p class="muted small">New here? The same button creates your free account. By continuing you accept that trading is risky and that Forex Nerds content is education, not financial advice.</p>
       </section>
 
       <!-- Dashboard -->
@@ -168,8 +116,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="content.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="supabase-config.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="account.js"></script>
 </body>

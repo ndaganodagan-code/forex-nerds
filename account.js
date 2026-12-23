@@ -1,4 +1,4 @@
-/* Forex Nerds — account page: log in, sign up, reset password, dashboard */
+/* Forex Nerds — account page: Google sign-in and dashboard */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -6,29 +6,20 @@
   const A = window.FNAuth;
   const esc = A.esc;
   const C = window.FN || {};
-  const views = ["vLoading", "vOff", "vAuth", "vReset", "vCheck", "vDash"];
-  let state = null, recovering = false;
+  const views = ["vLoading", "vOff", "vAuth", "vDash"];
+  let state = null;
 
   function show(id) { views.forEach((v) => ($("#" + v).hidden = v !== id)); window.scrollTo(0, 0); }
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("is-on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("is-on"), 2600); }
-  function msg(form, text, ok) { const p = $(".form-msg", form); p.textContent = text || ""; p.classList.toggle("is-ok", !!ok); }
-  function busy(form, on, label) {
-    const b = $("button[type=submit]", form);
-    if (on) { b.dataset.label = b.textContent; b.textContent = label || "Please wait…"; b.disabled = true; }
-    else { b.textContent = b.dataset.label || b.textContent; b.disabled = false; }
-  }
-  const pageUrl = () => location.href.split("#")[0].split("?")[0];
   function friendly(err) {
-    const m = String((err && err.message) || err || "");
-    if (/invalid login credentials/i.test(m)) return "Wrong email or password. Please try again.";
-    if (/email not confirmed/i.test(m)) return "Please confirm your email first — check your inbox (and spam folder) for our link.";
-    if (/already registered|already exists/i.test(m)) return "There's already an account with this email. Try logging in instead.";
-    if (/rate limit|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
-    if (/password should be|at least/i.test(m)) return "Your password needs to be at least 8 characters.";
-    if (/failed to fetch|network/i.test(m)) return "Couldn't connect. Check your internet and try again.";
-    return m || "Something went wrong. Please try again.";
+    const c = String((err && err.code) || (err && err.message) || "");
+    if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return "Sign-in was closed before it finished. Tap the button to try again.";
+    if (/popup-blocked|operation-not-supported|web-storage/.test(c)) return "Your browser blocked the Google window. Allow pop-ups, or open this page in Chrome or Safari.";
+    if (/network|unavailable/.test(c)) return "Couldn't connect. Check your internet, then refresh the page.";
+    if (/too-many-requests/.test(c)) return "Too many attempts. Please wait a few minutes and try again.";
+    if (/user-disabled/.test(c)) return "This account has been turned off. Please contact us on Telegram.";
+    return `Google sign-in didn't work. Please try again.${err && err.code ? ` (${err.code})` : ""}`;
   }
-  const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
   /* ---------- Mobile menu ---------- */
   const toggle = $("#navToggle"), links = $("#navLinks");
@@ -47,97 +38,23 @@
   };
   let done = new Set(store.get());
 
-  /* ---------- Show / hide password ---------- */
-  $$(".pw__eye").forEach((b) => b.addEventListener("click", () => {
-    const i = b.previousElementSibling; const showIt = i.type === "password";
-    i.type = showIt ? "text" : "password"; b.textContent = showIt ? "Hide" : "Show";
-  }));
-
-  /* ---------- Log in / sign up / forgot switching ---------- */
-  function authForm(which) {
-    $("#fLogin").hidden = which !== "login";
-    $("#fSignup").hidden = which !== "signup";
-    $("#fForgot").hidden = which !== "forgot";
-    $$(".mem-tabs .seg__btn").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === which));
-    $(".mem-tabs").hidden = which === "forgot";
-    $("#authTitle").textContent = which === "signup" ? "Create your free account" : which === "forgot" ? "Reset your password" : "Welcome back";
-    $("#authSub").textContent = which === "signup" ? "Save your Academy progress and get Nerd Pro access on your account." :
-      which === "forgot" ? "" : "Log in to see your Academy progress and Nerd Pro status.";
-    $$(".form-msg").forEach((p) => (p.textContent = ""));
-  }
-  $$(".mem-tabs .seg__btn").forEach((b) => b.addEventListener("click", () => authForm(b.dataset.tab)));
-  $$("[data-show]").forEach((b) => b.addEventListener("click", () => authForm(b.dataset.show)));
-  $$("[data-go-login]").forEach((b) => b.addEventListener("click", () => { show("vAuth"); authForm("login"); }));
-
-  /* ---------- Log in ---------- */
-  $("#fLogin").addEventListener("submit", async (e) => {
-    e.preventDefault(); const f = e.target;
-    const email = f.email.value.trim(), password = f.password.value;
-    if (!emailOk(email) || !password) return msg(f, "Enter your email and password.");
-    busy(f, true, "Logging in…"); msg(f, "");
-    const { error } = await A.client.auth.signInWithPassword({ email, password });
-    busy(f, false);
-    if (error) return msg(f, friendly(error));
-    toast("Welcome back!");
-    openDashboard();
-  });
-
-  /* ---------- Sign up ---------- */
-  $("#fSignup").addEventListener("submit", async (e) => {
-    e.preventDefault(); const f = e.target;
-    const full_name = f.full_name.value.trim(), email = f.email.value.trim(), password = f.password.value, country = f.country.value;
-    if (!full_name) return msg(f, "Please enter your name.");
-    if (!emailOk(email)) return msg(f, "Please enter a valid email address.");
-    if (password.length < 8) return msg(f, "Your password needs to be at least 8 characters.");
-    if (!f.terms.checked) return msg(f, "Please tick the box to continue.");
-    busy(f, true, "Creating account…"); msg(f, "");
-    const { data, error } = await A.client.auth.signUp({
-      email, password, options: { data: { full_name, country }, emailRedirectTo: pageUrl() }
-    });
-    busy(f, false);
-    if (error) return msg(f, friendly(error));
-    if (data.session) { toast("Account created 🎉"); openDashboard(); }
-    else {
-      $("#checkText").textContent = `We've sent a confirmation link to ${email}. Open it to finish signing up — check your spam folder if you can't see it.`;
-      show("vCheck");
-    }
-  });
-
-  /* ---------- Forgot password ---------- */
-  $("#fForgot").addEventListener("submit", async (e) => {
-    e.preventDefault(); const f = e.target; const email = f.email.value.trim();
-    if (!emailOk(email)) return msg(f, "Please enter a valid email address.");
-    busy(f, true, "Sending…");
-    const { error } = await A.client.auth.resetPasswordForEmail(email, { redirectTo: pageUrl() });
-    busy(f, false);
-    if (error) return msg(f, friendly(error));
-    $("#checkText").textContent = `If there's an account for ${email}, we've sent a link to set a new password. Check your spam folder too.`;
-    show("vCheck");
-  });
-
-  /* ---------- Set new password ---------- */
-  $("#fReset").addEventListener("submit", async (e) => {
-    e.preventDefault(); const f = e.target; const password = f.password.value;
-    if (password.length < 8) return msg(f, "Your password needs to be at least 8 characters.");
-    busy(f, true, "Saving…");
-    const { error } = await A.client.auth.updateUser({ password });
-    busy(f, false);
-    if (error) return msg(f, friendly(error));
-    recovering = false;
-    history.replaceState(null, "", pageUrl());
-    toast("Password updated ✓");
-    openDashboard();
+  /* ---------- Continue with Google ---------- */
+  const gBtn = $("#googleBtn"), gMsg = $("#authMsg");
+  $("#inApp").hidden = !/FBAN|FBAV|Instagram|Telegram|TikTok|musical_ly|WhatsApp|; wv\)/i.test(navigator.userAgent);
+  gBtn.addEventListener("click", async () => {
+    gBtn.disabled = true; gMsg.textContent = "";
+    try { await A.signIn(); toast("You're logged in ✓"); await openDashboard(); }
+    catch (e) { console.warn("Sign-in failed", e); show("vAuth"); gMsg.textContent = friendly(e); }
+    finally { gBtn.disabled = false; }
   });
 
   /* ---------- Dashboard ---------- */
   async function openDashboard() {
     show("vLoading");
-    const { data } = await A.client.auth.getSession();
-    const user = data.session && data.session.user;
-    if (!user) { show("vAuth"); authForm("login"); return; }
-    let profile = await A.refresh();
-    if (!profile) { await new Promise((r) => setTimeout(r, 1200)); profile = await A.refresh(); }   // new accounts: profile is created a moment later
-    state = { user, profile: profile || { full_name: "", plan: "free" } };
+    const user = A.user;
+    if (!user) return show("vAuth");
+    const profile = await A.refresh();
+    state = { user, profile: profile || { full_name: user.name, plan: "free", modules: [] } };
     paintDashboard();
     show("vDash");
     syncProgress();
@@ -185,12 +102,11 @@
   async function syncProgress() {
     const KEY = "fn_academy_done";
     let local = []; try { local = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
-    const { data, error } = await A.client.from("academy_progress").select("module_id").eq("user_id", state.user.id);
-    const remote = error ? [] : data.map((r) => r.module_id);
+    const remote = state.profile.modules;
     const valid = new Set(A.modules.map((m) => m.id));
     const missing = local.filter((id) => valid.has(id) && !remote.includes(id));
     if (missing.length) {
-      await A.client.from("academy_progress").upsert(missing.map((module_id) => ({ user_id: state.user.id, module_id })), { onConflict: "user_id,module_id", ignoreDuplicates: true });
+      try { await A.addModules(missing); } catch (e) { console.warn("Progress not saved", e); }
     }
     const done = new Set([...remote, ...missing]);
     try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch {}
@@ -220,8 +136,8 @@
   $("#fProfile").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target;
     const full_name = f.full_name.value.trim().slice(0, 80), country = f.country.value.trim().slice(0, 60);
-    const { error } = await A.client.from("profiles").update({ full_name, country }).eq("id", state.user.id);
-    if (error) return toast("Couldn't save — please try again.");
+    try { await A.saveProfile({ full_name, country }); }
+    catch { return toast("Couldn't save — please try again."); }
     state.profile.full_name = full_name; state.profile.country = country;
     paintDashboard(); toast("Saved ✓");
   });
@@ -229,17 +145,11 @@
   $("#dLogout").addEventListener("click", () => A.signOut());
 
   /* ---------- Start ---------- */
-  if (/type=recovery/.test(location.hash)) recovering = true;
-  if (A.client) {
-    A.client.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") { recovering = true; show("vReset"); }
-    });
-  }
   A.ready.then((s) => {
     if (!s.configured) return show("vOff");
-    if (recovering) return show("vReset");
-    if (s.user) return openDashboard();
+    const offline = () => { show("vAuth"); gMsg.textContent = "Couldn't connect. Check your internet, then refresh the page."; };
+    if (s.error) return offline();
+    if (s.user) return openDashboard().catch(offline);
     show("vAuth");
-    authForm(/signup/.test(location.hash) ? "signup" : "login");
   });
 })();

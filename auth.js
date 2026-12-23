@@ -1,20 +1,23 @@
 /* =====================================================================
    FOREX NERDS — MEMBER ACCOUNTS (shared by every page)
    ---------------------------------------------------------------------
-   • Connects to Supabase using supabase-config.js
+   • Google sign-in and the member database, using firebase-config.js
    • Adds "Log in" / "My account" to the top bar
    • Makes the site Pro-aware (Nerd Pro members skip the payment prompt)
    • Exposes window.FNAuth for the other scripts:
-       FNAuth.ready      → Promise<{ configured, client, user, profile }>
+       FNAuth.ready      → Promise<{ configured, user, profile }>
        FNAuth.isPro(p)   → true if the profile has an active Nerd Pro plan
-       FNAuth.signOut()
+       FNAuth.getToken() → Promise<Firebase ID token, or null if logged out>
+       FNAuth.signIn(), signOut(), refresh(), saveProfile(), addModules(),
+       removeModule(), listMembers(), setPlan()
    ===================================================================== */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const cfg = window.FN_SUPABASE || {};
+  const cfg = window.FN_FIREBASE || {};
+  const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
 
   function isPro(p) {
     if (!p || p.plan !== "pro") return false;
@@ -28,39 +31,75 @@
     return n.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
   }
 
-  let client = null;
-  const configured = !!(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient);
-  if (configured) {
-    client = window.supabase.createClient(cfg.url, cfg.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+  const configured = !!(cfg.apiKey && cfg.projectId);
+  let auth = null, db = null, AU = null, FS = null;   // filled in once Firebase has loaded
+
+  async function connect() {
+    const [app, au, fs] = await Promise.all([
+      import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore-lite.js")
+    ]);
+    const a = app.initializeApp(cfg);
+    AU = au; FS = fs;
+    db = fs.getFirestore(a);
+    auth = au.getAuth(a);
+    if (cfg.emulators) {   // only used for testing on a computer
+      au.connectAuthEmulator(auth, cfg.emulators.auth, { disableWarnings: true });
+      fs.connectFirestoreEmulator(db, "127.0.0.1", cfg.emulators.firestore);
+    }
+    await auth.authStateReady();
   }
 
+  /* ---------- Member database: one document per member in "profiles" ---------- */
+  const profileRef = (id) => FS.doc(db, "profiles", id);
+  const iso = (t) => (t && t.toDate ? t.toDate().toISOString() : t || null);
+  function toProfile(snap) {
+    const d = snap.data();
+    return { ...d, id: snap.id, pro_until: iso(d.pro_until), created_at: iso(d.created_at), last_seen: iso(d.last_seen), modules: d.modules || [] };
+  }
+  const toUser = (u) => (u ? { id: u.uid, email: u.email, name: u.displayName || "" } : null);
+
   async function loadProfile(user) {
-    if (!client || !user) return null;
-    const { data } = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    return data || null;
+    if (!user) return null;
+    let snap = await FS.getDoc(profileRef(user.id));
+    if (!snap.exists()) {   // first sign-in: create the free profile
+      try {
+        await FS.setDoc(profileRef(user.id), {
+          email: user.email, full_name: user.name.slice(0, 80), country: "", plan: "free", pro_until: null,
+          is_admin: false, created_at: FS.serverTimestamp(), last_seen: FS.serverTimestamp(), modules: []
+        });
+      } catch (e) { console.warn("Profile not created", e); }   // another tab may have created it first
+      snap = await FS.getDoc(profileRef(user.id));
+    }
+    if (!snap.exists()) return null;
+    const p = toProfile(snap);
+    if (!p.email) {   // the payment server made this profile, so fill in who it belongs to
+      const fill = { email: user.email, full_name: p.full_name || user.name.slice(0, 80), country: p.country || "", modules: p.modules };
+      try { await FS.updateDoc(profileRef(user.id), { ...fill, last_seen: FS.serverTimestamp() }); Object.assign(p, fill); }
+      catch (e) { console.warn("Profile not completed", e); }
+    }
+    return p;
   }
 
   async function load() {
-    if (!configured) return { configured: false, client: null, user: null, profile: null };
+    if (!configured) return { configured: false, user: null, profile: null };
+    let user = null;
     try {
-      const { data } = await client.auth.getSession();
-      const user = data.session ? data.session.user : null;
+      await connect();
+      user = toUser(auth.currentUser);
       const profile = await loadProfile(user);
       // Record a visit once per browser session (helps you see who is active)
       if (user && profile) {
         try {
           if (!sessionStorage.getItem("fn_seen")) {
             sessionStorage.setItem("fn_seen", "1");
-            client.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", user.id).then(() => {});
+            FS.updateDoc(profileRef(user.id), { last_seen: FS.serverTimestamp() }).catch(() => {});
           }
         } catch {}
       }
-      return { configured: true, client, user, profile };
+      return { configured: true, user, profile };
     } catch (e) {
       console.warn("Accounts unavailable", e);
-      return { configured: true, client, user: null, profile: null, error: e };
+      return { configured: true, user, profile: null, error: e };
     }
   }
 
@@ -81,9 +120,38 @@
   const ready = load();
   window.FNAuth = {
     ready, isPro, fmtDate, modules: MODULES, esc,
-    get client() { return client; },
-    async signOut() { if (client) await client.auth.signOut(); location.href = "index.html"; },
-    async refresh() { const { data } = await client.auth.getSession(); return loadProfile(data.session && data.session.user); }
+    get user() { return auth ? toUser(auth.currentUser) : null; },
+    async getToken() { await ready; return auth && auth.currentUser ? auth.currentUser.getIdToken() : null; },
+    /* Opens Google's account chooser. Call it straight from a click, or the browser blocks the window. */
+    async signIn() {
+      if (!auth) throw new Error("network");
+      const google = new AU.GoogleAuthProvider();
+      google.setCustomParameters({ prompt: "select_account" });
+      return toUser((await AU.signInWithPopup(auth, google)).user);
+    },
+    async signOut() {
+      try { sessionStorage.removeItem("fn_seen"); } catch {}
+      if (auth) await AU.signOut(auth);
+      location.href = "index.html";
+    },
+    async refresh() { return auth ? loadProfile(toUser(auth.currentUser)) : null; },
+    saveProfile(changes) { return FS.updateDoc(profileRef(auth.currentUser.uid), changes); },
+    addModules(ids) { return FS.updateDoc(profileRef(auth.currentUser.uid), { modules: FS.arrayUnion(...ids) }); },
+    removeModule(id) { return FS.updateDoc(profileRef(auth.currentUser.uid), { modules: FS.arrayRemove(id) }); },
+    /* Admin only (the database rules refuse everyone else) */
+    async listMembers() {
+      const res = await FS.getDocs(FS.query(FS.collection(db, "profiles"), FS.orderBy("created_at", "desc")));
+      return res.docs.map((d) => { const p = toProfile(d); return { ...p, modules_done: p.modules.length }; });
+    },
+    /* days = 7, 30, 90… (null = no end date). Extends from the current end date if still Pro, otherwise from now. */
+    setPlan(id, plan, days) {
+      return FS.runTransaction(db, async (tx) => {
+        const cur = (await tx.get(profileRef(id))).data();
+        const end = cur.plan === "pro" && cur.pro_until ? cur.pro_until.toMillis() : 0;
+        const until = plan === "pro" && days ? FS.Timestamp.fromMillis(Math.max(end, Date.now()) + days * 86400000) : null;
+        tx.update(profileRef(id), { plan, pro_until: until });
+      });
+    }
   };
 
   /* ---------- Top bar: Log in / My account ---------- */
@@ -158,10 +226,4 @@
     paintPro(state);
     document.dispatchEvent(new CustomEvent("fn:auth", { detail: state }));
   });
-
-  if (client) {
-    client.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { try { sessionStorage.removeItem("fn_seen"); } catch {} }
-    });
-  }
 })();

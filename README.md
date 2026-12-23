@@ -113,27 +113,25 @@ For each instrument:
   table, and visitors can tap it to see it full size. Add `chartCaption` for a short line under it.
 - Remove `sample: true` once the analysis is your own.
 
-## 👤 Member accounts (Supabase)
-Members can sign up and log in at `account.html`.
+## 👤 Member accounts (Firebase)
+Members sign up and log in with their Google (Gmail) account at `account.html`.
 - **Members** get a dashboard showing their plan (Free or Nerd Pro, with the end date) and their Academy progress. Progress is saved to their account, so it follows them to any device. Anything they ticked before signing up carries over the first time they log in.
 - **You** get `admin.html`. It lists every member with search, Free / Nerd Pro / ending-soon filters, each person's Academy progress and when they were last seen. It also has a CSV download and one-click **Upgrade / Extend / End Nerd Pro**.
 - **Nerd Pro members** skip the payment pop-up and go straight to Telegram. Locked setups show "You're Nerd Pro", and Academy Module 8 (CRT on Gold) unlocks.
-- **Before setup is done,** the site works exactly as before: no log-in button, and nothing locked.
 
-### One-time setup (about 15 minutes)
-1. **Create a project.** Sign up free at supabase.com and click **New project**. Pick a name and a database password (save it somewhere safe). A European region is the closest to Uganda.
-2. **Create the tables.** Open **SQL Editor → New query**, paste everything from `supabase-setup.sql` and click **Run**.
-3. **Connect the website.** Open **Project Settings → API** and copy the **Project URL** and the **anon / publishable** key into `supabase-config.js`. Never use the `service_role` / secret key.
-4. **Set the web addresses.** Open **Authentication → URL Configuration**. Set **Site URL** to your live address (e.g. `https://forexnerds.netlify.app`), and add `https://forexnerds.netlify.app/account.html` under **Redirect URLs**.
-5. **Upload to GitHub.** Upload the new and changed files, and Netlify redeploys automatically.
-6. **Make yourself admin.** Sign up on your own site at `account.html`. Then, in Supabase's SQL Editor, run this line with your email:
-   `update public.profiles set is_admin = true where email = 'your@email.com';`
-   Refresh the site, and an **Admin** button appears on your account page.
+### Where it lives
+- Firebase project **Forex Nerds** (`forexnerds-ug`): https://console.firebase.google.com/project/forexnerds-ug
+- `firebase-config.js` connects the website to it. Those values are safe to be public.
+- The database rules are in the `firebase` folder next to `website` (`firestore.rules`). Changing that file does nothing until it is published to Firebase.
+- `profiles` holds one record per member: name, email, plan, Pro end date and Academy progress. `payments` holds Nylon Pay payments and only the website's server can write to it.
 
-### Emails (confirm address / reset password)
-Supabase's built-in email sender has a very low hourly limit and is meant for testing. Before you share sign-ups widely, do one of these:
-- **Simplest:** turn off **Authentication → Sign In / Providers → Email → Confirm email**. People can then log in straight after signing up. Password-reset emails still use the built-in sender.
-- **Best:** connect your own email sender under **Authentication → Emails → SMTP Settings**. Free options include Brevo and Resend.
+### If the website address changes
+In Firebase, open **Authentication → Settings → Authorized domains** and add the new address, or Google sign-in is refused there.
+
+### Making someone an admin
+1. They log in once at `account.html`.
+2. In Firebase, open **Firestore Database → profiles**, find their record by email and change `is_admin` to `true`.
+3. They refresh the site, and an **Admin** button appears on their account page.
 
 ### Day-to-day: upgrading someone to Nerd Pro
 1. They pay and send proof on Telegram. The message the site prepares for them includes their account email.
@@ -143,5 +141,6 @@ Supabase's built-in email sender has a very low hourly limit and is meant for te
 Clicking **Extend** on someone who is already Pro adds the time onto their current end date. When it runs out, they automatically go back to Free.
 
 ### Good to know
-- **Free plan limits:** Supabase's free plan comfortably covers tens of thousands of members. Free projects pause after a week with no activity. Regular visitors keep it awake, and a paused project can be restarted from the Supabase dashboard with no data lost.
+- **Free plan limits:** Firebase's free plan allows about 50,000 database reads and 20,000 writes a day, which is plenty to start. If a day's limit is reached, accounts stop loading until the next day.
+- **Apps like Instagram or Facebook** open links in their own small browser, where Google sign-in may not work. Members should open the site in Chrome or Safari.
 - **The Module 8 lock is a "soft" lock.** The lesson text is still inside `academy.html`, so a tech-savvy person could read the page source. Plan levels and progress are fully protected by the database rules.

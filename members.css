@@ -43,6 +43,12 @@
 .form-msg.is-ok { color: var(--green); }
 .btn[disabled] { opacity: .6; cursor: wait; transform: none; }
 
+/* Google sign-in button */
+.gbtn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.gbtn:hover { background: #f3f5f4; }
+.gbtn svg { flex: none; }
+.mem-inapp { color: var(--gold); }
+
 /* dashboard */
 .dash { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 20px; }
 .dash__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
