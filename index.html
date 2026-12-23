@@ -22,7 +22,7 @@
     <div class="wrap announce__inner">
       <span class="announce__live"><span class="announce__ping"></span>LIVE</span>
       <p class="announce__text"><strong id="announceHead">New Nerd Pro signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
-      <button class="announce__btn" data-access>Get access · <span data-amount>UGX 10,000</span></button>
+      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · <span data-amount>UGX 10,000</span></span></button>
       <button class="announce__close" id="announceClose" aria-label="Dismiss">×</button>
     </div>
   </div>
@@ -40,14 +40,13 @@
         <a href="#setups">Setups</a>
         <a href="academy.html">Academy</a>
         <a href="#membership">Membership</a>
-        <a href="#faq">FAQ</a>
+        <a href="#faq" class="nav__menu-only">FAQ</a>
         <a href="#contact">Contact</a>
-        <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary nav__cta-mobile">Open account</a>
+        <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary nav__cta-mobile">Open HFM broker account <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="nav__right">
         <button class="bell" id="bell" data-access aria-label="Nerd Pro signals" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell__dot"></span></button>
-        <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--sm btn--ghost hide-sm">Copy my trades</a>
-        <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary hide-sm">Open account</a>
+        <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary hide-sm">Open HFM account <span aria-hidden="true">↗</span></a>
         <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -67,7 +66,7 @@
             <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary btn--lg">
               Copy my trades <span aria-hidden="true">→</span>
             </a>
-            <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open a trading account</a>
+            <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open an HFM broker account <span aria-hidden="true">↗</span></a>
           </div>
           <ul class="hero__trust">
             <li><strong>1</strong> free setup every week</li>
@@ -128,11 +127,11 @@
               <h3>Trade it yourself</h3>
               <p class="muted">Open your own HFM account and take the weekly setups using the method taught in the Academy.</p>
               <ol class="steps">
-                <li>Open your HFM account</li>
+                <li>Open your HFM broker account</li>
                 <li>Verify your ID and fund your account</li>
                 <li>Follow the weekly setups here</li>
               </ol>
-              <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">Open trading account →</a>
+              <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">Open HFM broker account <span aria-hidden="true">↗</span></a>
             </div>
           </article>
         </div>
@@ -458,7 +457,8 @@
         <div class="faq">
           <details class="reveal"><summary>What is copy trading?</summary><p>Copy trading lets your HFM account automatically mirror the trades I place on my strategy. You stay in control — you choose how much to allocate and can stop copying at any time. Past results never guarantee future results.</p></details>
           <details class="reveal"><summary>Do I need experience to start?</summary><p>No. Start with the free weekly setup and the beginner lessons. If you'd rather not trade manually yet, copy trading lets you take part while you learn.</p></details>
-          <details class="reveal"><summary>Which broker do you use?</summary><p>I trade with HFM. You can open an account through the "Open account" button on this page. Funding options, including mobile money, depend on what HFM offers in your country.</p></details>
+          <details class="reveal"><summary>Is my Forex Nerds login the same as an HFM account?</summary><p>No, they are separate. <strong>Member login</strong> is free and belongs to this website: it saves your Academy progress and holds your Nerd Pro membership. An <strong>HFM account</strong> is a trading account with the broker, where you deposit money and place or copy trades. You can use either one without the other.</p></details>
+          <details class="reveal"><summary>Which broker do you use?</summary><p>I trade with HFM. You can open an account through any "Open HFM account" button on this page. Funding options, including mobile money, depend on what HFM offers in your country.</p></details>
           <details class="reveal"><summary>Are the setups financial advice?</summary><p>No. Everything on Forex Nerds is research and education. Always do your own analysis, use a stop loss and only risk money you can afford to lose.</p></details>
         </div>
       </div>
@@ -470,7 +470,7 @@
         <div class="section__head reveal">
           <p class="eyebrow">Contact</p>
           <h2>Talk to Notoriety</h2>
-          <p class="muted">Questions about signals, copy trading or your account? Reach out, or send feedback below.</p>
+          <p class="muted">Questions about signals, copy trading or your membership? Reach out, or send feedback below.</p>
         </div>
 
         <div class="contact">
@@ -546,10 +546,10 @@
       <div class="cta-band__bg"><img src="assets/market-board.jpg" alt="" loading="lazy" /></div>
       <div class="wrap cta-band__inner reveal">
         <h2>Ready when you are.</h2>
-        <p class="lead">Copy the strategy, or open your own account and trade the weekly setups.</p>
+        <p class="lead">Copy the strategy, or open your own HFM broker account and trade the weekly setups.</p>
         <div class="hero__actions hero__actions--center">
           <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary btn--lg">Copy my trades →</a>
-          <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open trading account</a>
+          <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open HFM broker account <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -567,7 +567,7 @@
       </div>
       <div class="footer__risk">
         <p><strong>Risk warning:</strong> Trading forex and CFDs involves a high level of risk and may not be suitable for everyone. Leverage can work against you, and you can lose more than you deposit. Copy trading does not guarantee profits, and past performance is not a reliable indicator of future results. Content on this website is for education and research only and is not financial advice.</p>
-        <p><strong>Partner disclosure:</strong> Links to HFM on this site are partner links. Notoriety may receive compensation when you open an account, at no extra cost to you.</p>
+        <p><strong>Partner disclosure:</strong> Links to HFM on this site are partner links. Notoriety may receive compensation when you open an HFM account, at no extra cost to you.</p>
       </div>
       <p class="footer__copy">© <span id="year"></span> Forex Nerds by Notoriety · Trade · Analyse · Profit</p>
     </div>
@@ -576,7 +576,7 @@
   <!-- Mobile sticky action bar -->
   <div class="mobile-bar">
     <a href="#" data-link="copyTrading" target="_blank" rel="noopener" class="btn btn--primary">Copy trades</a>
-    <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">Open account</a>
+    <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost">HFM account <span aria-hidden="true">↗</span></a>
   </div>
 
   <!-- ================= NERD PRO ACCESS MODAL ================= -->
@@ -637,8 +637,8 @@
       </section>
       <section class="pstep" data-step="momo-login" hidden>
         <h3 class="center">Log in first</h3>
-        <p class="muted center">Your payment switches on Nerd Pro for your account, so we need to know which account is yours. It's free to create one.</p>
-        <a class="btn btn--gold btn--block btn--lg" href="account.html">Log in or sign up</a>
+        <p class="muted center">Your payment switches on Nerd Pro for your Forex Nerds membership, so we need to know who you are. Joining is free. This isn't your HFM trading account.</p>
+        <a class="btn btn--gold btn--block btn--lg" href="account.html">Member login or sign up</a>
         <button class="back center-self" data-back="1">← Back</button>
       </section>
       <section class="pstep" data-step="momo-wait" hidden>

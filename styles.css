@@ -949,3 +949,42 @@ iframe, embed, object, video { display: block; }
 @media (min-width: 861px) and (max-width: 960px) {
   .nav__links { gap: 10px; }
 }
+
+/* =========================================================
+   TOP BAR LAYOUT — logo | links | login + HFM button.
+   Links only show inline when they truly fit (1200px and up);
+   below that they live in the menu button. The same 1200px is
+   used in app.js, academy.js, account.js and admin.js.
+   ========================================================= */
+.nav__inner { gap: 24px; }
+.nav .brand, .nav__right { flex-shrink: 0; }
+.nav__links a { white-space: nowrap; }
+@media (min-width: 1200px) {
+  .nav__links { gap: 24px; font-size: .93rem; }
+  .nav__links .nav__menu-only { display: none; }
+  .nav .brand img { width: 96px; height: 64px; }
+}
+@media (min-width: 861px) and (max-width: 1199px) {
+  .nav__toggle { display: flex; width: 44px; height: 44px; }
+  .nav__links {
+    position: fixed; inset: 84px 0 auto 0; z-index: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px;
+    padding: 10px 24px 24px; border-bottom: 1px solid var(--line); font-size: 1.05rem;
+    max-height: calc(100vh - 84px); overflow-y: auto; visibility: hidden;
+    transform: translateY(-120%); transition: transform .35s ease, visibility 0s linear .35s;
+  }
+  .nav__links.is-open { transform: none; visibility: visible; transition: transform .35s ease, visibility 0s; }
+  .nav__links a { display: flex; align-items: center; min-height: 48px; padding: 8px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
+  .nav__links .nav__cta-mobile { display: none; }   /* the HFM button is already in the bar */
+  .nav__links .acct-link { display: flex; }
+}
+@media (max-width: 1199px) {
+  .nav__links { background: #07090a; }
+}
+@media (max-width: 860px) {
+  .nav__inner { gap: 12px; }
+  .nav__links a { min-height: 48px; padding: 8px 4px; }
+  .nav__links { gap: 0; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); }
+}
+@media (max-width: 640px) {
+  .announce__amt { display: none; }
+}

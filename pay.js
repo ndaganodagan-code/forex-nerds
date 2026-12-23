@@ -117,7 +117,7 @@
     const test = r.mode !== "live";
     const until = r.proUntil ? new Date(r.proUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
     $("#momoPaid").textContent = test ? "This was a practice payment. No money moved."
-      : r.unlocked ? `Thank you! Nerd Pro is active on your account${until ? ` until ${until}` : ""}.`
+      : r.unlocked ? `Thank you! Nerd Pro is active on your membership${until ? ` until ${until}` : ""}.`
       : "Thank you! Tap below to get your signals. Your receipt is already in the message.";
     const msg = [
       test ? "⚠️ PRACTICE PAYMENT, no money received" : null,
@@ -125,7 +125,7 @@
       `I've paid ${ugx(r.amount)} for this week's Nerd Pro signals with Mobile Money.`,
       SIG.detail ? `Signals: ${SIG.detail}` : null,
       $("#payName").value.trim() ? `Name: ${$("#payName").value.trim()}` : null,
-      user ? `Account: ${user.email}` : null,
+      user ? `Forex Nerds login: ${user.email}` : null,
       `Payment ID: ${r.ref}`,
       r.receipt ? `Receipt: ${r.receipt}` : null,
       "Thank you!"

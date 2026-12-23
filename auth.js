@@ -2,7 +2,7 @@
    FOREX NERDS — MEMBER ACCOUNTS (shared by every page)
    ---------------------------------------------------------------------
    • Google sign-in and the member database, using firebase-config.js
-   • Adds "Log in" / "My account" to the top bar
+   • Adds "Member login" / "My profile" to the top bar
    • Makes the site Pro-aware (Nerd Pro members skip the payment prompt)
    • Exposes window.FNAuth for the other scripts:
        FNAuth.ready      → Promise<{ configured, user, profile }>
@@ -212,7 +212,7 @@
     }
   };
 
-  /* ---------- Top bar: Log in / My account ---------- */
+  /* ---------- Top bar: Member login / My profile ---------- */
   function paintNav(state) {
     const right = $(".nav__right"), links = $("#navLinks");
     if (!right) return;
@@ -225,16 +225,17 @@
     if (state.user) {
       const pro = isPro(state.profile);
       const admin = state.profile && state.profile.is_admin;
-      html = `<a href="account.html" class="acct-btn acct-btn--user${pro ? " is-pro" : ""}" title="My account">
+      html = `<a href="account.html" class="acct-btn acct-btn--user${pro ? " is-pro" : ""}" title="My profile">
         <span class="acct-av">${esc(initials(state.profile, state.user))}</span>
         <span class="acct-plan">${pro ? "PRO" : "FREE"}</span></a>`;
-      mobile = `<a href="account.html" class="acct-link">My account${pro ? " · Nerd Pro" : ""}</a>` +
+      mobile = `<a href="account.html" class="acct-link">My profile${pro ? " · Nerd Pro" : ""}</a>` +
         (admin ? `<a href="admin.html" class="acct-link">Admin</a>` : "");
     } else {
-      html = `<a href="account.html" class="btn btn--sm btn--ghost acct-btn">Log in</a>`;
-      mobile = `<a href="account.html" class="acct-link">Log in / Sign up</a>`;
+      html = `<a href="account.html" class="btn btn--sm btn--ghost acct-btn">Member login</a>`;
+      mobile = `<a href="account.html" class="acct-link">Member login / Sign up</a>`;
     }
-    if (toggle) toggle.insertAdjacentHTML("beforebegin", html); else right.insertAdjacentHTML("beforeend", html);
+    const before = $(".btn--primary", right) || toggle;   // login sits left of the HFM button
+    if (before) before.insertAdjacentHTML("beforebegin", html); else right.insertAdjacentHTML("beforeend", html);
     if (links) {
       const cta = $(".nav__cta-mobile", links);
       if (cta) cta.insertAdjacentHTML("beforebegin", mobile); else links.insertAdjacentHTML("beforeend", mobile);

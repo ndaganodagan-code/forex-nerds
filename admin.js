@@ -14,7 +14,7 @@
   toggle.addEventListener("click", () => toggle.setAttribute("aria-label", links.classList.contains("is-open") ? "Close menu" : "Open menu"));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("is-open")) { closeNav(); toggle.focus(); } });
   document.addEventListener("click", (e) => { if (links.classList.contains("is-open") && !links.contains(e.target) && !toggle.contains(e.target)) closeNav(); });
-  window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
+  window.matchMedia("(min-width: 1200px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
   links.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
   /* ---------- Storage (safe) ---------- */
   const KEY = "fn_academy_done";

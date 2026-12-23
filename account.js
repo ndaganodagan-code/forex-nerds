@@ -28,7 +28,7 @@
   toggle.addEventListener("click", () => toggle.setAttribute("aria-label", links.classList.contains("is-open") ? "Close menu" : "Open menu"));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("is-open")) { closeNav(); toggle.focus(); } });
   document.addEventListener("click", (e) => { if (links.classList.contains("is-open") && !links.contains(e.target) && !toggle.contains(e.target)) closeNav(); });
-  window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
+  window.matchMedia("(min-width: 1200px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
   links.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
   /* ---------- Storage (safe) ---------- */
   const KEY = "fn_academy_done";
@@ -37,6 +37,9 @@
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
   };
   let done = new Set(store.get());
+
+  /* The broker link on the login card follows content.js */
+  if (C.links && C.links.openAccount) $("#hfmLink").href = C.links.openAccount;
 
   /* ---------- Continue with Google ---------- */
   const gBtn = $("#googleBtn"), gMsg = $("#authMsg");
@@ -92,7 +95,7 @@
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
       $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting premium setups.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
       $("#planList").innerHTML = ["2 premium setups every week", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
-      const m = `Hi Notoriety 👋\nI'd like to ${expired ? "renew" : "join"} Nerd Pro (${price}).\nMy account email: ${user.email}\n\n📎 My proof of payment is attached.`;
+      const m = `Hi Notoriety 👋\nI'd like to ${expired ? "renew" : "join"} Nerd Pro (${price}).\nMy Forex Nerds login email: ${user.email}\n\n📎 My proof of payment is attached.`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
     }

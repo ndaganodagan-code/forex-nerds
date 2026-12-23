@@ -18,7 +18,7 @@
   toggle.addEventListener("click", () => toggle.setAttribute("aria-label", links.classList.contains("is-open") ? "Close menu" : "Open menu"));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("is-open")) { closeNav(); toggle.focus(); } });
   document.addEventListener("click", (e) => { if (links.classList.contains("is-open") && !links.contains(e.target) && !toggle.contains(e.target)) closeNav(); });
-  window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
+  window.matchMedia("(min-width: 1200px)").addEventListener("change", (e) => { if (e.matches) closeNav(); });
   links.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
   /* ---------- Storage (safe) ---------- */
   const KEY = "fn_academy_done";
@@ -89,7 +89,7 @@
   async function saveRemote(id, isDone) {
     if (!member) return;
     try { await (isDone ? window.FNAuth.addModules([id]) : window.FNAuth.removeModule(id)); }
-    catch { toast("Couldn't save to your account — check your connection."); }
+    catch { toast("Couldn't save to your profile — check your connection."); }
   }
 
   /* Nerd Pro lock for Pro-only modules */
@@ -104,14 +104,14 @@
       const tg = (C.signals && C.signals.telegram) || "https://t.me/forexnerdsbynotoriety";
       const price = (C.nerdPro && C.nerdPro.price) || "UGX 10,000";
       const email = state.user ? state.user.email : "";
-      const text = `Hi Notoriety 👋\nI'd like to join Nerd Pro (${price}) to unlock the CRT on Gold module.${email ? `\nMy account email: ${email}` : ""}\n\n📎 My proof of payment is attached.`;
+      const text = `Hi Notoriety 👋\nI'd like to join Nerd Pro (${price}) to unlock the CRT on Gold module.${email ? `\nMy Forex Nerds login email: ${email}` : ""}\n\n📎 My proof of payment is attached.`;
       const first = $(".lesson", m);
       const html = `<div class="pro-lock">
           <span class="pro-lock__icon">🔒</span>
           <h3>This module is part of Nerd Pro</h3>
           <p>The full CRT on Gold method — entry model, examples and checklist — is for Nerd Pro members.</p>
           <div class="pro-lock__btns">
-            ${state.user ? "" : '<a class="btn btn--ghost" href="account.html">Log in</a>'}
+            ${state.user ? "" : '<a class="btn btn--ghost" href="account.html">Member login</a>'}
             <a class="btn btn--gold" href="${tg}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Get Nerd Pro · ${esc(price)}</a>
           </div>
         </div>`;
@@ -135,7 +135,7 @@
       }
       done = new Set([...remote, ...missing]);
       store.set([...done]); paintProgress();
-      if (badge) { badge.textContent = "Saved to your account ✓"; badge.classList.add("is-on"); }
+      if (badge) { badge.textContent = "Saved to your profile ✓"; badge.classList.add("is-on"); }
     });
   }
 

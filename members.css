@@ -82,3 +82,8 @@
   .dash__grid { grid-template-columns: 1fr; }
   .mem-card { padding: 22px; }
 }
+
+/* Login card: this is not the broker account */
+.login-note { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,.03); color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.login-note strong { color: var(--text); }
+.login-note a { color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
