@@ -246,6 +246,19 @@ h3 { font-size: 1.35rem; font-weight: 600; }
 .course__lvl { flex: none; width: 104px; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .course__lvl--pro { color: var(--green); }
 
+/* Gold alerts on the home page */
+.goldkinds { display: grid; gap: 14px; margin: 26px 0 30px; }
+.goldkinds li { display: flex; flex-direction: column; padding-left: 16px; border-left: 2px solid var(--line-2); }
+.goldkinds__note { margin-top: 16px; }
+.goldshow { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px; }
+.goldshow__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 16px; }
+.goldshow li { display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
+.goldshow li:last-child { padding-bottom: 0; }
+.goldshow li div { display: flex; flex-direction: column; }
+.goldshow__tf { flex: none; width: 38px; font: 500 .88rem var(--mono); color: var(--muted); }
+.goldshow .is-up { color: var(--green); }
+.goldshow .is-down { color: var(--red); }
+
 /* ---------- Plans ---------- */
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 24px; justify-content: center; }
 .plan { position: relative; padding: 36px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px; }

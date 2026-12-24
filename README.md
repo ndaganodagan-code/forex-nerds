@@ -42,7 +42,7 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 **Setting up the sender:** in MetaTrader 5, open **Tools → Options → Expert Advisors**, tick **Allow WebRequest for listed URL** and add `https://forexnerds.vercel.app`. Then add ForexNerdsGoldSender to one XAUUSD chart. **Algo Trading** can stay off, because it never trades. The bottom left of the chart should say "Website alerts: connected".
 
-⚠ The sender holds a secret key, so never share its file or put it in this folder. To change the key, change it in the sender and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
+⚠ The secret key is in `ForexNerdsGoldKey.mq5`, next to the sender in MetaTrader's `MQL5\Experts` folder. Never delete or share that file, or put it in this folder. To change the key, change it there, compile the sender again, and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
 
 The link on **My profile** shows only for the admin while this is being tested. To open it to members, change the `dGold` line in `account.js` as its comment says. The alerts are in the database under `signals/gold`: the latest 250, for up to 7 days.
 

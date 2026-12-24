@@ -77,7 +77,7 @@
     $("#dName").textContent = first || "trader";
     $("#dEmail").textContent = user.email;
     $("#dAdmin").hidden = !profile.is_admin;
-    $("#dGold").hidden = !profile.is_admin;   // while it's being tested. For members too: !(profile.is_admin || A.isPro(profile))
+    $("#dGold").hidden = !(profile.is_admin || A.isPro(profile));
     $("#memberSince").textContent = profile.created_at ? "Member since " + A.fmtDate(profile.created_at) : "";
     const pf = $("#fProfile"); pf.full_name.value = profile.full_name || ""; pf.country.value = profile.country || "";
 
@@ -94,7 +94,7 @@
       $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
       $("#planText").textContent = profile.pro_until ? `Active until ${A.fmtDate(profile.pro_until)} · ${days} day${days === 1 ? "" : "s"} left` : "Active — no end date";
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live gold alerts", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
       const m = `Hi Notoriety 👋\nI'm a Nerd Pro member (${user.email}). Please send me this week's signals. Thank you!`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = "Get my signals on Telegram";
@@ -104,7 +104,7 @@
       $("#planPill").className = expired ? "pill pill--red" : "pill";
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
       $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting every signal.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live gold alerts", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
       btn.href = "index.html?pay=1"; btn.removeAttribute("target");
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
     }
