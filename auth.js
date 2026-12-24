@@ -191,13 +191,39 @@
       return db ? readSignals(state.profile) : null;
     },
     /* Live gold alerts, for Nerd Pro members and the admin. Calls onData({ items, seen, quiet }) now and after
-       every change, or onError if they can't be read. Returns a function that stops it. */
+       every change, or onError if this person may not read them. Returns a function that stops it.
+       The first read is a plain one, so the page never waits for the live connection, which some phones
+       and networks hold up. Whenever live updates are silent, it asks again every 30 seconds instead. */
     async watchGold(onData, onError) {
       await ready;
-      const live = await import(SDK + "firebase-firestore.js");   // the full database code, needed only for live updates
-      const ldb = live.getFirestore(app);
-      if (cfg.emulators) live.connectFirestoreEmulator(ldb, "127.0.0.1", cfg.emulators.firestore);
-      return live.onSnapshot(live.doc(ldb, "signals", "gold"), (snap) => onData({ items: [], seen: 0, quiet: 0, ...snap.data() }), onError);
+      const SILENT = 6 * 60000;   // MetaTrader reports every 5 minutes
+      let stopped = false, liveAt = 0, newest = -1, unsub = null;
+      const give = (snap) => {
+        const d = { items: [], seen: 0, quiet: 0, ...snap.data() };
+        if (stopped || d.seen < newest) return;   // a slow answer must not replace a newer one
+        newest = d.seen; onData(d);
+      };
+      const stop = () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", back); if (unsub) unsub(); };
+      const fail = (e) => {
+        if (stopped) return;
+        liveAt = 0;
+        if (e.code === "permission-denied") { stop(); onError(e); } else console.warn("Gold alerts not reached, trying again", e);
+      };
+      const read = () => FS.getDoc(sigRef("gold")).then(give).catch(fail);
+      const back = () => { if (!document.hidden) read(); };   // phones pause pages in the background
+      const timer = setInterval(() => { if (!document.hidden && Date.now() - liveAt > SILENT) read(); }, 30000);
+      document.addEventListener("visibilitychange", back);
+      read();
+      import(SDK + "firebase-firestore.js").then((live) => {   // the full database code, needed only for live updates
+        if (stopped) return;
+        const ldb = live.getFirestore(app);
+        if (cfg.emulators) live.connectFirestoreEmulator(ldb, "127.0.0.1", cfg.emulators.firestore);
+        unsub = live.onSnapshot(live.doc(ldb, "signals", "gold"), (snap) => {
+          if (snap.metadata.fromCache) return;    // not from the server: no news
+          liveAt = Date.now(); give(snap);
+        }, fail);
+      }).catch(fail);
+      return stop;
     },
     /* Admin only (the database rules refuse everyone else) */
     async listMembers() {

@@ -118,12 +118,20 @@
   /* ---------- Start ---------- */
   let profile = null;
   const allowed = () => !!profile && (profile.is_admin || A.isPro(profile));
+  let step = "login";   // named on the page if loading gets stuck, so we know where
+  setTimeout(() => { if (!$("#vLoading").hidden) $("#slow").hidden = false; }, 6000);
+  setTimeout(() => {      // never load forever. If the alerts still arrive later, they replace this
+    if ($("#vLoading").hidden) return;
+    gate("error");
+    $("#gateText").textContent = `This is taking too long. Check your internet, then try again. (Stuck at: ${step})`;
+  }, 20000);
   A.ready.then(async (s) => {
     if (!s.configured) return gate("off");
     if (s.error) return gate("error");
     if (!s.user) return gate("login");
     profile = s.profile;
     if (!allowed()) return gate("free");
+    step = "alerts";
     stop = await A.watchGold(onData, (e) => { console.warn("Gold alerts unavailable", e); gate("error"); });
     setInterval(() => { if (data && stop) allowed() ? paintState() : gate("free"); }, 30000);
   }).catch((e) => { console.warn("Gold alerts unavailable", e); gate("error"); });

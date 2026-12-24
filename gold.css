@@ -22,3 +22,5 @@
   .gold__tfs .seg__btn { padding-inline: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .gold__row.is-new { animation: none; } }
+
+#slow { margin-top: 20px; }
