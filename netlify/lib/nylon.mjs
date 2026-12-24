@@ -6,8 +6,11 @@
    answer is checked, so nobody can fake a "paid" reply.
 
    Vercel → Settings → Environment Variables:
-     NYLONPAY_API_KEY          npk_test_… (practice) or npk_live_… (real money)
-     NYLONPAY_API_SECRET       nps_test_… or nps_live_…
+     NYLONPAY_API_KEY          starts npk_
+     NYLONPAY_API_SECRET       starts nps_
+     NYLONPAY_MODE             "live" when the keys take real money. Their
+                               keys look the same as practice ones, so we
+                               have to say it here. Leave it out for practice.
      NYLONPAY_WEBHOOK_SECRET   from Nylon Pay → Webhooks
    ===================================================================== */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -24,7 +27,8 @@ export function nylonConfig() {
   const apiKey = (process.env.NYLONPAY_API_KEY || "").trim();
   const apiSecret = (process.env.NYLONPAY_API_SECRET || "").trim();
   if (!apiKey.startsWith("npk_") || !apiSecret.startsWith("nps_")) return null;
-  return { apiKey, apiSecret, mode: apiKey.startsWith("npk_live_") ? "live" : "test" };
+  const live = apiKey.startsWith("npk_live_") || (!apiKey.startsWith("npk_test_") && (process.env.NYLONPAY_MODE || "").trim().toLowerCase() === "live");
+  return { apiKey, apiSecret, mode: live ? "live" : "test" };
 }
 
 /* Same JSON for both sides: keys sorted, no spaces (RFC 8785) */

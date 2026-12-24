@@ -56,8 +56,8 @@ Paying for Nerd Pro again early adds the days on top.
 
 | Variable | Value |
 |---|---|
-| `NYLONPAY_API_KEY` | starts with `npk_test_` |
-| `NYLONPAY_API_SECRET` | starts with `nps_test_` |
+| `NYLONPAY_API_KEY` | starts with `npk_` |
+| `NYLONPAY_API_SECRET` | starts with `nps_` |
 | `NYLONPAY_WEBHOOK_SECRET` | the secret from step 4 |
 
 4. In the same **Create API Key** form, choose the Forex Nerds account and fill in the webhook address `https://forexnerds.vercel.app/api/pay/webhook`. Click **Generate** next to the signing secret and copy it into the table above. This opens what they paid for even if the member closes the page.
@@ -65,7 +65,7 @@ Paying for Nerd Pro again early adds the days on top.
 
 ### Going live
 1. In Nylon Pay, open **Settings → KYC**. You need your National ID and a phone number registered in your name. They say approval takes 1 to 2 business days.
-2. Create a **live** key and replace the first two values in Vercel with the `npk_live_` and `nps_live_` ones. Check the webhook covers live payments too, then redeploy.
+2. Create a **live** key and replace all three values in Vercel. Live and practice keys look alike, so also add `NYLONPAY_MODE` with the value `live`. Check the webhook covers live payments too, then redeploy. To go back to practice, remove `NYLONPAY_MODE` and put practice keys back.
 3. Pay once yourself with a real number before telling members.
 
 ### Switching on Nerd Pro automatically
