@@ -62,8 +62,8 @@
     let next = null;
     try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
     if (next) return void location.replace(`index.html?pay=1&signal=${encodeURIComponent(next)}`);
-    // They came from a signal email or the gold alerts page: take them back there
-    const back = { setups: "index.html#setups", gold: "gold.html" }[new URLSearchParams(location.search).get("next")];
+    // They came from a signal email or the alerts page: take them back there
+    const back = { setups: "index.html#setups", alerts: "alerts.html", gold: "alerts.html" }[new URLSearchParams(location.search).get("next")];
     if (back) return void location.replace(back);
     paintDashboard();
     show("vDash");
@@ -94,7 +94,7 @@
       $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
       $("#planText").textContent = profile.pro_until ? `Active until ${A.fmtDate(profile.pro_until)} · ${days} day${days === 1 ? "" : "s"} left` : "Active — no end date";
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live gold alerts", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
       const m = `Hi Notoriety 👋\nI'm a Nerd Pro member (${user.email}). Please send me this week's signals. Thank you!`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = "Get my signals on Telegram";
@@ -104,7 +104,7 @@
       $("#planPill").className = expired ? "pill pill--red" : "pill";
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
       $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting every signal.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live gold alerts", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "AI analysis of your own chart screenshots", "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
       btn.href = "index.html?pay=1"; btn.removeAttribute("target");
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
     }
@@ -144,7 +144,7 @@
     c.textContent = next ? `Continue: ${next.title} →` : "Review the Academy →";
   }
 
-  /* ---------- Gold alerts by email ---------- */
+  /* ---------- Alerts by email ---------- */
   const goldForm = $("#fGold"), goldBoxes = $$("input", goldForm);
   async function askGold(changes) {
     const res = await fetch("/api/emails", {
@@ -159,10 +159,10 @@
     if (c.hidden) return;
     goldBoxes.forEach((b) => (b.checked = c[b.name].includes(b.value)));
     goldForm.hidden = !!c.stopped; $("#goldStart").hidden = !c.stopped;
-    $("#goldText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get gold alerts, signals or reminders."
-      : c.stopped ? "You stopped gold alert emails."
-      : c.kinds.length && c.tfs.length ? "We email you when one of these forms on gold and the candle closes."
-      : "You don't get any gold alert emails. Tick at least one alert and one timeframe to get them.";
+    $("#goldText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get alerts, signals or reminders."
+      : c.stopped ? "You stopped alert emails."
+      : c.instruments.length && c.kinds.length && c.tfs.length ? "We email you when one of these forms and the candle closes."
+      : "You don't get any alert emails. Tick at least one instrument, one alert and one timeframe to get them.";
   }
   async function loadGold() {
     if (!state.profile.is_admin && !A.isPro(state.profile)) return;
@@ -175,7 +175,7 @@
     finally { btn.disabled = false; }
   }
   const ticked = (name) => goldBoxes.filter((b) => b.name === name && b.checked).map((b) => b.value);
-  goldForm.addEventListener("submit", (e) => { e.preventDefault(); saveGold($("button", goldForm), { kinds: ticked("kinds"), tfs: ticked("tfs") }); });
+  goldForm.addEventListener("submit", (e) => { e.preventDefault(); saveGold($("button", goldForm), { instruments: ticked("instruments"), kinds: ticked("kinds"), tfs: ticked("tfs") }); });
   $("#goldStart").addEventListener("click", (e) => saveGold(e.currentTarget, { start: true }));
 
   /* ---------- Profile ---------- */

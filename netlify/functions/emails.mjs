@@ -20,7 +20,7 @@
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_KINDS, GOLD_TFS, GOLD_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped } from "../lib/mailing.mjs";
+import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped } from "../lib/mailing.mjs";
 import { announcementEmail, endingEmail, goldEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 
@@ -65,13 +65,14 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Gold alerts by email" box on My profile. Members see it only once the admin sends them these emails. */
+/* The "Alerts by email" box on My profile. Members see it only once the admin sends them these emails. */
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
   if (body.start === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
-    await setGoldChoice(uid, { kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
+    const instruments = Array.isArray(body.instruments) ? body.instruments : INSTRUMENTS;
+    await setGoldChoice(uid, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
   }
   return json(200, await goldChoice(uid));
 }

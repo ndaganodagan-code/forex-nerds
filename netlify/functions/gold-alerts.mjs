@@ -6,10 +6,10 @@
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
 
-   New H4, H1 and M15 alerts are also emailed (admin.html → Emails → Gold alerts), to each
+   New H4, H1 and M15 alerts are also emailed (admin.html → Emails → Alerts by email), to each
    member the kinds and timeframes they chose on My profile (M15 only if they ticked it).
    Saved in signals/gold, which only Nerd Pro members and the admin can read
-   (firestore.rules). gold.html shows it live.
+   (firestore.rules). alerts.html shows it live.
    ===================================================================== */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, serviceAccount } from "../lib/members.mjs";

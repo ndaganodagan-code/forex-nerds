@@ -1,4 +1,5 @@
-/* Forex Nerds — live gold alerts (gold.html) */
+/* Forex Nerds — live alerts (alerts.html). Gold is the only instrument for now */
+.gold__name { font-weight: 700; }
 .gold__state { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: .92rem; color: var(--muted); }
 .gold__state::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .gold__state.is-live { color: var(--text); }

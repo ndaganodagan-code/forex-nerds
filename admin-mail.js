@@ -37,7 +37,7 @@
     run(flip, async () => { state.on = (await ask({ action: "switch", on })).on; paint(); });
   });
 
-  /* ---------- Gold alerts ---------- */
+  /* ---------- Alerts (gold for now) ---------- */
   const goldTo = $("#goldTo"), goldTest = $("#goldTest");
   goldTo.addEventListener("change", () => {
     const to = goldTo.value;

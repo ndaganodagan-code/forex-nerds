@@ -6,7 +6,7 @@
      emails_once/{id}      one per welcome, receipt or reminder
      email_optout/{uid}    members who pressed "Stop these emails"
      gold_optout/{uid}     the same, for gold alerts only
-     gold_choice/{uid}     kinds and tfs: the gold alerts a member chose. Without one: every kind, on H4 and H1
+     gold_choice/{uid}     instruments, kinds and tfs: the alerts a member chose. Without one: every kind, on H4 and H1
    Only the server can read or write these. */
 import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail } from "./email-texts.mjs";
@@ -52,21 +52,22 @@ export const GOLD_TO = ["off", "me", "pro"];
 export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
 export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
 
-/* What members can choose from. Only these timeframes are emailed. M15 is off until a member ticks it */
-export const GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
+/* What members can choose from. Gold is the only instrument watched so far. Only these timeframes are emailed. M15 is off until a member ticks it */
+export const INSTRUMENTS = ["XAUUSD"], GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
 const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf);
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
-const toChoice = (fields) => (fields ? { kinds: texts(fields.kinds), tfs: texts(fields.tfs) } : { kinds: GOLD_KINDS, tfs: MAIN_TFS });
-const wants = (choice, a) => choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf);
+const toChoice = (fields) => (fields ? { instruments: fields.instruments ? texts(fields.instruments) : ["XAUUSD"], kinds: texts(fields.kinds), tfs: texts(fields.tfs) }
+  : { instruments: ["XAUUSD"], kinds: GOLD_KINDS, tfs: MAIN_TFS });
+const wants = (choice, a) => choice.instruments.includes("XAUUSD") && choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf);
 const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
 /* stopped: "all" if they stopped every email, "gold" if only these */
 export async function goldChoice(uid) {
   const [choice, all, gold] = await Promise.all([read(`/gold_choice/${uid}`), read(`/email_optout/${uid}`), read(`/gold_optout/${uid}`)]);
   return { ...toChoice(choice), stopped: all ? "all" : gold ? "gold" : "" };
 }
-export async function setGoldChoice(uid, { kinds, tfs }) {
+export async function setGoldChoice(uid, { instruments, kinds, tfs }) {
   const list = (names) => ({ arrayValue: { values: names.map((n) => ({ stringValue: n })) } });
-  check(await firestore(serviceAccount(), `/gold_choice/${uid}`, { method: "PATCH", body: JSON.stringify({ fields: { kinds: list(kinds), tfs: list(tfs) } }) }), "Saving the member's email choice");
+  check(await firestore(serviceAccount(), `/gold_choice/${uid}`, { method: "PATCH", body: JSON.stringify({ fields: { instruments: list(instruments), kinds: list(kinds), tfs: list(tfs) } }) }), "Saving the member's email choice");
 }
 
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
@@ -94,7 +95,7 @@ async function goldPeople(to, alerts) {
     .map((m) => ({ ...m, choice: toChoice(choices.get(m.uid)) }));
   return {
     people: everyone.map((m) => ({ ...m, alerts: alerts.filter((a) => wants(m.choice, a)) })).filter((m) => m.alerts.length),
-    mainPeople: everyone.filter((m) => m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length
+    mainPeople: everyone.filter((m) => m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length
   };
 }
 /* Emails new gold alerts, once. It never throws, because the alerts are already saved and on the page. */

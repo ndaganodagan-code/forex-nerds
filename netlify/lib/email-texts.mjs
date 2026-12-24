@@ -27,8 +27,8 @@ export const goldEmail = (alerts) => {
     optOut: "gold",
     subject: `Gold: ${names}`,
     title: `Gold (XAU/USD): ${names}`,
-    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`, "You can choose which gold alerts you get on My profile."],
-    button: { text: "See all gold alerts", url: `${SITE}/account.html?next=gold` }
+    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`, "You can choose which alerts you get on My profile."],
+    button: { text: "See all alerts", url: `${SITE}/account.html?next=alerts` }
   };
 };
 

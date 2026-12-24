@@ -74,7 +74,7 @@
             <p class="muted small" id="dEmail"></p>
           </div>
           <div class="dash__actions">
-            <a href="gold.html" class="btn btn--sm btn--ghost" id="dGold" hidden>Gold alerts</a>
+            <a href="alerts.html" class="btn btn--sm btn--ghost" id="dGold" hidden>Alerts</a>
             <a href="admin.html" class="btn btn--sm btn--gold" id="dAdmin" hidden>Admin</a>
             <button class="btn btn--sm btn--ghost" id="dLogout">Log out</button>
           </div>
@@ -101,11 +101,14 @@
           </article>
         </div>
 
-        <!-- Gold alert emails: Nerd Pro members, once the admin sends them these, and the admin -->
+        <!-- Alert emails: Nerd Pro members, once the admin sends them these, and the admin -->
         <article class="mem-card" id="goldCard" hidden>
-          <h2>Gold alerts by email</h2>
+          <h2>Alerts by email</h2>
           <p class="muted small" id="goldText"></p>
           <form class="gold-pick" id="fGold">
+            <fieldset><legend>Which instrument</legend>
+              <label class="check"><input type="checkbox" name="instruments" value="XAUUSD" /><span>Gold (XAU/USD), the only one for now</span></label>
+            </fieldset>
             <fieldset><legend>What to email me about</legend>
               <label class="check"><input type="checkbox" name="kinds" value="CRT" /><span>CRT</span></label>
               <label class="check"><input type="checkbox" name="kinds" value="CHOCH" /><span>Change of character (CHOCH)</span></label>

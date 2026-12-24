@@ -1,4 +1,4 @@
-/* Forex Nerds — live gold alerts page. The alerts come from MetaTrader 5 through /api/gold-alerts. */
+/* Forex Nerds — the alerts page (alerts.html), gold only for now. The alerts come from MetaTrader 5 through /api/gold-alerts. */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -25,10 +25,10 @@
   /* ---------- What the visitor sees ---------- */
   function show(id) { ["vLoading", "vGate", "vGold"].forEach((v) => ($("#" + v).hidden = v !== id)); }
   const GATES = {
-    login: ["Log in to see gold alerts", "Live gold alerts are part of Nerd Pro. Members, log in with the Gmail you joined with. New here? Log in with any Gmail first, then get Nerd Pro.", "Member login", "account.html?next=gold"],
-    free: ["Gold alerts are for Nerd Pro", "Nerd Pro members see CRT, change of character, break of structure and liquidity sweeps on gold the moment a candle closes, on five timeframes.", "Get Nerd Pro", "index.html?pay=1"],
-    error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "gold.html"],
-    off: ["Member accounts are coming soon", "Gold alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
+    login: ["Log in to see alerts", "Live alerts are part of Nerd Pro. Members, log in with the Gmail you joined with. New here? Log in with any Gmail first, then get Nerd Pro.", "Member login", "account.html?next=alerts"],
+    free: ["Alerts are for Nerd Pro", "Nerd Pro members see CRT, change of character, break of structure and liquidity sweeps on gold the moment a candle closes, on five timeframes.", "Get Nerd Pro", "index.html?pay=1"],
+    error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "alerts.html"],
+    off: ["Member accounts are coming soon", "Alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
   };
   function gate(why) {
     if (stop) { stop(); stop = null; }
@@ -132,7 +132,7 @@
     profile = s.profile;
     if (!allowed()) return gate("free");
     step = "alerts";
-    stop = await A.watchGold(onData, (e) => { console.warn("Gold alerts unavailable", e); gate("error"); });
+    stop = await A.watchGold(onData, (e) => { console.warn("Alerts unavailable", e); gate("error"); });
     setInterval(() => { if (data && stop) allowed() ? paintState() : gate("free"); }, 30000);
-  }).catch((e) => { console.warn("Gold alerts unavailable", e); gate("error"); });
+  }).catch((e) => { console.warn("Alerts unavailable", e); gate("error"); });
 })();

@@ -21,10 +21,10 @@ export default async (req) => {
     if (!good || good.length !== key.length || !timingSafeEqual(good, key)) {
       return page(400, "This link doesn't work", "Reply to the email with the word STOP and we'll take you off the list.");
     }
-    if (req.method !== "POST") return page(200, gold ? "Stop gold alert emails?" : "Stop these emails?", gold ? "You'll still see every alert on the website, and still get our other emails." : "You'll stop getting signal alerts, reminders and news. Your membership stays the same, and we'll still send receipts when you pay.", form("stop", "Stop these emails"));
+    if (req.method !== "POST") return page(200, gold ? "Stop alert emails?" : "Stop these emails?", gold ? "You'll still see every alert on the website, and still get our other emails." : "You'll stop getting signal alerts, reminders and news. Your membership stays the same, and we'll still send receipts when you pay.", form("stop", "Stop these emails"));
     const start = new URLSearchParams(await req.text()).get("choice") === "start";
     await setStopped(uid, !start, gold ? "gold" : "");
-    return start ? page(200, "Emails are back on", gold ? "We'll email you the gold alerts you chose on My profile." : "We'll email you about new signals, reminders and news.")
+    return start ? page(200, "Emails are back on", gold ? "We'll email you the alerts you chose on My profile." : "We'll email you about new signals, reminders and news.")
       : page(200, "You won't get these emails any more", "Changed your mind?", form("start", "Turn them back on"));
   } catch (e) {
     console.error("Unsubscribe failed:", e.message);
