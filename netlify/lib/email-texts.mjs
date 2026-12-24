@@ -14,6 +14,23 @@ export const signalEmail = (s) => ({
   button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
 });
 
+/* New H4 and H1 gold alerts, usually one. The prices are included because only Nerd Pro members get this email. */
+const price = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const goldName = (a) => (a.kind === "CHOCH" ? `CHOCH ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
+const goldDetail = (a) => (a.kind === "CHOCH" ? `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
+  : `Swept ${price(a.sweep)}, then closed back inside ${price(a.low)} to ${price(a.high)}. Middle ${price((a.low + a.high) / 2)}.`);
+export const goldEmail = (alerts) => {
+  const names = alerts.map((a) => `${a.tf} ${goldName(a)}`).join(", ");
+  const time = new Date(alerts[0].at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" });
+  return {
+    optOut: "gold",
+    subject: `Gold: ${names}`,
+    title: `Gold (XAU/USD): ${names}`,
+    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`],
+    button: { text: "See all gold alerts", url: `${SITE}/account.html?next=gold` }
+  };
+};
+
 export const welcomeEmail = () => ({
   subject: "Welcome to Forex Nerds",
   title: "Your free membership is ready",

@@ -7,6 +7,8 @@
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
      { action: "switch", on: true }        automatic emails go out from now on
+     { action: "gold", to: "off" | "me" | "pro" }   who gets H4 and H1 gold alerts
+     { action: "gold-test" }               an example gold alert, to the admin only
      { action: "signal", signal: id }      email a posted signal, once
      { action: "announce", to: "pro" | "all", subject, message, id }
                     + test: true           to the admin only
@@ -15,8 +17,8 @@
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
-import { audience, claim, isOn, mailings, person, record, release, sendOnce, setOn } from "../lib/mailing.mjs";
-import { announcementEmail, endingEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
+import { GOLD_TO, audience, claim, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldTo, setOn } from "../lib/mailing.mjs";
+import { announcementEmail, endingEmail, goldEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 
 export const config = { path: "/api/emails", method: "POST" };
@@ -76,8 +78,13 @@ export default async (req) => {
     const ready = !!mailConfig();
 
     if (action === "status") {
-      const [on, sent] = await Promise.all([isOn(), mailings()]);
-      return json(200, { ready, on, sent, email: me.email });
+      const [on, gold, sent] = await Promise.all([isOn(), goldTo(), mailings()]);
+      return json(200, { ready, on, gold, sent, email: me.email });
+    }
+    if (action === "gold") {
+      if (!GOLD_TO.includes(body.to)) return json(400, { error: "Bad request" });
+      await setGoldTo(body.to);
+      return json(200, { gold: body.to });
     }
     if (action === "switch" && body.on !== true) { await setOn(false); return json(200, { on: false }); }
     if (!ready) return json(409, { error: "Add the Gmail details in Vercel first." });
@@ -87,6 +94,11 @@ export default async (req) => {
       let sent = 0, error;
       for (const m of samples()) { const res = await sendMail(m, [me]); sent += res.sent; error ??= res.error; if (!res.sent) break; }
       return error ? json(502, { error: PROBLEM[error] }) : json(200, { sent, email: me.email });
+    }
+    if (action === "gold-test") {
+      const m = goldEmail([{ tf: "H1", kind: "CRT", dir: 1, at: Date.now(), low: 3636.5, high: 3649.6, sweep: 3635.7 }]);
+      const res = await sendMail({ ...m, subject: `Test: ${m.subject}` }, [me]);
+      return res.sent ? json(200, { email: me.email }) : json(502, { error: PROBLEM[res.error] });
     }
     if (action === "announce") return await announce(body, me);
     if (action === "signal") {

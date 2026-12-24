@@ -1,8 +1,11 @@
 /* Forex Nerds — who gets emails, and the record of what was sent.
      settings/email        on: true once the admin has switched emails on
+                           gold: who gets H4 and H1 gold alerts: "off", "me" (the admin, also if not set) or "pro"
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
+     emails_gold/{id}      one per gold alert email
      emails_once/{id}      one per welcome, receipt or reminder
      email_optout/{uid}    members who pressed "Stop these emails"
+     gold_optout/{uid}     the same, for gold alerts only
    Only the server can read or write these. */
 import { firestore, serviceAccount } from "./members.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
@@ -32,12 +35,48 @@ export async function audience(who) {
     .filter((m) => m.email && !stopped.has(m.uid) && (who === "all" || !m.until || Date.parse(m.until) > Date.now()));   // no end date = Pro for good
 }
 
-export async function isOn() {
+async function settings() {
   const res = await firestore(serviceAccount(), "/settings/email");
-  return res.status === 404 ? false : check(res, "Reading email settings").body.fields?.on?.booleanValue === true;
+  return res.status === 404 ? {} : check(res, "Reading email settings").body.fields || {};
 }
-export async function setOn(on) {
-  check(await firestore(serviceAccount(), "/settings/email", { method: "PATCH", body: JSON.stringify({ fields: { on: { booleanValue: on } } }) }), "Saving email settings");
+const saveSetting = async (name, value) =>     // the mask leaves the other settings alone
+  check(await firestore(serviceAccount(), `/settings/email?updateMask.fieldPaths=${name}`, { method: "PATCH", body: JSON.stringify({ fields: { [name]: value } }) }), "Saving email settings");
+export const isOn = async () => (await settings()).on?.booleanValue === true;
+export const setOn = (on) => saveSetting("on", { booleanValue: on });
+
+/* ---------- Gold alerts ---------- */
+export const GOLD_TO = ["off", "me", "pro"];
+export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
+export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
+
+const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
+async function sentToday() {
+  const since = { timestampValue: new Date(Date.now() - 86400000).toISOString() };
+  const lists = await Promise.all(["emails", "emails_gold"].map((collectionId) =>
+    query({ from: [{ collectionId }], where: { fieldFilter: { field: { fieldPath: "created_at" }, op: "GREATER_THAN", value: since } } }, "Reading mailings")));
+  return lists.flat().reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
+}
+/* The admin gets them too when they go to Nerd Pro members */
+async function goldPeople(to) {
+  const [admins, members, out] = await Promise.all([
+    query({ from: [{ collectionId: "profiles" }], where: { fieldFilter: { field: { fieldPath: "is_admin" }, op: "EQUAL", value: { booleanValue: true } } } }, "Reading admins"),
+    to === "pro" ? audience("pro") : [],
+    query({ from: [{ collectionId: "gold_optout" }] }, "Reading stopped gold emails")
+  ]);
+  const stopped = new Set(out.map(idOf)), all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...members];
+  return [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid));
+}
+/* Emails new gold alerts, once. It never throws, because the alerts are already saved and on the page. */
+export async function mailGold(id, content) {
+  try {
+    const to = mailConfig() ? await goldTo() : "off";
+    if (to === "off") return;
+    const [people, used] = await Promise.all([goldPeople(to), sentToday()]);
+    if (!people.length) return;
+    if (used + people.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used} emails already sent in 24 hours, ${people.length} more needed`);
+    if (!(await claim("emails_gold", id))) return;
+    await record(id, await sendMail(content, people), "emails_gold");
+  } catch (e) { console.error(`Gold email ${id} failed:`, e.message); }
 }
 
 /* ---------- The record of each mailing ---------- */
@@ -50,8 +89,8 @@ export async function claim(where, id) {      // false if this one was already e
   return true;
 }
 export async function release(where, id) { check(await firestore(serviceAccount(), `/${where}/${id}`, { method: "DELETE" }), "Clearing the mailing"); }
-export async function record(id, { sent, failed }) {
-  check(await firestore(serviceAccount(), `/emails/${id}?updateMask.fieldPaths=sent&updateMask.fieldPaths=failed`, {
+export async function record(id, { sent, failed }, where = "emails") {
+  check(await firestore(serviceAccount(), `/${where}/${id}?updateMask.fieldPaths=sent&updateMask.fieldPaths=failed`, {
     method: "PATCH", body: JSON.stringify({ fields: { sent: num(sent), failed: num(failed) } })
   }), "Saving the mailing");
 }
@@ -60,8 +99,8 @@ export async function mailings() {     // { id: { sent, failed } }
   return Object.fromEntries(docs.map((d) => [idOf(d), { sent: Number(d.fields.sent.integerValue), failed: Number(d.fields.failed.integerValue) }]));
 }
 
-export async function setStopped(uid, stopped) {
-  check(await firestore(serviceAccount(), `/email_optout/${uid}`, stopped
+export async function setStopped(uid, stopped, list = "") {
+  check(await firestore(serviceAccount(), `/${list === "gold" ? "gold_optout" : "email_optout"}/${uid}`, stopped
     ? { method: "PATCH", body: JSON.stringify({ fields: { at: { timestampValue: new Date().toISOString() } } }) }
     : { method: "DELETE" }), "Saving the member's email choice");
 }

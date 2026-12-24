@@ -15,16 +15,16 @@ const page = (status, title, text, button = "") => new Response(`<!DOCTYPE html>
 const form = (choice, label) => `<form method="post"><input type="hidden" name="choice" value="${choice}"><button>${label}</button></form>`;
 
 export default async (req) => {
-  const q = new URL(req.url).searchParams, uid = q.get("u") || "", key = Buffer.from(q.get("k") || "");
+  const q = new URL(req.url).searchParams, uid = q.get("u") || "", gold = q.get("l") === "gold", key = Buffer.from(q.get("k") || "");
   try {
-    const good = /^[\w-]{1,128}$/.test(uid) && serviceAccount() ? Buffer.from(unsubscribeKey(uid)) : null;
+    const good = /^[\w-]{1,128}$/.test(uid) && serviceAccount() ? Buffer.from(unsubscribeKey(uid, gold ? "gold" : "")) : null;
     if (!good || good.length !== key.length || !timingSafeEqual(good, key)) {
       return page(400, "This link doesn't work", "Reply to the email with the word STOP and we'll take you off the list.");
     }
-    if (req.method !== "POST") return page(200, "Stop these emails?", "You'll stop getting signal alerts, reminders and news. Your membership stays the same, and we'll still send receipts when you pay.", form("stop", "Stop these emails"));
+    if (req.method !== "POST") return page(200, gold ? "Stop gold alert emails?" : "Stop these emails?", gold ? "You'll still see every alert on the website, and still get our other emails." : "You'll stop getting signal alerts, reminders and news. Your membership stays the same, and we'll still send receipts when you pay.", form("stop", "Stop these emails"));
     const start = new URLSearchParams(await req.text()).get("choice") === "start";
-    await setStopped(uid, !start);
-    return start ? page(200, "Emails are back on", "We'll email you about new signals, reminders and news.")
+    await setStopped(uid, !start, gold ? "gold" : "");
+    return start ? page(200, "Emails are back on", gold ? "We'll email you H4 and H1 gold alerts." : "We'll email you about new signals, reminders and news.")
       : page(200, "You won't get these emails any more", "Changed your mind?", form("start", "Turn them back on"));
   } catch (e) {
     console.error("Unsubscribe failed:", e.message);

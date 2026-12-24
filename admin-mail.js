@@ -23,6 +23,8 @@
       : state.on ? "Automatic emails are on."
       : "Automatic emails are off. Send yourself a test, then switch them on.";
     if (state) { flip.textContent = state.on ? "Switch off" : "Switch on"; flip.className = `btn btn--sm ${state.on ? "btn--ghost" : "btn--primary"}`; }
+    $("#goldBar").hidden = !state || !state.ready;
+    if (state) $("#goldTo").value = state.gold;
     document.dispatchEvent(new CustomEvent("fn:mail"));
   }
   async function load() { try { state = await ask({ action: "status" }); } catch (e) { console.warn(e); state = null; } paint(); }
@@ -34,6 +36,18 @@
     if (on && !confirm("Switch on automatic emails? From now on, members get an email for new signals (Nerd Pro only), when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
     run(flip, async () => { state.on = (await ask({ action: "switch", on })).on; paint(); });
   });
+
+  /* ---------- Gold alerts ---------- */
+  const goldTo = $("#goldTo"), goldTest = $("#goldTest");
+  goldTo.addEventListener("change", () => {
+    const to = goldTo.value;
+    if (to === "pro" && !confirm("Email every new H4 and H1 gold alert to all Nerd Pro members from now on? That was about 5 emails a day each when this was set up.")) { goldTo.value = state.gold; return; }
+    run(goldTo, async () => {
+      try { state.gold = (await ask({ action: "gold", to })).gold; toast("Saved ✓"); }
+      finally { goldTo.value = state.gold; }
+    });
+  });
+  goldTest.addEventListener("click", () => run(goldTest, async () => { const r = await ask({ action: "gold-test" }); toast(`Test sent to ${r.email} ✓`); }));
 
   window.FNMail = {
     canSend: (id) => !!(state && state.ready && state.on && !state.sent[id]),

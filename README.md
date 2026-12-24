@@ -20,6 +20,8 @@ The **Activity** tab shows new members, visits by logged-in members, payments an
 
 Under **Write to your members** you can send your own announcement to everyone or only Nerd Pro. This works even while automatic emails are off.
 
+**Gold alerts by email** sends each new H4 and H1 gold alert (not M15, M5 or M1). Choose **Nobody**, **Only me** or **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
+
 Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
 
 ### Setting it up

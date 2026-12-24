@@ -27,17 +27,18 @@ export function mailConfig() {
 }
 
 /* ---------- Unsubscribe links: only the server can make a valid one ---------- */
-export const unsubscribeKey = (uid) =>
-  createHmac("sha256", serviceAccount().private_key).update(`unsubscribe:${uid}`).digest("base64url");
-const unsubscribeUrl = (uid) => `${SITE}/api/unsubscribe?u=${encodeURIComponent(uid)}&k=${unsubscribeKey(uid)}`;
+/* list: "" stops every email with the link, "gold" only the gold alerts */
+export const unsubscribeKey = (uid, list = "") =>
+  createHmac("sha256", serviceAccount().private_key).update(`unsubscribe:${list && `${list}:`}${uid}`).digest("base64url");
+const unsubscribeUrl = (uid, list) => `${SITE}/api/unsubscribe?u=${encodeURIComponent(uid)}${list && `&l=${list}`}&k=${unsubscribeKey(uid, list)}`;
 
 /* ---------- The look of every email ----------
    Plain on purpose: with a logo, coloured header and big button, Gmail put them in Spam. */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* { subject, title, lines: [text], button: { text, url }, optOut } for one member */
+/* { subject, title, lines: [text], button: { text, url }, optOut: true or "gold" } for one member */
 function compose({ subject, title, lines, button, optOut }, to) {
-  const first = (to.name || "").trim().split(/\s+/)[0], hi = first ? `Hi ${first},` : "Hi,", off = optOut ? unsubscribeUrl(to.uid) : null;
+  const first = (to.name || "").trim().split(/\s+/)[0], hi = first ? `Hi ${first},` : "Hi,", off = optOut ? unsubscribeUrl(to.uid, optOut === true ? "" : optOut) : null;
   const why = "You get this email because you're a member of Forex Nerds.";
   const risk = "Trading is risky. Forex Nerds content is education, not financial advice.";
   return {
