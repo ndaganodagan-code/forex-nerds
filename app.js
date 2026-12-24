@@ -302,8 +302,9 @@
     if (profile.is_admin || A.isPro(profile)) pane("upload"); else gate("free");
   }
   autoBtn.addEventListener("click", openAuto);
+  $("#barAnalyse").addEventListener("click", openAuto); // phone bar
   $("#autoClose").addEventListener("click", () => { autoEl.hidden = true; });
-  if (AUTO.enabled === false) autoBtn.hidden = true;
+  if (AUTO.enabled === false) { autoBtn.hidden = true; $("#barAnalyse").remove(); }
 
   /* --- trading style and screenshots --- */
   function clearSlot(s) { if (s.url) URL.revokeObjectURL(s.url); s.file = null; s.url = null; s.view = null; }

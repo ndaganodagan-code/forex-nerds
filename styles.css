@@ -1095,3 +1095,6 @@ iframe, embed, object, video { display: block; }
 @media (max-height: 480px) {
   .chart-card.is-full .chart-card__tip { display: none; }
 }
+
+/* Phone bar: one button fills the row if the chart analysis is switched off */
+.mobile-bar .btn:only-child { grid-column: 1 / -1; }
