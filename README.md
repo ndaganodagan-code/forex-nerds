@@ -33,6 +33,17 @@ Emails are sent from your own Gmail, which allows 500 a day. One mailing stops a
 
 The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedules` in `vercel.json`. In the database, `emails` and `emails_once` record what was sent, `email_optout` lists members who stopped the emails, and `settings` holds the on/off switch. Only the website's server can use them.
 
+## 🥇 Live gold alerts (Nerd Pro)
+`gold.html` shows each CRT and change of character (CHOCH) on gold as it happens, on H4, H1, M15, M5 and M1. Only members with active Nerd Pro and the admin can see it. Members don't need MetaTrader.
+
+**How it works:** MetaTrader 5 runs **ForexNerdsGoldSender** on an XAUUSD chart. It calls `/api/gold-alerts` for each alert and every 5 minutes, and the page updates by itself. If MetaTrader closes or the computer sleeps, the page says "Watcher offline" within about 12 minutes. When it comes back, it adds the H4, H1 and M15 alerts it missed in the last day.
+
+**Setting up the sender:** in MetaTrader 5, open **Tools → Options → Expert Advisors**, tick **Allow WebRequest for listed URL** and add `https://forexnerds.vercel.app`. Then add ForexNerdsGoldSender to one XAUUSD chart. **Algo Trading** can stay off, because it never trades. The bottom left of the chart should say "Website alerts: connected".
+
+⚠ The sender holds a secret key, so never share its file or put it in this folder. To change the key, change it in the sender and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
+
+The link on **My profile** shows only for the admin while this is being tested. To open it to members, change the `dGold` line in `account.js` as its comment says. The alerts are in the database under `signals/gold`: the latest 100, for up to 7 days.
+
 ## Prices
 In `content.js`:
 - `nerdPro` → `amount` (UGX 30,000) and `days` (30): Nerd Pro, with every feature.

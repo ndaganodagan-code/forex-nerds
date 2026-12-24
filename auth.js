@@ -9,7 +9,7 @@
        FNAuth.isPro(p)   → true if the profile has an active Nerd Pro plan
        FNAuth.getToken() → Promise<Firebase ID token, or null if logged out>
        FNAuth.signIn(), signOut(), refresh(), saveProfile(), addModules(),
-       removeModule(), getSignals()
+       removeModule(), getSignals(), watchGold()
        Admin only: listMembers(), setPlan(), listPayments(), saveSignal(), deleteSignal()
    ===================================================================== */
 (function () {
@@ -33,19 +33,19 @@
   }
 
   const configured = !!(cfg.apiKey && cfg.projectId);
-  let auth = null, db = null, AU = null, FS = null;   // filled in once Firebase has loaded
+  let app = null, auth = null, db = null, AU = null, FS = null;   // filled in once Firebase has loaded
 
   async function connect() {
-    const [app, au, fs] = await Promise.all([
+    const [core, au, fs] = await Promise.all([
       import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore-lite.js")
     ]);
-    const a = app.initializeApp(cfg);
+    app = core.initializeApp(cfg);
     AU = au; FS = fs;
-    db = fs.getFirestore(a);
+    db = fs.getFirestore(app);
     /* On the login page, load Google's helper before the button appears. Otherwise a slow connection
        delays the Google window and the browser blocks it. Other pages skip the helper to stay fast. */
     class EagerPopup extends au.browserPopupRedirectResolver { get _shouldInitProactively() { return true; } }
-    auth = au.initializeAuth(a, {
+    auth = au.initializeAuth(app, {
       persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence],
       ...($("#googleBtn") ? { popupRedirectResolver: EagerPopup } : {})
     });
@@ -189,6 +189,15 @@
     async getSignals() {
       const state = await ready;
       return db ? readSignals(state.profile) : null;
+    },
+    /* Live gold alerts, for Nerd Pro members and the admin. Calls onData({ items, seen, quiet }) now and after
+       every change, or onError if they can't be read. Returns a function that stops it. */
+    async watchGold(onData, onError) {
+      await ready;
+      const live = await import(SDK + "firebase-firestore.js");   // the full database code, needed only for live updates
+      const ldb = live.getFirestore(app);
+      if (cfg.emulators) live.connectFirestoreEmulator(ldb, "127.0.0.1", cfg.emulators.firestore);
+      return live.onSnapshot(live.doc(ldb, "signals", "gold"), (snap) => onData({ items: [], seen: 0, quiet: 0, ...snap.data() }), onError);
     },
     /* Admin only (the database rules refuse everyone else) */
     async listMembers() {

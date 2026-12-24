@@ -62,8 +62,9 @@
     let next = null;
     try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
     if (next) return void location.replace(`index.html?pay=1&signal=${encodeURIComponent(next)}`);
-    // They came from a signal email: take them to the signals
-    if (new URLSearchParams(location.search).get("next") === "setups") return void location.replace("index.html#setups");
+    // They came from a signal email or the gold alerts page: take them back there
+    const back = { setups: "index.html#setups", gold: "gold.html" }[new URLSearchParams(location.search).get("next")];
+    if (back) return void location.replace(back);
     paintDashboard();
     show("vDash");
     syncProgress();
@@ -75,6 +76,7 @@
     $("#dName").textContent = first || "trader";
     $("#dEmail").textContent = user.email;
     $("#dAdmin").hidden = !profile.is_admin;
+    $("#dGold").hidden = !profile.is_admin;   // while it's being tested. For members too: !(profile.is_admin || A.isPro(profile))
     $("#memberSince").textContent = profile.created_at ? "Member since " + A.fmtDate(profile.created_at) : "";
     const pf = $("#fProfile"); pf.full_name.value = profile.full_name || ""; pf.country.value = profile.country || "";
 

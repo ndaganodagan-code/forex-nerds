@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live gold alerts — Forex Nerds by Notoriety</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#050607" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="members.css" />
+  <link rel="stylesheet" href="gold.css" />
+</head>
+<body class="mem-body">
+
+  <header class="nav" id="top">
+    <div class="wrap nav__inner">
+      <a href="index.html" class="brand" aria-label="Forex Nerds home">
+        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <span class="brand__text">Forex Nerds<small>Members</small></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html#markets">Markets</a>
+        <a href="index.html#setups">Setups</a>
+        <a href="academy.html">Academy</a>
+        <a href="index.html#membership">Membership</a>
+      </nav>
+      <div class="nav__right">
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mem">
+    <div class="wrap mem__wrap">
+
+      <!-- Loading -->
+      <div class="mem-loading" id="vLoading"><span class="spin"></span></div>
+
+      <!-- Not logged in, not Nerd Pro, or no connection -->
+      <section class="mem-card mem-card--narrow mem-center" id="vGate" hidden>
+        <h1 id="gateTitle"></h1>
+        <p class="muted" id="gateText"></p>
+        <a class="btn btn--gold btn--block" id="gateBtn" href="account.html?next=gold"></a>
+      </section>
+
+      <!-- The alerts -->
+      <section class="dash gold" id="vGold" hidden>
+        <div class="dash__top">
+          <div>
+            <p class="eyebrow">Nerd Pro</p>
+            <h1>Live gold alerts</h1>
+            <p class="gold__state" id="goldState" role="status"></p>
+          </div>
+          <div class="dash__actions">
+            <button class="btn btn--sm btn--ghost" id="goldSound" type="button" aria-pressed="false">Turn sound on</button>
+            <a class="btn btn--sm btn--ghost" href="index.html?chart=XAUUSD&amp;tf=H1">Open gold chart</a>
+          </div>
+        </div>
+
+        <div class="seg gold__tfs" id="goldTfs" role="group" aria-label="Timeframe">
+          <button class="seg__btn is-on" data-tf="" aria-pressed="true">All</button>
+          <button class="seg__btn" data-tf="H4" aria-pressed="false">H4</button>
+          <button class="seg__btn" data-tf="H1" aria-pressed="false">H1</button>
+          <button class="seg__btn" data-tf="M15" aria-pressed="false">M15</button>
+          <button class="seg__btn" data-tf="M5" aria-pressed="false">M5</button>
+          <button class="seg__btn" data-tf="M1" aria-pressed="false">M1</button>
+        </div>
+
+        <ol class="gold__list" id="goldList" aria-live="polite"></ol>
+
+        <p class="muted small">Alerts come when a candle closes, on XAU/USD. M5 and M1 alerts show only when they agree with an active H4 or H1 CRT. Prices can differ a little from your broker's, and times are in your own time zone. New to these? <a href="academy.html#m7">CHOCH</a> and <a href="academy.html#m8">CRT</a> are explained in the Academy.</p>
+        <p class="muted small">These are chart patterns for learning, not trade signals or financial advice.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="content.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="gold.js"></script>
+</body>
+</html>

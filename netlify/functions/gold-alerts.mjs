@@ -1,0 +1,84 @@
+/* =====================================================================
+   FOREX NERDS — LIVE GOLD ALERTS, RECEIVING SIDE
+   ---------------------------------------------------------------------
+   POST /api/gold-alerts, only by the MetaTrader 5 sender (ForexNerdsGoldSender):
+     { quiet: seconds since gold's price last moved, alerts: [...] }
+   It calls every 5 minutes even without alerts, so the page can tell
+   members whether the watcher is running.
+
+   Saved in signals/gold, which only Nerd Pro members and the admin can read
+   (firestore.rules). gold.html shows it live.
+   ===================================================================== */
+import { createHash, timingSafeEqual } from "node:crypto";
+import { firestore, serviceAccount } from "../lib/members.mjs";
+import { json } from "../lib/signals.mjs";
+
+export const config = { path: "/api/gold-alerts", method: "POST" };
+
+/* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
+const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
+const KEEP = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
+const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4"];
+const PRICES = { CHOCH: ["level"], CRT: ["low", "high", "sweep"] };
+
+const allowed = (req) => timingSafeEqual(
+  createHash("sha256").update(req.headers.get("x-gold-key") || "").digest(), Buffer.from(KEY_SHA256, "hex"));
+
+/* One alert exactly as we store it, or null if anything about it is wrong */
+function clean(a, now) {
+  const names = PRICES[a?.kind], at = Number(a?.at) * 1000;
+  if (!names || !Object.hasOwn(PRICES, a.kind) || !TIMEFRAMES.includes(a.tf) || ![1, -1].includes(a.dir)) return null;
+  if (!Number.isInteger(at) || at > now + NEWEST_MS || at < now - OLDEST_MS) return null;
+  if (!names.every((n) => Number.isFinite(a[n]) && a[n] > 0 && a[n] < 1e6)) return null;
+  return { id: `${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...Object.fromEntries(names.map((n) => [n, a[n]])) };
+}
+
+/* ---------- Database format ---------- */
+const pack = (v) => (typeof v === "string" ? { stringValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v });
+const packItem = (o) => ({ mapValue: { fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, pack(v)])) } });
+const field = (item, k) => { const v = item.mapValue?.fields?.[k] || {}; return v.stringValue ?? Number(v.integerValue ?? v.doubleValue); };
+
+async function save(alerts, quiet, now) {
+  const sa = serviceAccount();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const doc = await firestore(sa, "/signals/gold");
+    if (!doc.ok && doc.status !== 404) throw new Error(`Reading alerts: ${doc.message || doc.status}`);
+    const old = doc.body.fields?.items?.arrayValue?.values || [], known = new Set(old.map((i) => field(i, "id")));
+    const fresh = alerts.filter((a) => !known.has(a.id) && known.add(a.id));
+    const items = [...fresh.map(packItem), ...old]
+      .filter((i) => field(i, "at") > now - KEEP_MS)
+      .sort((a, b) => field(b, "at") - field(a, "at")).slice(0, KEEP);
+    const res = await firestore(sa, ":commit", {
+      method: "POST",
+      body: JSON.stringify({ writes: [{
+        update: {
+          name: `projects/${sa.project_id}/databases/(default)/documents/signals/gold`,
+          fields: { items: { arrayValue: { values: items } }, seen: pack(now), quiet: pack(quiet) }
+        },
+        currentDocument: doc.ok ? { updateTime: doc.body.updateTime } : { exists: false }
+      }] })
+    });
+    if (res.ok) return fresh.length;
+    // Someone else saved at the same moment: look again
+    if (!["ALREADY_EXISTS", "FAILED_PRECONDITION", "ABORTED"].includes(res.error)) throw new Error(`Saving alerts: ${res.message || res.status}`);
+  }
+  throw new Error("Saving alerts: too many attempts");
+}
+
+export default async (req) => {
+  if (req.method !== "POST") return json(405, { error: "Use POST" });
+  if (!allowed(req)) return json(401, { error: "Wrong key" });
+  let body;
+  try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
+  if (!Array.isArray(body?.alerts) || body.alerts.length > KEEP) return json(400, { error: "Bad request" });
+  try {
+    if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
+    const now = Date.now(), good = body.alerts.map((a) => clean(a, now)).filter(Boolean);
+    if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
+    const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
+    return json(200, { saved: await save(good, quiet, now) });
+  } catch (e) {
+    console.error("Gold alerts failed:", e.message);
+    return json(502, { error: "Not saved. Try again." });
+  }
+};

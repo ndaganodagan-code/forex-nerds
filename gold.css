@@ -1,0 +1,24 @@
+/* Forex Nerds — live gold alerts (gold.html) */
+.gold__state { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: .92rem; color: var(--muted); }
+.gold__state::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.gold__state.is-live { color: var(--text); }
+.gold__state.is-live::before { background: var(--green); }
+.gold__state.is-off::before { background: var(--red); }
+.gold__tfs { align-self: flex-start; max-width: 100%; }
+.gold__list { display: grid; }
+.gold__day { padding: 18px 0 8px; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.gold__row { display: grid; grid-template-columns: 58px 48px 1fr; gap: 4px 14px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); }
+.gold__time, .gold__tf { font: 500 .88rem var(--mono); }
+.gold__time { color: var(--muted); }
+.gold__what { font-weight: 700; }
+.gold__what.is-up { color: var(--green); }
+.gold__what.is-down { color: var(--red); }
+.gold__more { grid-column: 3; color: var(--muted); font-size: .9rem; }
+.gold__row.is-new { animation: goldnew 6s ease-out; }
+.gold__empty { padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); }
+@keyframes goldnew { from { background: var(--green-soft); } to { background: transparent; } }
+@media (max-width: 480px) {
+  .gold__row { grid-template-columns: 50px 40px 1fr; gap: 4px 10px; }
+  .gold__tfs .seg__btn { padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .gold__row.is-new { animation: none; } }
