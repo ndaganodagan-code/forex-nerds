@@ -10,7 +10,7 @@
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
      { action: "switch", on: true }        automatic emails go out from now on
-     { action: "gold", to: "off" | "me" | "pro" }   who gets H4 and H1 gold alerts
+     { action: "gold", to: "off" | "me" | "pro" }   who gets gold alerts
      { action: "gold-test" }               an example gold alert, to the admin only
      { action: "signal", signal: id }      email a posted signal, once
      { action: "announce", to: "pro" | "all", subject, message, id }

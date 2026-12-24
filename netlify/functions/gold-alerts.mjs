@@ -6,14 +6,14 @@
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
 
-   New H4 and H1 alerts are also emailed (admin.html → Emails → Gold alerts), to each
-   member the kinds they chose on My profile.
+   New H4, H1 and M15 alerts are also emailed (admin.html → Emails → Gold alerts), to each
+   member the kinds and timeframes they chose on My profile (M15 only if they ticked it).
    Saved in signals/gold, which only Nerd Pro members and the admin can read
    (firestore.rules). gold.html shows it live.
    ===================================================================== */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, serviceAccount } from "../lib/members.mjs";
-import { mailGold } from "../lib/mailing.mjs";
+import { GOLD_TFS, mailGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
 
 export const config = { path: "/api/gold-alerts", method: "POST" };
@@ -21,7 +21,7 @@ export const config = { path: "/api/gold-alerts", method: "POST" };
 /* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
 const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
 const KEEP = 250, MAX_SENT = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
-const EMAIL = ["H4", "H1"], EMAIL_MS = 15 * 60000;   // older ones are catch-up after a break, so they are not emailed
+const EMAIL_MS = 15 * 60000;   // older ones are catch-up after a break, so they are not emailed
 const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4"];
 const PRICES = { CHOCH: ["level"], BOS: ["level"], SWEEP: ["level", "sweep"], CRT: ["low", "high", "sweep"] };
 
@@ -87,7 +87,7 @@ export default async (req) => {
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
     const fresh = await save(good, quiet, now);
-    const mail = fresh.filter((a) => EMAIL.includes(a.tf) && now - a.at < EMAIL_MS);
+    const mail = fresh.filter((a) => GOLD_TFS.includes(a.tf) && now - a.at < EMAIL_MS);
     if (mail.length) await afterwards(mailGold(`gold-${mail.map((a) => a.id).join("_")}`, mail));
     return json(200, { saved: fresh.length });
   } catch (e) {

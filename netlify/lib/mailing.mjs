@@ -1,12 +1,12 @@
 /* Forex Nerds — who gets emails, and the record of what was sent.
      settings/email        on: true once the admin has switched emails on
-                           gold: who gets H4 and H1 gold alerts: "off", "me" (the admin, also if not set) or "pro"
+                           gold: who gets gold alerts: "off", "me" (the admin, also if not set) or "pro"
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
      emails_gold/{id}      one per gold alert email
      emails_once/{id}      one per welcome, receipt or reminder
      email_optout/{uid}    members who pressed "Stop these emails"
      gold_optout/{uid}     the same, for gold alerts only
-     gold_choice/{uid}     kinds and tfs: the gold alerts a member chose. Nobody's choice = all of them
+     gold_choice/{uid}     kinds and tfs: the gold alerts a member chose. Without one: every kind, on H4 and H1
    Only the server can read or write these. */
 import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail } from "./email-texts.mjs";
@@ -52,10 +52,11 @@ export const GOLD_TO = ["off", "me", "pro"];
 export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
 export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
 
-/* What members can choose from. Only these timeframes are emailed */
-export const GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1"];
+/* What members can choose from. Only these timeframes are emailed. M15 is off until a member ticks it */
+export const GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
+const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf);
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
-const toChoice = (fields) => (fields ? { kinds: texts(fields.kinds), tfs: texts(fields.tfs) } : { kinds: GOLD_KINDS, tfs: GOLD_TFS });
+const toChoice = (fields) => (fields ? { kinds: texts(fields.kinds), tfs: texts(fields.tfs) } : { kinds: GOLD_KINDS, tfs: MAIN_TFS });
 const wants = (choice, a) => choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf);
 const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
 /* stopped: "all" if they stopped every email, "gold" if only these */
@@ -69,13 +70,17 @@ export async function setGoldChoice(uid, { kinds, tfs }) {
 }
 
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
+const MAIN_DAY = 15;       // the most H4 and H1 emails one person gets in a day. M15 emails never use up this room
+/* Emails sent in the last 24 hours. main: those for H4 and H1 gold alerts */
 async function sentToday() {
   const since = { timestampValue: new Date(Date.now() - 86400000).toISOString() };
   const lists = await Promise.all(["emails", "emails_gold"].map((collectionId) =>
     query({ from: [{ collectionId }], where: { fieldFilter: { field: { fieldPath: "created_at" }, op: "GREATER_THAN", value: since } } }, "Reading mailings")));
-  return lists.flat().reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
+  const count = (docs) => docs.reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
+  return { all: count(lists.flat()), main: count(lists[1].filter((d) => /(^gold-|_)H[41]-/.test(idOf(d)))) };
 }
-/* Each person with the alerts they chose. The admin gets them too when they go to Nerd Pro members */
+/* people: each person with the alerts they chose. The admin gets them too when they go to Nerd Pro members.
+   mainPeople: how many get H4 or H1 emails */
 async function goldPeople(to, alerts) {
   const [admins, members, out, chosen] = await Promise.all([
     query({ from: [{ collectionId: "profiles" }], where: { fieldFilter: { field: { fieldPath: "is_admin" }, op: "EQUAL", value: { booleanValue: true } } } }, "Reading admins"),
@@ -85,17 +90,26 @@ async function goldPeople(to, alerts) {
   ]);
   const choices = new Map(chosen.map((d) => [idOf(d), d.fields]));
   const stopped = new Set(out.map(idOf)), all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...members];
-  return [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid))
-    .map((m) => ({ ...m, alerts: alerts.filter((a) => wants(toChoice(choices.get(m.uid)), a)) })).filter((m) => m.alerts.length);
+  const everyone = [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid))
+    .map((m) => ({ ...m, choice: toChoice(choices.get(m.uid)) }));
+  return {
+    people: everyone.map((m) => ({ ...m, alerts: alerts.filter((a) => wants(m.choice, a)) })).filter((m) => m.alerts.length),
+    mainPeople: everyone.filter((m) => m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length
+  };
 }
 /* Emails new gold alerts, once. It never throws, because the alerts are already saved and on the page. */
 export async function mailGold(id, alerts) {
   try {
     const to = mailConfig() ? await goldTo() : "off";
     if (to === "off") return;
-    const [people, used] = await Promise.all([goldPeople(to, alerts), sentToday()]);
+    const [{ people: all, mainPeople }, used] = await Promise.all([goldPeople(to, alerts), sentToday()]);
+    const main = all.filter((m) => m.alerts.some(isMain)), extra = all.filter((m) => !m.alerts.some(isMain));
+    if (main.length && used.all + main.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used.all} emails already sent in 24 hours, ${main.length} more needed`);
+    // M15 emails go out only if a full day of H4 and H1 emails would still fit
+    const room = GOLD_DAY - used.all - Math.max(main.length, mainPeople * MAIN_DAY - used.main);
+    const people = extra.length <= room ? all : main;
+    if (extra.length > room) console.warn(`M15 emails skipped: ${used.all} emails already sent in 24 hours, room is kept for H4 and H1`);
     if (!people.length) return;
-    if (used + people.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used} emails already sent in 24 hours, ${people.length} more needed`);
     if (!(await claim("emails_gold", id))) return;
     await record(id, await sendMail((p) => goldEmail(p.alerts), people), "emails_gold");
   } catch (e) { console.error(`Gold email ${id} failed:`, e.message); }

@@ -20,7 +20,7 @@ The **Activity** tab shows new members, visits by logged-in members, payments an
 
 Under **Write to your members** you can send your own announcement to everyone or only Nerd Pro. This works even while automatic emails are off.
 
-**Gold alerts by email** sends each new H4 and H1 gold alert (not M15, M5 or M1). Choose **Nobody**, **Only me** or **Nerd Pro members**. Each member chooses which kinds and timeframes they get on **My profile**. They see that box only once you choose **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
+**Gold alerts by email** sends each new H4 and H1 gold alert, and M15 to members who tick it on **My profile** (about 20 more emails a day). M5 and M1 are never emailed. Choose **Nobody**, **Only me** or **Nerd Pro members**. Each member chooses which kinds and timeframes they get on **My profile**. They see that box only once you choose **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. M15 emails pause sooner, so there is always room for a full day of H4 and H1 emails. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
 
 Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
 
@@ -44,7 +44,7 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 ⚠ The secret key is in `ForexNerdsGoldKey.mq5`, next to the sender in MetaTrader's `MQL5\Experts` folder. Never delete or share that file, or put it in this folder. To change the key, change it there, compile the sender again, and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
 
-The link on **My profile** shows only for the admin while this is being tested. To open it to members, change the `dGold` line in `account.js` as its comment says. The alerts are in the database under `signals/gold`: the latest 250, for up to 7 days.
+Members reach it from the home page, the phone bar and **My profile**. The alerts are in the database under `signals/gold`: the latest 250, for up to 7 days.
 
 ## Prices
 In `content.js`:
