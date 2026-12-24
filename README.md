@@ -20,7 +20,7 @@ The **Activity** tab shows new members, visits by logged-in members, payments an
 
 Under **Write to your members** you can send your own announcement to everyone or only Nerd Pro. This works even while automatic emails are off.
 
-**Gold alerts by email** sends each new H4 and H1 gold alert (not M15, M5 or M1). Choose **Nobody**, **Only me** or **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
+**Gold alerts by email** sends each new H4 and H1 gold alert (not M15, M5 or M1). Choose **Nobody**, **Only me** or **Nerd Pro members**. Each member chooses which kinds and timeframes they get on **My profile**. They see that box only once you choose **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
 
 Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
 
@@ -33,10 +33,10 @@ Emails are sent from your own Gmail, which allows 500 a day. One mailing stops a
 
 ⚠ The app password opens that whole mailbox. It goes only in Vercel, never in this folder or a chat. Changing the Gmail password cancels it, and you then need a new one.
 
-The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedules` in `vercel.json`. In the database, `emails` and `emails_once` record what was sent, `email_optout` lists members who stopped the emails, and `settings` holds the on/off switch. Only the website's server can use them.
+The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedules` in `vercel.json`. In the database, `emails` and `emails_once` record what was sent, `email_optout` lists members who stopped the emails, `gold_choice` holds which gold alerts each member chose, and `settings` holds the on/off switch. Only the website's server can use them.
 
 ## 🥇 Live gold alerts (Nerd Pro)
-`gold.html` shows each CRT and change of character (CHOCH) on gold as it happens, on H4, H1, M15, M5 and M1. Only members with active Nerd Pro and the admin can see it. Members don't need MetaTrader.
+`gold.html` shows each CRT, change of character (CHOCH), break of structure (BOS) and liquidity sweep on gold as it happens, on H4, H1, M15, M5 and M1. Only members with active Nerd Pro and the admin can see it. Members don't need MetaTrader.
 
 **How it works:** MetaTrader 5 runs **ForexNerdsGoldSender** on an XAUUSD chart. It calls `/api/gold-alerts` for each alert and every 5 minutes, and the page updates by itself. If MetaTrader closes or the computer sleeps, the page says "Watcher offline" within about 12 minutes. When it comes back, it adds the H4, H1 and M15 alerts it missed in the last day.
 
@@ -44,7 +44,7 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 ⚠ The sender holds a secret key, so never share its file or put it in this folder. To change the key, change it in the sender and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
 
-The link on **My profile** shows only for the admin while this is being tested. To open it to members, change the `dGold` line in `account.js` as its comment says. The alerts are in the database under `signals/gold`: the latest 100, for up to 7 days.
+The link on **My profile** shows only for the admin while this is being tested. To open it to members, change the `dGold` line in `account.js` as its comment says. The alerts are in the database under `signals/gold`: the latest 250, for up to 7 days.
 
 ## Prices
 In `content.js`:

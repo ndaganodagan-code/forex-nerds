@@ -3,6 +3,9 @@
    ---------------------------------------------------------------------
    POST /api/emails, by any logged-in member:
      { action: "welcome" }                 once, right after they join
+     { action: "gold-choice" }             which gold alerts they are emailed about (Nerd Pro and the admin)
+                    + kinds, tfs           saves a new choice
+                    + start: true          turns emails they stopped back on
    By the admin only:
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
@@ -17,7 +20,7 @@
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_TO, audience, claim, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldTo, setOn } from "../lib/mailing.mjs";
+import { GOLD_KINDS, GOLD_TFS, GOLD_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped } from "../lib/mailing.mjs";
 import { announcementEmail, endingEmail, goldEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 
@@ -62,6 +65,17 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
+/* The "Gold alerts by email" box on My profile. Members see it only once the admin sends them these emails. */
+async function choose(uid, me, body) {
+  if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
+  if (body.start === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
+  if (body.kinds !== undefined || body.tfs !== undefined) {
+    if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
+    await setGoldChoice(uid, { kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
+  }
+  return json(200, await goldChoice(uid));
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST" });
   let body;
@@ -74,6 +88,7 @@ export default async (req) => {
       if (me && Date.now() - Date.parse(me.joined) < 3600000) await sendOnce(`welcome-${uid}`, welcomeEmail(), me);
       return json(200, { ok: true });
     }
+    if (action === "gold-choice") return await choose(uid, me, body);
     if (!me?.admin) return json(403, { error: "Admins only" });
     const ready = !!mailConfig();
 

@@ -16,8 +16,9 @@ export const signalEmail = (s) => ({
 
 /* New H4 and H1 gold alerts, usually one. The prices are included because only Nerd Pro members get this email. */
 const price = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const goldName = (a) => (a.kind === "CHOCH" ? `CHOCH ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
-const goldDetail = (a) => (a.kind === "CHOCH" ? `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
+const goldName = (a) => (a.kind === "SWEEP" ? `sweep of a ${a.dir > 0 ? "low" : "high"}` : a.kind !== "CRT" ? `${a.kind} ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
+const goldDetail = (a) => (a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
+  : a.kind !== "CRT" ? `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
   : `Swept ${price(a.sweep)}, then closed back inside ${price(a.low)} to ${price(a.high)}. Middle ${price((a.low + a.high) / 2)}.`);
 export const goldEmail = (alerts) => {
   const names = alerts.map((a) => `${a.tf} ${goldName(a)}`).join(", ");
@@ -26,7 +27,7 @@ export const goldEmail = (alerts) => {
     optOut: "gold",
     subject: `Gold: ${names}`,
     title: `Gold (XAU/USD): ${names}`,
-    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`],
+    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`, "You can choose which gold alerts you get on My profile."],
     button: { text: "See all gold alerts", url: `${SITE}/account.html?next=gold` }
   };
 };

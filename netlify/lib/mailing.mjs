@@ -6,8 +6,10 @@
      emails_once/{id}      one per welcome, receipt or reminder
      email_optout/{uid}    members who pressed "Stop these emails"
      gold_optout/{uid}     the same, for gold alerts only
+     gold_choice/{uid}     kinds and tfs: the gold alerts a member chose. Nobody's choice = all of them
    Only the server can read or write these. */
 import { firestore, serviceAccount } from "./members.mjs";
+import { goldEmail } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
@@ -21,7 +23,8 @@ export async function person(uid) {
   const res = await firestore(serviceAccount(), `/profiles/${uid}`);
   if (res.status === 404) return null;
   const f = check(res, "Reading member").body.fields || {};
-  return { uid, email: f.email?.stringValue || "", name: f.full_name?.stringValue || "", admin: f.is_admin?.booleanValue === true, joined: f.created_at?.timestampValue };
+  return { uid, email: f.email?.stringValue || "", name: f.full_name?.stringValue || "", admin: f.is_admin?.booleanValue === true, joined: f.created_at?.timestampValue,
+    pro: f.plan?.stringValue === "pro" && (!f.pro_until?.timestampValue || Date.parse(f.pro_until.timestampValue) > Date.now()) };
 }
 
 /* "pro": everyone with active Nerd Pro. "all": every member. Never anyone who stopped the emails. */
@@ -49,6 +52,22 @@ export const GOLD_TO = ["off", "me", "pro"];
 export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
 export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
 
+/* What members can choose from. Only these timeframes are emailed */
+export const GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1"];
+const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
+const toChoice = (fields) => (fields ? { kinds: texts(fields.kinds), tfs: texts(fields.tfs) } : { kinds: GOLD_KINDS, tfs: GOLD_TFS });
+const wants = (choice, a) => choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf);
+const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
+/* stopped: "all" if they stopped every email, "gold" if only these */
+export async function goldChoice(uid) {
+  const [choice, all, gold] = await Promise.all([read(`/gold_choice/${uid}`), read(`/email_optout/${uid}`), read(`/gold_optout/${uid}`)]);
+  return { ...toChoice(choice), stopped: all ? "all" : gold ? "gold" : "" };
+}
+export async function setGoldChoice(uid, { kinds, tfs }) {
+  const list = (names) => ({ arrayValue: { values: names.map((n) => ({ stringValue: n })) } });
+  check(await firestore(serviceAccount(), `/gold_choice/${uid}`, { method: "PATCH", body: JSON.stringify({ fields: { kinds: list(kinds), tfs: list(tfs) } }) }), "Saving the member's email choice");
+}
+
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
 async function sentToday() {
   const since = { timestampValue: new Date(Date.now() - 86400000).toISOString() };
@@ -56,26 +75,29 @@ async function sentToday() {
     query({ from: [{ collectionId }], where: { fieldFilter: { field: { fieldPath: "created_at" }, op: "GREATER_THAN", value: since } } }, "Reading mailings")));
   return lists.flat().reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
 }
-/* The admin gets them too when they go to Nerd Pro members */
-async function goldPeople(to) {
-  const [admins, members, out] = await Promise.all([
+/* Each person with the alerts they chose. The admin gets them too when they go to Nerd Pro members */
+async function goldPeople(to, alerts) {
+  const [admins, members, out, chosen] = await Promise.all([
     query({ from: [{ collectionId: "profiles" }], where: { fieldFilter: { field: { fieldPath: "is_admin" }, op: "EQUAL", value: { booleanValue: true } } } }, "Reading admins"),
     to === "pro" ? audience("pro") : [],
-    query({ from: [{ collectionId: "gold_optout" }] }, "Reading stopped gold emails")
+    query({ from: [{ collectionId: "gold_optout" }] }, "Reading stopped gold emails"),
+    query({ from: [{ collectionId: "gold_choice" }] }, "Reading gold choices")
   ]);
+  const choices = new Map(chosen.map((d) => [idOf(d), d.fields]));
   const stopped = new Set(out.map(idOf)), all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...members];
-  return [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid));
+  return [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid))
+    .map((m) => ({ ...m, alerts: alerts.filter((a) => wants(toChoice(choices.get(m.uid)), a)) })).filter((m) => m.alerts.length);
 }
 /* Emails new gold alerts, once. It never throws, because the alerts are already saved and on the page. */
-export async function mailGold(id, content) {
+export async function mailGold(id, alerts) {
   try {
     const to = mailConfig() ? await goldTo() : "off";
     if (to === "off") return;
-    const [people, used] = await Promise.all([goldPeople(to), sentToday()]);
+    const [people, used] = await Promise.all([goldPeople(to, alerts), sentToday()]);
     if (!people.length) return;
     if (used + people.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used} emails already sent in 24 hours, ${people.length} more needed`);
     if (!(await claim("emails_gold", id))) return;
-    await record(id, await sendMail(content, people), "emails_gold");
+    await record(id, await sendMail((p) => goldEmail(p.alerts), people), "emails_gold");
   } catch (e) { console.error(`Gold email ${id} failed:`, e.message); }
 }
 

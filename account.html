@@ -101,6 +101,26 @@
           </article>
         </div>
 
+        <!-- Gold alert emails: Nerd Pro members, once the admin sends them these, and the admin -->
+        <article class="mem-card" id="goldCard" hidden>
+          <h2>Gold alerts by email</h2>
+          <p class="muted small" id="goldText"></p>
+          <form class="gold-pick" id="fGold">
+            <fieldset><legend>What to email me about</legend>
+              <label class="check"><input type="checkbox" name="kinds" value="CRT" /><span>CRT</span></label>
+              <label class="check"><input type="checkbox" name="kinds" value="CHOCH" /><span>Change of character (CHOCH)</span></label>
+              <label class="check"><input type="checkbox" name="kinds" value="BOS" /><span>Break of structure (BOS)</span></label>
+              <label class="check"><input type="checkbox" name="kinds" value="SWEEP" /><span>Liquidity sweeps</span></label>
+            </fieldset>
+            <fieldset><legend>On which timeframes</legend>
+              <label class="check"><input type="checkbox" name="tfs" value="H4" /><span>H4</span></label>
+              <label class="check"><input type="checkbox" name="tfs" value="H1" /><span>H1</span></label>
+            </fieldset>
+            <button class="btn btn--ghost" type="submit">Save</button>
+          </form>
+          <button class="btn btn--ghost" id="goldStart" type="button" hidden>Turn emails back on</button>
+        </article>
+
         <!-- Profile -->
         <article class="mem-card">
           <h2>Profile</h2>

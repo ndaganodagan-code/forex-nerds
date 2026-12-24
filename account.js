@@ -68,6 +68,7 @@
     paintDashboard();
     show("vDash");
     syncProgress();
+    loadGold();
   }
 
   function paintDashboard() {
@@ -142,6 +143,40 @@
     c.href = next ? "academy.html#" + next.id : "academy.html";
     c.textContent = next ? `Continue: ${next.title} →` : "Review the Academy →";
   }
+
+  /* ---------- Gold alerts by email ---------- */
+  const goldForm = $("#fGold"), goldBoxes = $$("input", goldForm);
+  async function askGold(changes) {
+    const res = await fetch("/api/emails", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await A.getToken()}` },
+      body: JSON.stringify({ action: "gold-choice", ...changes })
+    });
+    if (!res.ok) throw new Error(`Gold emails: ${res.status}`);
+    paintGold(await res.json());
+  }
+  function paintGold(c) {
+    $("#goldCard").hidden = !!c.hidden;
+    if (c.hidden) return;
+    goldBoxes.forEach((b) => (b.checked = c[b.name].includes(b.value)));
+    goldForm.hidden = !!c.stopped; $("#goldStart").hidden = !c.stopped;
+    $("#goldText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get gold alerts, signals or reminders."
+      : c.stopped ? "You stopped gold alert emails."
+      : c.kinds.length && c.tfs.length ? "We email you when one of these forms on gold and the candle closes."
+      : "You don't get any gold alert emails. Tick at least one alert and one timeframe to get them.";
+  }
+  async function loadGold() {
+    if (!state.profile.is_admin && !A.isPro(state.profile)) return;
+    try { await askGold(); } catch (e) { console.warn("Gold email choices unavailable", e); }
+  }
+  async function saveGold(btn, changes) {
+    btn.disabled = true;
+    try { await askGold(changes); toast("Saved ✓"); }
+    catch (e) { console.warn(e); toast("Couldn't save. Please try again."); }
+    finally { btn.disabled = false; }
+  }
+  const ticked = (name) => goldBoxes.filter((b) => b.name === name && b.checked).map((b) => b.value);
+  goldForm.addEventListener("submit", (e) => { e.preventDefault(); saveGold($("button", goldForm), { kinds: ticked("kinds"), tfs: ticked("tfs") }); });
+  $("#goldStart").addEventListener("click", (e) => saveGold(e.currentTarget, { start: true }));
 
   /* ---------- Profile ---------- */
   $("#fProfile").addEventListener("submit", async (e) => {

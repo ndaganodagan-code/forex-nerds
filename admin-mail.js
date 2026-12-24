@@ -41,7 +41,7 @@
   const goldTo = $("#goldTo"), goldTest = $("#goldTest");
   goldTo.addEventListener("change", () => {
     const to = goldTo.value;
-    if (to === "pro" && !confirm("Email every new H4 and H1 gold alert to all Nerd Pro members from now on? That was about 5 emails a day each when this was set up.")) { goldTo.value = state.gold; return; }
+    if (to === "pro" && !confirm("Email every new H4 and H1 gold alert to all Nerd Pro members from now on? That is usually about 8 emails a day each, and up to 15 on a busy day. Members can choose fewer on My profile.")) { goldTo.value = state.gold; return; }
     run(goldTo, async () => {
       try { state.gold = (await ask({ action: "gold", to })).gold; toast("Saved ✓"); }
       finally { goldTo.value = state.gold; }

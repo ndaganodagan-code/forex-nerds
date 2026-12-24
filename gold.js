@@ -26,7 +26,7 @@
   function show(id) { ["vLoading", "vGate", "vGold"].forEach((v) => ($("#" + v).hidden = v !== id)); }
   const GATES = {
     login: ["Log in to see gold alerts", "Live gold alerts are part of Nerd Pro. Log in with the Gmail you joined with.", "Member login", "account.html?next=gold"],
-    free: ["Gold alerts are for Nerd Pro", "Nerd Pro members see CRT and change of character on gold the moment a candle closes, on five timeframes.", "Get Nerd Pro", "index.html?pay=1"],
+    free: ["Gold alerts are for Nerd Pro", "Nerd Pro members see CRT, change of character, break of structure and liquidity sweeps on gold the moment a candle closes, on five timeframes.", "Get Nerd Pro", "index.html?pay=1"],
     error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "gold.html"],
     off: ["Member accounts are coming soon", "Gold alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
   };
@@ -48,7 +48,8 @@
     return d === y.toDateString() ? "Yesterday" : new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
   function words(a) {
-    if (a.kind === "CHOCH") return [`CHOCH ${a.dir > 0 ? "up" : "down"}`, `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
+    if (a.kind === "SWEEP") return [`Sweep of a ${a.dir > 0 ? "low" : "high"}`, `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
+    if (a.kind !== "CRT") return [`${esc(a.kind)} ${a.dir > 0 ? "up" : "down"}`, `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     return [`${a.dir > 0 ? "Bullish" : "Bearish"} CRT`,
       `Swept ${price(a.sweep)}, then closed back inside ${price(a.low)} to ${price(a.high)}. Middle ${price((a.low + a.high) / 2)}`];
   }

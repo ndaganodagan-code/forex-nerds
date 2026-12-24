@@ -121,7 +121,8 @@ async function connect({ user, pass }) {
 }
 
 /* Sends one email each, so nobody sees anyone else's address.
-   people = [{ uid, email, name }]. Returns { sent, failed, error }; error is
+   people = [{ uid, email, name }]. content can also be a function that gets the person
+   and returns their own email. Returns { sent, failed, error }; error is
    "login" (Gmail refused the password), "limit" (Gmail's daily limit) or "mail". */
 export async function sendMail(content, people) {
   const config = mailConfig(), queue = people.filter((p) => ADDRESS.test(p.email));
@@ -141,7 +142,7 @@ export async function sendMail(content, people) {
         if (!queue.length) break;
       }
       const p = queue.shift();
-      try { await line.send(p.email, compose(content, p)); sent++; }
+      try { await line.send(p.email, compose(typeof content === "function" ? content(p) : content, p)); sent++; }
       catch (e) {
         failed++; problem(e);
         // After a refusal the same connection can go on; after anything else, start a new one

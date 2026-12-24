@@ -83,6 +83,14 @@
   .mem-card { padding: 22px; }
 }
 
+/* Gold alerts by email */
+.gold-pick { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 44px; margin-top: 16px; }
+.gold-pick .btn { align-self: flex-end; }
+.gold-pick fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gold-pick legend { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
+.gold-pick .check { color: var(--text); font-size: .95rem; }
+#goldStart { margin-top: 16px; }
+
 /* Login card: this is not the broker account */
 .login-note { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,.03); color: var(--muted); font-size: .92rem; line-height: 1.55; }
 .login-note strong { color: var(--text); }
