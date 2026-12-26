@@ -15,7 +15,6 @@
 .pick h2 { font-size: 1.05rem; margin-bottom: 8px; }
 .pick p { max-width: 75ch; margin-bottom: 8px; }
 .pick__note { color: var(--gold); }
-.pick > .pick__note { margin-top: 14px; }
 .pick .link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .pick__admin { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
 .pick__admin .mfield { flex: 1; min-width: min(220px, 100%); }

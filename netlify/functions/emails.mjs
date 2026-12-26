@@ -67,7 +67,7 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Choose your alerts" box on the Alerts page. Members see it only once the admin sends them these emails. */
+/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Members see them only once the admin sends them these emails. */
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
   const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see

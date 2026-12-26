@@ -105,8 +105,9 @@
     paintList(new Set());
   });
 
-  /* ---------- Choosing alerts: the named strategies, and which chart patterns come by email ---------- */
-  const pickForm = $("#fPick"), boxes = () => $$("input", pickForm);
+  /* ---------- Choosing alerts: the named strategies in one box, and which chart patterns come by email in the other ---------- */
+  const FORMS = { "#fStrats": ["strategies"], "#fPatterns": ["instruments", "kinds", "tfs"] };
+  const boxes = () => $$("#fStrats input, #fPatterns input");
   const ticked = (name) => boxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
   const whole = (x) => Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
   const strategy = (s, i) => `<li><label class="check"><input type="checkbox" name="strategies" value="${esc(s.id)}"${s.live ? "" : " disabled"} />
@@ -123,33 +124,43 @@
     if (!res.ok) throw new Error(out.error || `The alert settings answered ${res.status}`);
     return out;
   }
-  const ask = async (changes) => paintPicker(await post({ action: "gold-choice", ...changes }));
-  /* list: the strategies this person may see, already ranked by the server. Empty for members until the admin opens them */
-  function paintPicker(c) {
-    $("#pick").hidden = !!c.hidden;
+  const ask = async (changes) => paintPicker(await post({ action: "gold-choice", ...changes }), changes && Object.keys(changes));
+  /* list: the strategies this person may see, already ranked by the server. Empty for members until the admin opens them.
+     only: the lists just saved. The other box keeps its ticks, because they may not be saved yet */
+  function paintPicker(c, only) {
+    $("#pickPatterns").hidden = !!c.hidden;
+    $("#pickStrats").hidden = !!c.hidden || !c.list.length;
     if (c.hidden) return;
     chosen = new Set(c.strategies);
-    $("#pickStrats").hidden = !c.list.length;
-    $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
+    if (!only) $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
       `<fieldset><legend>${esc(group)}</legend><ol>${c.list.filter((s) => s.group === group).map(strategy).join("")}</ol></fieldset>`).join("");
     $("#tfD1").hidden = !c.list.length;      // only the strategies use daily candles
     $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
-    boxes().forEach((b) => (b.checked = c[b.name].includes(b.value)));
-    const patterns = c.instruments.length && c.tfs.length ? c.kinds.length : 0;
-    $("#pickCount").textContent = [c.list.length && `${chosen.size || "No"} ${chosen.size === 1 ? "strategy" : "strategies"}`, c.stopped ? "emails off" : `${patterns || "no"} ${patterns === 1 ? "pattern" : "patterns"} by email`].filter(Boolean).join(", ").replace(/^n/, "N").replace(/^e/, "E");
+    boxes().forEach((b) => { if (!only || only.includes(b.name)) b.checked = c[b.name].includes(b.value); });
+    const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet"), off = c.stopped ? ". Emails are off" : "";
+    $("#stratCount").textContent = count(chosen.size, c.list.length) + off;
+    $("#patternCount").textContent = count(c.instruments.length && c.tfs.length ? c.kinds.length : 0, $$('[name="kinds"]').length) + off;
     $("#pickStopped").hidden = !c.stopped;
     $("#pickStoppedText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get alerts, signals or reminders." : "You stopped alert emails.";
     if (data) paintList(new Set());
   }
-  async function save(btn, changes) {
-    const msg = $("#pickMsg");
-    btn.disabled = true; msg.textContent = ""; msg.classList.remove("is-ok");
-    try { await ask(changes); msg.textContent = "Saved ✓"; msg.classList.add("is-ok"); }
-    catch (err) { console.warn(err); msg.textContent = "Couldn't save. Please try again."; }
-    finally { btn.disabled = false; }
+  for (const [id, names] of Object.entries(FORMS)) {
+    const form = $(id), btn = $("button", form), msg = $(".form-msg", form);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true; msg.textContent = ""; msg.classList.remove("is-ok");
+      try { await ask(Object.fromEntries(names.map((n) => [n, ticked(n)]))); msg.textContent = "Saved ✓"; msg.classList.add("is-ok"); }
+      catch (err) { console.warn(err); msg.textContent = "Couldn't save. Please try again."; }
+      finally { btn.disabled = false; }
+    });
   }
-  pickForm.addEventListener("submit", (e) => { e.preventDefault(); save($("button", pickForm), Object.fromEntries(["instruments", "kinds", "tfs", "strategies"].map((n) => [n, ticked(n)]))); });
-  $("#pickStart").addEventListener("click", (e) => save(e.currentTarget, { start: true }));
+  $("#pickStart").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await ask({ start: true }); }
+    catch (err) { console.warn(err); $("#pickStoppedText").textContent = "Couldn't turn them on. Please try again."; }
+    finally { btn.disabled = false; }
+  });
 
   /* ---------- The admin's settings ---------- */
   const adminMsg = (text, good) => { $("#adminMsg").textContent = text; $("#adminMsg").classList.toggle("is-ok", !!good); };

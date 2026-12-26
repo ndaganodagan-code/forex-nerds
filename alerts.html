@@ -77,19 +77,25 @@
           <p class="muted small">Members choose their own below, and can stop these without losing your other emails. Emails pause for the day when Gmail's limit gets close.</p>
         </section>
 
-        <details class="mem-card pick" id="pick" hidden>
-          <summary><span class="pick__title">Choose your alerts</span><span class="muted small" id="pickCount"></span></summary>
-          <p class="pick__note small" id="pickStopped" hidden><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p>
-          <form id="fPick">
-            <section class="strats" id="pickStrats" hidden>
-              <h2>Strategies</h2>
+        <div class="pick" id="pickStopped" hidden><p class="pick__note small"><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p></div>
+
+        <details class="mem-card pick" id="pickStrats" hidden>
+          <summary><span class="pick__title">Choose your strategies</span><span class="muted small" id="stratCount"></span></summary>
+          <form id="fStrats">
+            <div class="strats">
               <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email only. You can open them to members in the box above.</p>
               <p class="small" id="pickHow">Tick the ones you want. Their setups show in the list below, and we email you when one forms.</p>
               <p class="muted small">Ranked by how much each made in our test on past prices up to December 2026, spreads included, risking the same 1% of the account on every trade. All of them lose more often than they win. They made money because the wins were bigger than the losses. The results could still be luck, and past results don't promise future ones.</p>
               <div class="strats__groups" id="pickList"></div>
-            </section>
-            <section>
-              <h2>Chart patterns by email</h2>
+            </div>
+            <div class="pick__save"><button class="btn btn--primary" type="submit">Save strategies</button><p class="form-msg" role="status"></p></div>
+          </form>
+        </details>
+
+        <details class="mem-card pick" id="pickPatterns" hidden>
+          <summary><span class="pick__title">Choose your patterns</span><span class="muted small" id="patternCount"></span></summary>
+          <form id="fPatterns">
+            <div>
               <p class="small">All of these show in the list below. Tick the ones you want by email too.</p>
               <div class="gold-pick">
                 <fieldset><legend>Which instrument</legend>
@@ -107,8 +113,8 @@
                   <label class="check"><input type="checkbox" name="tfs" value="M15" /><span>M15 (about 20 more emails a day)</span></label>
                 </fieldset>
               </div>
-            </section>
-            <div class="pick__save"><button class="btn btn--primary" type="submit">Save</button><p class="form-msg" id="pickMsg" role="status"></p></div>
+            </div>
+            <div class="pick__save"><button class="btn btn--primary" type="submit">Save patterns</button><p class="form-msg" role="status"></p></div>
           </form>
         </details>
 
