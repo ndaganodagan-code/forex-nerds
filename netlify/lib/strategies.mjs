@@ -3,17 +3,18 @@
    members' choices are saved under it.
 
    total, trades, wins, drop: the test on past prices up to December 2026, spreads included. wins is a percentage.
-   total and drop are in R, where 1R is the amount risked on one trade (so with 1% risked, 26R is about 26%).
-   Source: strategy-ranking.csv. The website ranks each group from the highest total to the lowest by itself.
+   total and drop are in R, where 1R is the amount risked on one trade (so with 1% risked, 26R is about 26%). Minus = it lost.
+   Corrected 27 December 2026: the first test knew in advance which waiting orders would fill, and skipped trades that reversed.
+   Source: website-six.py, one trade at a time in each market. The website ranks each group from the highest total to the lowest by itself.
    live: false keeps one on the list without letting members pick it. */
 const GOLD = "Gold (since January 2024)", FOREX = "Forex, nine pairs together (since March 2024)";
 const LIST = [
-  { id: "XAUUSD-GAP-H4", group: GOLD, name: "Nerd Gap", rule: "H4 fair value gap in the direction of the trend", total: 26.2, trades: 163, wins: 40, drop: 13, live: true },
-  { id: "XAUUSD-TREND-H4", group: GOLD, name: "Nerd Trend", rule: "H4 Supertrend (10, 3) changes direction", total: 19.7, trades: 59, wins: 41, drop: 8, live: true },
-  { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: 33.2, trades: 1179, wins: 36, drop: 63, live: true },
-  { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 20.2, trades: 204, wins: 40, drop: 15, live: true },
-  { id: "FX-GAP-H1", group: FOREX, name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: 12.8, trades: 4144, wins: 35, drop: 93, note: "The busiest one: about 19 alerts each weekday", live: true },
-  { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 7.4, trades: 394, wins: 37, drop: 43, live: true }
+  { id: "XAUUSD-GAP-H4", group: GOLD, name: "Nerd Gap", rule: "H4 fair value gap in the direction of the trend", total: -2.6, trades: 174, wins: 34, drop: 21, live: true },
+  { id: "XAUUSD-TREND-H4", group: GOLD, name: "Nerd Trend", rule: "H4 Supertrend (10, 3) changes direction", total: 26.3, trades: 102, wins: 44, drop: 8, live: true },
+  { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: -63.1, trades: 1202, wins: 33, drop: 112, live: true },
+  { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 19.4, trades: 205, wins: 40, drop: 15, live: true },
+  { id: "FX-GAP-H1", group: FOREX, name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: -382.9, trades: 4436, wins: 32, drop: 404, note: "The busiest one: about 19 alerts each weekday", live: true },
+  { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 8.3, trades: 400, wins: 37, drop: 47, live: true }
 ];
 const groups = [GOLD, FOREX];
 export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.total - a.total);

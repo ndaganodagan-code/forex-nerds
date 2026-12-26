@@ -113,10 +113,16 @@
   const boxes = () => $$("#fStrats input, #fPatterns input");
   const ticked = (name) => boxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
   const whole = (x) => Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  /* A loss or a drop of 100% or more means the account would have been empty */
+  const result = (s) => {
+    const each = Math.abs(s.total / s.trades), size = Math.abs(s.total);
+    return `${s.total < 0 ? "<strong>Lost</strong>" : "Made"} ${s.total <= -100 ? "more than the whole account" : `${whole(size)}% in total`}, ${each < 0.01 ? "less than 0.01" : `about ${each.toFixed(2)}`}% a trade.${
+      s.total <= -100 ? "" : s.drop >= 100 ? " Its worst drop was bigger than the whole account" : ` Worst drop ${whole(s.drop)}%`}`;
+  };
   const strategy = (s, i) => `<li><label class="check"><input type="checkbox" name="strategies" value="${esc(s.id)}"${s.live ? "" : " disabled"} />
     <span class="strat"><strong>${i + 1}. ${esc(s.name)}</strong><span>${esc(s.rule)}</span>
     <span class="strat__win">Won ${whole(s.wins)}% of ${whole(s.trades)} trades</span>
-    <span class="muted small">Made ${whole(s.total)}% in total, ${s.total / s.trades < 0.01 ? "less than 0.01" : `about ${(s.total / s.trades).toFixed(2)}`}% a trade. Worst drop ${whole(s.drop)}%</span>
+    <span class="muted small">${result(s)}</span>
     ${s.note ? `<span class="muted small">${esc(s.note)}</span>` : ""}${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label></li>`;
   async function post(body) {
     const res = await fetch("/api/emails", {
@@ -179,7 +185,7 @@
   const adminMsg = (text, good) => { $("#adminMsg").textContent = text; $("#adminMsg").classList.toggle("is-ok", !!good); };
   const SURE = {
     gold: "Send every new H4 and H1 gold alert to all Nerd Pro members from now on, by email and notification? That is usually about 8 a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
-    strategies: "Let all Nerd Pro members see the strategies and choose them? The strategies did well on past prices, but aren't proven."
+    strategies: "Let all Nerd Pro members see the strategies and choose them? Some of them lost money on past prices, and none is proven."
   };
   async function startAdmin() {
     const state = await post({ action: "status" });
