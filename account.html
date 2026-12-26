@@ -101,35 +101,6 @@
           </article>
         </div>
 
-        <!-- Alert emails: Nerd Pro members, once the admin sends them these, and the admin -->
-        <article class="mem-card" id="goldCard" hidden>
-          <h2>Alerts by email</h2>
-          <p class="muted small" id="goldText"></p>
-          <form class="gold-pick" id="fGold">
-            <fieldset><legend>Which instrument</legend>
-              <label class="check"><input type="checkbox" name="instruments" value="XAUUSD" /><span>Gold (XAU/USD), the only one for now</span></label>
-            </fieldset>
-            <fieldset><legend>What to email me about</legend>
-              <label class="check"><input type="checkbox" name="kinds" value="CRT" /><span>CRT</span></label>
-              <label class="check"><input type="checkbox" name="kinds" value="CHOCH" /><span>Change of character (CHOCH)</span></label>
-              <label class="check"><input type="checkbox" name="kinds" value="BOS" /><span>Break of structure (BOS)</span></label>
-              <label class="check"><input type="checkbox" name="kinds" value="SWEEP" /><span>Liquidity sweeps</span></label>
-            </fieldset>
-            <fieldset><legend>On which timeframes</legend>
-              <label class="check"><input type="checkbox" name="tfs" value="H4" /><span>H4</span></label>
-              <label class="check"><input type="checkbox" name="tfs" value="H1" /><span>H1</span></label>
-              <label class="check"><input type="checkbox" name="tfs" value="M15" /><span>M15 (about 20 more emails a day)</span></label>
-            </fieldset>
-            <div class="strats" id="goldStrats" hidden>
-              <h3>Strategies</h3>
-              <p class="muted small">Ranked from the most made to the least in our test on past prices up to December 2026, spreads included. Totals assume the same 1% of the account risked on every trade. They lose more often than they win, the results could still be luck, and past results don't promise future ones.</p>
-              <div id="goldStratList"></div>
-            </div>
-            <button class="btn btn--ghost" type="submit">Save</button>
-          </form>
-          <button class="btn btn--ghost" id="goldStart" type="button" hidden>Turn emails back on</button>
-        </article>
-
         <!-- Profile -->
         <article class="mem-card">
           <h2>Profile</h2>

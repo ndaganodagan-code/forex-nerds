@@ -7,7 +7,7 @@
   const OFFLINE_MS = 12 * 60000;   // the sender reports every 5 minutes
   const QUIET_S = 15 * 60;         // no price for this long: the gold market is closed
   const FRESH_MS = 3 * 60000;      // only an alert this recent makes a sound
-  let data = null, tf = "", seenIds = null, stop = null, sound = null;
+  let data = null, tf = "", chosen = new Set(), seenIds = null, stop = null, sound = null;
 
   /* ---------- Mobile menu ---------- */
   const toggle = $("#navToggle"), links = $("#navLinks");
@@ -39,7 +39,7 @@
   }
 
   /* ---------- The alerts ---------- */
-  const price = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const price = (n, digits = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const clock = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   function day(t) {
     const d = new Date(t).toDateString();
@@ -48,8 +48,11 @@
     return d === y.toDateString() ? "Yesterday" : new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
   function words(a) {
-    if (a.name) return [`${esc(a.name)}, ${a.dir > 0 ? "buy" : "sell"} setup`,    // a named strategy
-      `Entry ${price(a.entry)}, stop ${price(a.stop)}, ${a.target ? `target ${price(a.target)}. Ends if the entry isn't reached within 20 candles` : "no fixed target. Ends when the Supertrend turns"}`];
+    if (a.name) {    // a named strategy, on gold or a forex pair
+      const p = (n) => price(n, !a.symbol ? 2 : a.symbol.endsWith("JPY") ? 3 : 5), pair = a.symbol ? `${a.symbol.slice(0, 3)}/${a.symbol.slice(3)} ` : "";
+      return [`${esc(pair + a.name)}, ${a.dir > 0 ? "buy" : "sell"} setup`, `Entry ${p(a.entry)}, stop ${p(a.stop)}, ${a.kind === "TREND" ? "no fixed target. Ends when the Supertrend turns"
+        : `target ${p(a.target)}${a.kind === "GAP" ? ". Ends if the entry isn't reached within 20 candles" : ""}`}`];
+    }
     if (a.kind === "SWEEP") return [`Sweep of a ${a.dir > 0 ? "low" : "high"}`, `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     if (a.kind !== "CRT") return [`${esc(a.kind)} ${a.dir > 0 ? "up" : "down"}`, `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     return [`${a.dir > 0 ? "Bullish" : "Bearish"} CRT`,
@@ -70,8 +73,10 @@
     el.className = `gold__state ${cls}`;
     if (el.textContent !== text) el.textContent = text;
   }
+  /* Strategy setups show only to members who ticked that strategy */
+  const shown = () => data.items.filter((a) => !a.name || chosen.has(a.strategy));
   function paintList(fresh) {
-    const items = data.items.filter((a) => !tf || a.tf === tf);
+    const items = shown().filter((a) => !tf || a.tf === tf);
     let last = "";
     $("#goldList").innerHTML = items.map((a) => {
       const d = day(a.at), head = d === last ? "" : `<li class="gold__day">${d}</li>`;
@@ -88,7 +93,7 @@
     seenIds = new Set(d.items.map((a) => a.id));
     paintState();
     if (changed) paintList(fresh);
-    if (d.items.some((a) => fresh.has(a.id) && Date.now() - a.at < FRESH_MS)) beep();
+    if (shown().some((a) => fresh.has(a.id) && Date.now() - a.at < FRESH_MS)) beep();
     show("vGold");
   }
 
@@ -99,6 +104,49 @@
     $$("[data-tf]").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b); });
     paintList(new Set());
   });
+
+  /* ---------- Choosing alerts: the named strategies, and which chart patterns come by email ---------- */
+  const pickForm = $("#fPick"), boxes = () => $$("input", pickForm);
+  const ticked = (name) => boxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
+  const whole = (x) => Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  const strategy = (s, i) => `<li><label class="check"><input type="checkbox" name="strategies" value="${esc(s.id)}"${s.live ? "" : " disabled"} />
+    <span class="strat"><strong>${i + 1}. ${esc(s.name)}</strong><span>${esc(s.rule)}</span>
+    <span class="strat__win">Won ${whole(s.wins)}% of ${whole(s.trades)} trades</span>
+    <span class="muted small">Made ${whole(s.total)}% in total, ${s.total / s.trades < 0.01 ? "less than 0.01" : `about ${(s.total / s.trades).toFixed(2)}`}% a trade. Worst drop ${whole(s.drop)}%</span>
+    ${s.note ? `<span class="muted small">${esc(s.note)}</span>` : ""}${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label></li>`;
+  async function ask(changes) {
+    const res = await fetch("/api/emails", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await A.getToken()}` },
+      body: JSON.stringify({ action: "gold-choice", ...changes })
+    });
+    if (!res.ok) throw new Error(`Alert choices: ${res.status}`);
+    paintPicker(await res.json());
+  }
+  /* list: the strategies this person may see, already ranked by the server. Empty for members until the admin opens them */
+  function paintPicker(c) {
+    $("#pick").hidden = !!c.hidden;
+    if (c.hidden) return;
+    chosen = new Set(c.strategies);
+    $("#pickStrats").hidden = !c.list.length;
+    $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
+      `<fieldset><legend>${esc(group)}</legend><ol>${c.list.filter((s) => s.group === group).map(strategy).join("")}</ol></fieldset>`).join("");
+    $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
+    boxes().forEach((b) => (b.checked = c[b.name].includes(b.value)));
+    const patterns = c.instruments.length && c.tfs.length ? c.kinds.length : 0;
+    $("#pickCount").textContent = [c.list.length && `${chosen.size || "No"} ${chosen.size === 1 ? "strategy" : "strategies"}`, c.stopped ? "emails off" : `${patterns || "no"} ${patterns === 1 ? "pattern" : "patterns"} by email`].filter(Boolean).join(", ").replace(/^n/, "N").replace(/^e/, "E");
+    $("#pickStopped").hidden = !c.stopped;
+    $("#pickStoppedText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get alerts, signals or reminders." : "You stopped alert emails.";
+    if (data) paintList(new Set());
+  }
+  async function save(btn, changes) {
+    const msg = $("#pickMsg");
+    btn.disabled = true; msg.textContent = ""; msg.classList.remove("is-ok");
+    try { await ask(changes); msg.textContent = "Saved ✓"; msg.classList.add("is-ok"); }
+    catch (err) { console.warn(err); msg.textContent = "Couldn't save. Please try again."; }
+    finally { btn.disabled = false; }
+  }
+  pickForm.addEventListener("submit", (e) => { e.preventDefault(); save($("button", pickForm), Object.fromEntries(["instruments", "kinds", "tfs", "strategies"].map((n) => [n, ticked(n)]))); });
+  $("#pickStart").addEventListener("click", (e) => save(e.currentTarget, { start: true }));
 
   /* ---------- Sound: browsers allow it only after a tap ---------- */
   function beep() {
@@ -134,6 +182,7 @@
     profile = s.profile;
     if (!allowed()) return gate("free");
     step = "alerts";
+    ask().catch((e) => console.warn("Alert choices unavailable", e));
     stop = await A.watchGold(onData, (e) => { console.warn("Alerts unavailable", e); gate("error"); });
     setInterval(() => { if (data && stop) allowed() ? paintState() : gate("free"); }, 30000);
   }).catch((e) => { console.warn("Alerts unavailable", e); gate("error"); });

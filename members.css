@@ -83,19 +83,18 @@
   .mem-card { padding: 22px; }
 }
 
-/* Gold alerts by email */
+/* Choosing alerts (alerts.html) */
 .gold-pick { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 44px; margin-top: 16px; }
-.gold-pick .btn { align-self: flex-end; }
 .gold-pick fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gold-pick legend { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
 .gold-pick .check { color: var(--text); font-size: .95rem; }
-.strats { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 18px; }
-.strats h3 { font-size: 1.05rem; margin-bottom: 6px; }
-.strats > p { max-width: 70ch; }
-#goldStratList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 22px 44px; align-items: start; margin-top: 16px; }
+.strats__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 22px 44px; align-items: start; margin-top: 16px; }
 .strats ol { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.strats fieldset { border: 0; margin: 0; padding: 0; }
+.strats legend { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
+.strats .check { color: var(--text); font-size: .95rem; }
 .strat { display: grid; gap: 2px; }
-#goldStart { margin-top: 16px; }
+.strat__win { font-weight: 600; color: var(--green); }
 
 /* Login card: this is not the broker account */
 .login-note { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,.03); color: var(--muted); font-size: .92rem; line-height: 1.55; }

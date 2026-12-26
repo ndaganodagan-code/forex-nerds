@@ -4,7 +4,7 @@
    POST /api/emails, by any logged-in member:
      { action: "welcome" }                 once, right after they join
      { action: "gold-choice" }             which gold alerts they are emailed about (Nerd Pro and the admin)
-                    + kinds, tfs, strategies   saves a new choice
+                    + kinds and tfs, strategies, or all three   saves a new choice
                     + start: true          turns emails they stopped back on
    By the admin only:
      { action: "status" }
@@ -67,19 +67,21 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Alerts by email" box on My profile. Members see it only once the admin sends them these emails. */
+/* The "Choose your alerts" box on the Alerts page. Members see it only once the admin sends them these emails. */
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
-  const strategies = me.admin || (await strategiesTo()) === "pro" ? STRATEGIES : [];   // the ones this person may see
+  const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see
   if (body.start === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
+  const lists = {};
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
     const instruments = Array.isArray(body.instruments) ? body.instruments : INSTRUMENTS;
-    await setGoldChoice(uid, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)),
-      strategies: strategies.length && Array.isArray(body.strategies) ? strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id) : undefined });
+    Object.assign(lists, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
   }
+  if (strategies.length && Array.isArray(body.strategies)) lists.strategies = strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id);
+  if (Object.keys(lists).length) await setGoldChoice(uid, lists);
   const choice = await goldChoice(uid);
-  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies });
+  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, open });
 }
 
 export default async (req) => {

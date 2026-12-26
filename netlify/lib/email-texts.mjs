@@ -15,22 +15,29 @@ export const signalEmail = (s) => ({
 });
 
 /* New gold alerts, usually one. The prices are included because only Nerd Pro members get this email. */
-const price = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const price = (n, digits = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const pairName = (a) => (a.symbol ? `${a.symbol.slice(0, 3)}/${a.symbol.slice(3)} ` : "");
 const goldName = (a) => (a.name ? `${a.name} ${a.dir > 0 ? "buy" : "sell"} setup` : a.kind === "SWEEP" ? `sweep of a ${a.dir > 0 ? "low" : "high"}` : a.kind !== "CRT" ? `${a.kind} ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
-/* name: only the named strategies have one (strategies.mjs) */
-const goldDetail = (a) => (a.name ? `Entry ${price(a.entry)}, stop ${price(a.stop)}, ${a.target ? `target ${price(a.target)}. The setup ends if price doesn't reach the entry within 20 candles.` : "no fixed target. The setup ends when the Supertrend turns."}`
+/* The named strategies (strategies.mjs) */
+function setupDetail(a) {
+  const digits = !a.symbol ? 2 : a.symbol.endsWith("JPY") ? 3 : 5, p = (n) => price(n, digits);
+  if (a.kind === "TREND") return `Entry ${p(a.entry)}, stop ${p(a.stop)}, no fixed target. The setup ends when the Supertrend turns.`;
+  return `Entry ${p(a.entry)}, stop ${p(a.stop)}, target ${p(a.target)}.${a.kind === "GAP" ? " The setup ends if price doesn't reach the entry within 20 candles." : ""}`;
+}
+const goldDetail = (a) => (a.name ? setupDetail(a)
   : a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
   : a.kind !== "CRT" ? `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
   : `Swept ${price(a.sweep)}, then closed back inside ${price(a.low)} to ${price(a.high)}. Middle ${price((a.low + a.high) / 2)}.`);
 export const goldEmail = (alerts) => {
-  const names = alerts.map((a) => `${a.tf} ${goldName(a)}`).join(", ");
+  const names = alerts.map((a) => `${pairName(a)}${a.tf} ${goldName(a)}`).join(", ");
+  const forex = alerts.filter((a) => a.symbol).length, about = !forex ? "Gold" : forex === alerts.length ? "Forex" : "Gold and forex";
   const time = new Date(alerts[0].at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" });
   return {
     optOut: "gold",
-    subject: `Gold: ${names}`,
-    title: `Gold (XAU/USD): ${names}`,
-    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time.${alerts.some((a) => !a.name) ? " Chart patterns are for learning, not trade signals." : ""}`,
-      ...(alerts.some((a) => a.name) ? ["Strategy setups are automatic and are not financial advice. In our test on past prices they lost about 6 trades in 10, and past results don't promise future ones."] : []), "You can choose which alerts you get on My profile."],
+    subject: `${about}: ${names}`,
+    title: `${forex ? about : "Gold (XAU/USD)"}: ${names}`,
+    lines: [...alerts.map((a) => (alerts.length > 1 ? `${pairName(a)}${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time.${alerts.some((a) => !a.name) ? " Chart patterns are for learning, not trade signals." : ""}`,
+      ...(alerts.some((a) => a.name) ? ["Strategy setups are automatic and are not financial advice. In our test on past prices they lost more often than they won, and past results don't promise future ones."] : []), "You can choose which alerts you get on the Alerts page."],
     button: { text: "See all alerts", url: `${SITE}/account.html?next=alerts` }
   };
 };

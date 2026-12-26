@@ -6,6 +6,19 @@
 .gold__state.is-live::before { background: var(--green); }
 .gold__state.is-off::before { background: var(--red); }
 .gold .dash__actions { flex-wrap: wrap; }
+.pick summary { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; cursor: pointer; list-style: none; }
+.pick summary::-webkit-details-marker { display: none; }
+.pick__title { font-weight: 700; font-size: 1.05rem; }
+.pick__title::after { content: "▾"; margin-left: 8px; color: var(--green); }
+.pick[open] .pick__title::after { content: "▴"; }
+.pick form { display: grid; gap: 28px; margin-top: 20px; }
+.pick h2 { font-size: 1.05rem; margin-bottom: 8px; }
+.pick p { max-width: 75ch; margin-bottom: 8px; }
+.pick__note { color: var(--gold); }
+.pick > .pick__note { margin-top: 14px; }
+.pick .link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.pick__save { display: flex; align-items: center; gap: 14px; }
+.pick__save p { margin: 0; }
 .gold__tfs { align-self: flex-start; max-width: 100%; }
 .gold__list { display: grid; }
 .gold__day { padding: 18px 0 8px; font-weight: 700; font-size: .85rem; color: var(--muted); }

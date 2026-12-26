@@ -58,10 +58,44 @@
           </div>
           <div class="dash__actions">
             <button class="btn btn--sm btn--ghost" id="goldSound" type="button" aria-pressed="false">Turn sound on</button>
-            <a class="btn btn--sm btn--ghost" href="account.html#goldCard">Choose my email alerts</a>
             <a class="btn btn--sm btn--ghost" href="index.html?chart=XAUUSD&amp;tf=H1">Open gold chart</a>
           </div>
         </div>
+
+        <details class="mem-card pick" id="pick" hidden>
+          <summary><span class="pick__title">Choose your alerts</span><span class="muted small" id="pickCount"></span></summary>
+          <p class="pick__note small" id="pickStopped" hidden><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p>
+          <form id="fPick">
+            <section class="strats" id="pickStrats" hidden>
+              <h2>Strategies</h2>
+              <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email only. To let members choose them, open Admin, then Emails, then Named strategies.</p>
+              <p class="small" id="pickHow">Tick the ones you want. Their setups show in the list below, and we email you when one forms.</p>
+              <p class="muted small">Ranked by how much each made in our test on past prices up to December 2026, spreads included, risking the same 1% of the account on every trade. All of them lose more often than they win. They made money because the wins were bigger than the losses. The results could still be luck, and past results don't promise future ones.</p>
+              <div class="strats__groups" id="pickList"></div>
+            </section>
+            <section>
+              <h2>Chart patterns by email</h2>
+              <p class="small">All of these show in the list below. Tick the ones you want by email too.</p>
+              <div class="gold-pick">
+                <fieldset><legend>Which instrument</legend>
+                  <label class="check"><input type="checkbox" name="instruments" value="XAUUSD" /><span>Gold (XAU/USD), the only one for now</span></label>
+                </fieldset>
+                <fieldset><legend>Which patterns</legend>
+                  <label class="check"><input type="checkbox" name="kinds" value="CRT" /><span>CRT</span></label>
+                  <label class="check"><input type="checkbox" name="kinds" value="CHOCH" /><span>Change of character (CHOCH)</span></label>
+                  <label class="check"><input type="checkbox" name="kinds" value="BOS" /><span>Break of structure (BOS)</span></label>
+                  <label class="check"><input type="checkbox" name="kinds" value="SWEEP" /><span>Liquidity sweeps</span></label>
+                </fieldset>
+                <fieldset><legend>On which timeframes</legend>
+                  <label class="check"><input type="checkbox" name="tfs" value="H4" /><span>H4</span></label>
+                  <label class="check"><input type="checkbox" name="tfs" value="H1" /><span>H1</span></label>
+                  <label class="check"><input type="checkbox" name="tfs" value="M15" /><span>M15 (about 20 more emails a day)</span></label>
+                </fieldset>
+              </div>
+            </section>
+            <div class="pick__save"><button class="btn btn--primary" type="submit">Save</button><p class="form-msg" id="pickMsg" role="status"></p></div>
+          </form>
+        </details>
 
         <div class="seg gold__tfs" id="goldTfs" role="group" aria-label="Timeframe">
           <button class="seg__btn is-on" data-tf="" aria-pressed="true">All</button>

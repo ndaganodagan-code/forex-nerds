@@ -7,8 +7,9 @@
    members whether the watcher is running.
 
    New H4, H1 and M15 alerts are also emailed (admin.html → Emails → Alerts by email), to each
-   member the kinds and timeframes they chose on My profile (M15 only if they ticked it).
-   GAP and TREND are the named strategies (netlify/lib/strategies.mjs). Until the admin opens those to
+   member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
+   GAP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
+   (those carry a symbol). Until the admin opens those to
    members, they are only emailed to the admin and not saved, because every member can read signals/gold.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
    (firestore.rules). alerts.html shows it live.
@@ -23,7 +24,7 @@ export const config = { path: "/api/gold-alerts", method: "POST" };
 
 /* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
 const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
-const KEEP = 250, MAX_SENT = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
+const KEEP = 400, MAX_SENT = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
 const EMAIL_MS = 15 * 60000;   // older ones are catch-up after a break, so they are not emailed
 const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4"];
 const PRICES = { CHOCH: ["level"], BOS: ["level"], SWEEP: ["level", "sweep"], CRT: ["low", "high", "sweep"], ...STRATEGY_PRICES };
@@ -34,14 +35,14 @@ const allowed = (req) => timingSafeEqual(
 /* One alert exactly as we store it, or null if anything about it is wrong */
 function clean(a, now) {
   const names = PRICES[a?.kind], at = Number(a?.at) * 1000;
-  if (!names || !Object.hasOwn(PRICES, a.kind) || !TIMEFRAMES.includes(a.tf) || ![1, -1].includes(a.dir)) return null;
+  if (!names || !Object.hasOwn(PRICES, a.kind) || ![1, -1].includes(a.dir)) return null;
   if (!Number.isInteger(at) || at > now + NEWEST_MS || at < now - OLDEST_MS) return null;
   if (!names.every((n) => Number.isFinite(a[n]) && a[n] > 0 && a[n] < 1e6)) return null;
-  const strategy = strategyOf(a);
+  const strategy = strategyOf(a), pair = a.symbol ? { symbol: a.symbol } : {};
   if (Object.hasOwn(STRATEGY_PRICES, a.kind)) {   // the stop must be on the losing side and the target on the winning side
     if (!strategy || (a.entry - a.stop) * a.dir <= 0 || (names.includes("target") && (a.target - a.entry) * a.dir <= 0)) return null;
-  }
-  return { id: `${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...Object.fromEntries(names.map((n) => [n, a[n]])), ...(strategy && { name: strategy.name }) };
+  } else if (!TIMEFRAMES.includes(a.tf) || a.symbol !== undefined) return null;
+  return { id: `${a.symbol ? `${a.symbol}-` : ""}${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...pair, ...Object.fromEntries(names.map((n) => [n, a[n]])), ...(strategy && { name: strategy.name, strategy: strategy.id }) };
 }
 
 /* ---------- Database format ---------- */
@@ -95,7 +96,7 @@ export default async (req) => {
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
     const hidden = good.some(strategyOf) && (await strategiesTo()) !== "pro" ? good.filter(strategyOf) : [];
     const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
-    const mail = fresh.filter((a) => GOLD_TFS.includes(a.tf) && now - a.at < EMAIL_MS);
+    const mail = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && now - a.at < EMAIL_MS);
     if (mail.length) await afterwards(mailGold(`gold-${mail.map((a) => a.id).join("_")}`, mail));
     return json(200, { saved: fresh.length - hidden.length });
   } catch (e) {

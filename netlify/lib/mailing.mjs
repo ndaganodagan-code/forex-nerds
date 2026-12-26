@@ -54,17 +54,18 @@ export const setOn = (on) => saveSetting("on", { booleanValue: on });
 export const GOLD_TO = ["off", "me", "pro"];
 export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
 export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
-/* Until this is "pro", members see nothing of the strategies: not on My profile, not on the alerts page, not by email */
+/* Until this is "pro", members see nothing of the strategies: not on the Alerts page, not by email */
 export const STRATEGIES_TO = ["me", "pro"];
 export const strategiesTo = async () => ((await settings()).strategies?.stringValue === "pro" ? "pro" : "me");
 export const setStrategiesTo = (to) => saveSetting("strategies", { stringValue: to });
 
 /* What members can choose from. Gold is the only instrument watched so far. Only these timeframes are emailed. M15 is off until a member ticks it */
 export const INSTRUMENTS = ["XAUUSD"], GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
-const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf);   // the strategies are all on H4
+const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf) && !a.symbol;   // forex waits like M15 when the daily limit is close
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
-const toChoice = (fields) => (fields ? { instruments: fields.instruments ? texts(fields.instruments) : ["XAUUSD"], kinds: texts(fields.kinds), tfs: texts(fields.tfs), strategies: texts(fields.strategies) }
-  : { instruments: ["XAUUSD"], kinds: GOLD_KINDS, tfs: MAIN_TFS, strategies: [] });
+/* A list the member never saved keeps its default. Members who saved before the strategies existed have none */
+const DEFAULTS = { instruments: ["XAUUSD"], kinds: GOLD_KINDS, tfs: MAIN_TFS, strategies: [] };
+const toChoice = (fields) => Object.fromEntries(Object.entries(DEFAULTS).map(([name, usual]) => [name, fields?.[name] ? texts(fields[name]) : usual]));
 /* A strategy has its own instrument and timeframe, so only its own tick counts */
 const wants = (choice, a) => (strategyOf(a) ? choice.strategies.includes(strategyOf(a).id) : choice.instruments.includes("XAUUSD") && choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf));
 const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
@@ -81,14 +82,14 @@ export async function setGoldChoice(uid, lists) {
 }
 
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
-const MAIN_DAY = 15;       // the most H4 and H1 emails one person gets in a day. M15 emails never use up this room
+const MAIN_DAY = 15;       // the most H4 and H1 emails one person gets in a day. M15 and forex emails never use up this room
 /* Emails sent in the last 24 hours. main: those for H4 and H1 gold alerts */
 async function sentToday() {
   const since = { timestampValue: new Date(Date.now() - 86400000).toISOString() };
   const lists = await Promise.all(["emails", "emails_gold"].map((collectionId) =>
     query({ from: [{ collectionId }], where: { fieldFilter: { field: { fieldPath: "created_at" }, op: "GREATER_THAN", value: since } } }, "Reading mailings")));
   const count = (docs) => docs.reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
-  return { all: count(lists.flat()), main: count(lists[1].filter((d) => /(^gold-|_)H[41]-/.test(idOf(d)))) };
+  return { all: count(lists.flat()), main: count(lists[1].filter((d) => /(^gold-|_)H[41]-/.test(idOf(d)))) };   // forex ids start with the pair
 }
 /* people: each person with the alerts they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to Nerd Pro members.
    mainPeople: how many get H4 or H1 emails */
@@ -118,10 +119,10 @@ export async function mailGold(id, alerts) {
     const [{ people: all, mainPeople }, used] = await Promise.all([goldPeople(to, alerts), sentToday()]);
     const main = all.filter((m) => m.alerts.some(isMain)), extra = all.filter((m) => !m.alerts.some(isMain));
     if (main.length && used.all + main.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used.all} emails already sent in 24 hours, ${main.length} more needed`);
-    // M15 emails go out only if a full day of H4 and H1 emails would still fit
+    // M15 and forex emails go out only if a full day of H4 and H1 emails would still fit
     const room = GOLD_DAY - used.all - Math.max(main.length, mainPeople * MAIN_DAY - used.main);
     const people = extra.length <= room ? all : main;
-    if (extra.length > room) console.warn(`M15 emails skipped: ${used.all} emails already sent in 24 hours, room is kept for H4 and H1`);
+    if (extra.length > room) console.warn(`M15 and forex emails skipped: ${used.all} emails already sent in 24 hours, room is kept for H4 and H1`);
     if (!people.length) return;
     if (!(await claim("emails_gold", id))) return;
     await record(id, await sendMail((p) => goldEmail(p.alerts), people), "emails_gold");
