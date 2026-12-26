@@ -107,6 +107,21 @@
     return { url: `${location.origin}/account.html?${q}` };
   }
 
+  /* Our server sends the confirmation and password emails from info@. If it can't, Firebase sends its own. */
+  async function sendLink(body, backup) {
+    let res = null;
+    try {
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+      res = await fetch("/api/emails", {
+        method: "POST", headers: { "content-type": "application/json", ...(token && { authorization: `Bearer ${token}` }) },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(25000)
+      });
+    } catch (e) { console.warn("Email not sent by our server", e); }
+    if (res && res.status === 429) throw new Error("too-many-requests");
+    if (!res || !res.ok) await backup();
+  }
+  const sendConfirm = () => sendLink({ action: "confirm", next: new URLSearchParams(location.search).get("next") }, () => AU.sendEmailVerification(auth.currentUser, confirmBack()));
+
   async function load() {
     if (!configured) return { configured: false, user: null, profile: null };
     let user = null;
@@ -199,7 +214,7 @@
       if (!auth) throw new Error("network");
       const { user } = await AU.createUserWithEmailAndPassword(auth, email, password);
       await AU.updateProfile(user, { displayName: name }).catch((e) => console.warn("Name not saved", e));
-      await AU.sendEmailVerification(user, confirmBack()).catch((e) => console.warn("Confirmation email not sent", e));
+      await sendConfirm().catch((e) => console.warn("Confirmation email not sent", e));
     },
     async logInEmail(email, password) {
       if (!auth) throw new Error("network");
@@ -207,10 +222,13 @@
     },
     /* The address still waiting to be confirmed, or null */
     get pendingEmail() { return auth && isPending(auth.currentUser) ? auth.currentUser.email : null; },
-    sendConfirmation() { return AU.sendEmailVerification(auth.currentUser, confirmBack()); },
+    sendConfirmation: sendConfirm,
     async checkConfirmed() { await recheck(); return toUser(auth.currentUser); },
     cancelPending() { return AU.signOut(auth); },
-    resetPassword(email) { return auth ? AU.sendPasswordResetEmail(auth, email, { url: `${location.origin}/account.html` }) : Promise.reject(new Error("network")); },
+    async resetPassword(email) {
+      if (!auth) throw new Error("network");
+      await sendLink({ action: "password", email }, () => AU.sendPasswordResetEmail(auth, email, { url: `${location.origin}/account.html` }));
+    },
     async signOut() {
       try { sessionStorage.removeItem("fn_seen"); } catch {}
       if (auth) await AU.signOut(auth);

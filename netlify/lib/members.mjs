@@ -32,8 +32,13 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const unb64 = (s) => JSON.parse(Buffer.from(s, "base64url").toString("utf8"));
 
 /* ---------- Who is logged in? Returns the member's uid, or null ---------- */
-let certs = { at: 0, keys: {} };
 export async function memberFromRequest(req) {
+  const claims = await loginFromRequest(req);
+  return claims && claims.email_verified === true ? claims.sub : null;   // not until they've tapped the link in the confirmation email
+}
+/* What a genuine login token says (sub, email, email_verified…), or null */
+let certs = { at: 0, keys: {} };
+export async function loginFromRequest(req) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
@@ -52,17 +57,16 @@ export async function memberFromRequest(req) {
 
   const project = serviceAccount().project_id, now = Date.now() / 1000;
   if (!good || claims.aud !== project || claims.iss !== `https://securetoken.google.com/${project}` || !(claims.exp > now) || !(claims.iat <= now + 300)) return null;
-  if (claims.email_verified !== true) return null;   // signed up with an email address and hasn't tapped the link in it yet
-  return typeof claims.sub === "string" && claims.sub ? claims.sub : null;
+  return typeof claims.sub === "string" && claims.sub ? claims : null;
 }
 
 /* ---------- Database access ---------- */
-let access = { token: "", until: 0 };
-async function accessToken(sa) {
-  if (access.token && Date.now() < access.until) return access.token;
+const passes = {};      // one per scope
+async function accessToken(sa, scope = "datastore") {
+  if (passes[scope] && Date.now() < passes[scope].until) return passes[scope].token;
   const now = Math.floor(Date.now() / 1000);
   const unsigned = `${b64({ alg: "RS256", typ: "JWT" })}.${b64({
-    iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore",
+    iss: sa.client_email, scope: `https://www.googleapis.com/auth/${scope}`,
     aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600
   })}`;
   const assertion = `${unsigned}.${createSign("RSA-SHA256").update(unsigned).sign(sa.private_key, "base64url")}`;
@@ -73,8 +77,22 @@ async function accessToken(sa) {
   });
   const body = await res.json();
   if (!res.ok) throw new Error(`Firebase sign-in failed: ${body.error_description || res.status}`);
-  access = { token: body.access_token, until: Date.now() + (body.expires_in - 120) * 1000 };
-  return access.token;
+  passes[scope] = { token: body.access_token, until: Date.now() + (body.expires_in - 120) * 1000 };
+  return passes[scope].token;
+}
+
+/* The link for a "confirm your email" (VERIFY_EMAIL) or "forgot password" (PASSWORD_RESET) email,
+   or null if nobody signed up with that address. Firebase makes the link and we send it. */
+export async function accountLink(requestType, email, continueUrl) {
+  const sa = serviceAccount();
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:sendOobCode`, {
+    method: "POST", headers: { authorization: `Bearer ${await accessToken(sa, "identitytoolkit")}`, "content-type": "application/json" },
+    body: JSON.stringify({ requestType, email, continueUrl, returnOobLink: true }), signal: AbortSignal.timeout(8000)
+  });
+  const body = await res.json();
+  if (res.ok) return body.oobLink || null;
+  if (/^(EMAIL_NOT_FOUND|USER_NOT_FOUND|INVALID_EMAIL)/.test(body.error?.message || "")) return null;
+  throw new Error(`Making the ${requestType} link: ${body.error?.message || res.status}`);
 }
 
 export async function firestore(sa, path, options = {}) {

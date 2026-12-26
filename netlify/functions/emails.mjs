@@ -6,6 +6,9 @@
      { action: "gold-choice" }             which gold alerts they are emailed about (Nerd Pro and the admin)
                     + kinds and tfs, strategies, or all three   saves a new choice
                     + start: true          turns emails they stopped back on
+   By anyone on the login page (if we can't send it, the page asks Firebase to send its own):
+     { action: "confirm", next }           the link that confirms the address they just signed up with
+     { action: "password", email }         the link to choose a new password
    By the admin only:
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
@@ -19,10 +22,10 @@
                     + count: true          only says how many people would get it
    See README → "Emails to members" for the setup.
    ===================================================================== */
-import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
-import { announcementEmail, endingEmail, goldEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
+import { accountLink, loginFromRequest, memberFromRequest, serviceAccount } from "../lib/members.mjs";
+import { MAX_PER_MAILING, SITE, mailConfig, sendMail } from "../lib/mail.mjs";
+import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
+import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 import { STRATEGIES } from "../lib/strategies.mjs";
 
@@ -84,12 +87,34 @@ async function choose(uid, me, body) {
   return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, open });
 }
 
+/* The confirmation and password emails. The answer never says whether an address has a membership. */
+async function link(req, body) {
+  const confirm = body.action === "confirm";
+  let email = String(body.email || "").trim();
+  if (confirm) {
+    const login = await loginFromRequest(req);
+    if (!login?.email || login.email_verified) return json(400, { error: "Nothing to confirm" });
+    email = login.email;      // only ever the address they signed up with
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return json(400, { error: "Bad request" });
+  if (!mailConfig()) return json(503, { error: "Email isn't set up" });
+  const count = await countLink(email);
+  if (count === "person") return json(429, { error: "Too many emails asked for" });
+  if (count === "day") return json(503, { error: "Daily limit for these emails reached" });
+  const next = ["setups", "alerts", "gold"].includes(body.next) ? `&next=${body.next}` : "";
+  const url = await accountLink(confirm ? "VERIFY_EMAIL" : "PASSWORD_RESET", email, `${SITE}/account.html${confirm ? `?confirmed=1${next}` : ""}`);
+  if (!url) return json(200, { ok: true });
+  const { sent } = await sendMail(confirm ? confirmEmail(url) : passwordEmail(url), [{ email }]);
+  return sent ? json(200, { ok: true }) : json(502, { error: "Not sent" });
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST" });
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
+    if (body?.action === "confirm" || body?.action === "password") return await link(req, body);
     const uid = await memberFromRequest(req), me = uid && await person(uid), action = body?.action;
 
     if (action === "welcome") {      // only for someone who joined in the last hour

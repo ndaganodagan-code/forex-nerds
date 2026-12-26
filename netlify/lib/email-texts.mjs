@@ -10,7 +10,7 @@ export const signalEmail = (s) => ({
   optOut: true,
   subject: `New signal: ${s.instrument} is live`,
   title: `A new ${s.instrument} signal is live`,
-  lines: [[s.direction, s.timeframe].filter(Boolean).join(" · "), "Log in with your Google account to see the entry zone, invalidation and target."].filter(Boolean),
+  lines: [[s.direction, s.timeframe].filter(Boolean).join(" · "), "Log in to see the entry zone, invalidation and target."].filter(Boolean),
   button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
 });
 
@@ -41,6 +41,23 @@ export const goldEmail = (alerts) => {
     button: { text: "See all alerts", url: `${SITE}/account.html?next=alerts` }
   };
 };
+
+/* Asked for by someone who may not be a member yet, so these say why they came */
+export const confirmEmail = (url) => ({
+  subject: "Confirm your email for ForexNerds",
+  title: "One step left: confirm your email",
+  lines: ["Tap the link below to confirm this is your address. Then go back to the website, and you're in."],
+  button: { text: "Confirm my email", url },
+  why: "You get this email because someone signed up at forexnerds.online with this address. If it wasn't you, ignore it."
+});
+
+export const passwordEmail = (url) => ({
+  subject: "Choose a new ForexNerds password",
+  title: "Choose a new password",
+  lines: ["Tap the link below to choose a new password. The link works for about an hour."],
+  button: { text: "Choose a new password", url },
+  why: "You get this email because someone asked for a new password for this address at forexnerds.online. If it wasn't you, ignore it. Your password stays the same."
+});
 
 export const welcomeEmail = () => ({
   subject: "Welcome to Forex Nerds",

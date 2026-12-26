@@ -53,10 +53,9 @@ const unsubscribeUrl = (uid, list) => `${SITE}/api/unsubscribe?u=${encodeURIComp
    Plain on purpose: with a logo, coloured header and big button, Gmail put them in Spam. */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* { subject, title, lines: [text], button: { text, url }, optOut: true or "gold" } for one member */
-function compose({ subject, title, lines, button, optOut }, to) {
+/* { subject, title, lines: [text], button: { text, url }, optOut: true or "gold", why: the reason at the end } for one member */
+function compose({ subject, title, lines, button, optOut, why = "You get this email because you're a member of Forex Nerds." }, to) {
   const first = (to.name || "").trim().split(/\s+/)[0], hi = first ? `Hi ${first},` : "Hi,", off = optOut ? unsubscribeUrl(to.uid, optOut === true ? "" : optOut) : null;
-  const why = "You get this email because you're a member of Forex Nerds.";
   const risk = "Trading is risky. Forex Nerds content is education, not financial advice.";
   return {
     subject, off,

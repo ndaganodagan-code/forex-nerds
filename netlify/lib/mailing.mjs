@@ -5,11 +5,13 @@
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
      emails_gold/{id}      one per gold alert email
      emails_once/{id}      one per welcome, receipt or reminder
+     email_links/{id}      how many confirmation and password emails were asked for: per address and hour, and per day
      email_optout/{uid}    members who pressed "Stop these emails"
      gold_optout/{uid}     the same, for gold alerts only
      gold_choice/{uid}     instruments, kinds and tfs: the alerts a member chose. Without one: every kind, on H4 and H1
                            strategies: the named strategies they ticked. None unless they did
    Only the server can read or write these. */
+import { createHash } from "node:crypto";
 import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
@@ -153,6 +155,19 @@ export async function setStopped(uid, stopped, list = "") {
   check(await firestore(serviceAccount(), `/${list === "gold" ? "gold_optout" : "email_optout"}/${uid}`, stopped
     ? { method: "PATCH", body: JSON.stringify({ fields: { at: { timestampValue: new Date().toISOString() } } }) }
     : { method: "DELETE" }), "Saving the member's email choice");
+}
+
+/* Confirmation and password emails can be asked for by anyone, so they are counted. The daily limit
+   keeps them from using up the 100 emails a day that signals and receipts need.
+   Returns "ok", "person" (this address asked too often) or "day". */
+const LINKS_PERSON = 4, LINKS_DAY = 50;
+export async function countLink(email) {
+  const sa = serviceAccount(), now = new Date().toISOString();
+  const who = createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 24);
+  const add = (id) => ({ transform: { document: `projects/${sa.project_id}/databases/(default)/documents/email_links/${id}`, fieldTransforms: [{ fieldPath: "asked", increment: num(1) }] } });
+  const res = check(await firestore(sa, ":commit", { method: "POST", body: JSON.stringify({ writes: [add(`${who}-${now.slice(0, 13)}`), add(`day-${now.slice(0, 10)}`)] }) }), "Counting emails");
+  const [person, day] = res.body.writeResults.map((w) => Number(w.transformResults[0].integerValue));
+  return person > LINKS_PERSON ? "person" : day > LINKS_DAY ? "day" : "ok";
 }
 
 /* One automatic email to one member, never twice. It never throws, because an email must not

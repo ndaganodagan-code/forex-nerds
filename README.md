@@ -158,7 +158,7 @@ For each instrument:
 - Remove `sample: true` once the analysis is your own.
 
 ## 👤 Member accounts (Firebase)
-Members sign up and log in at `account.html`, with their name, email and a password, or with Google. Someone who uses an email address has to tap a link sent to it before they get in. Firebase sends that email and the "forgot password" one; their wording is under **Authentication → Templates**.
+Members sign up and log in at `account.html`, with their name, email and a password, or with Google. Someone who uses an email address has to tap a link sent to it before they get in. That email and the "forgot password" one come from info@forexnerds.online, at most 50 a day together. Beyond that, or if our server can't send them, Firebase sends its own version from a firebaseapp.com address (wording under **Authentication → Templates**).
 - **Members** get a dashboard showing their plan (Free or Nerd Pro, with the end date) and their Academy progress. Progress is saved to their account, so it follows them to any device. Anything they ticked before signing up carries over the first time they log in.
 - **You** get `admin.html`. It lists every member with search, Free / Nerd Pro / ending-soon filters, each person's Academy progress and when they were last seen. It also has a CSV download and one-click **Upgrade / Extend / End Nerd Pro**.
 - **Nerd Pro members** skip the payment pop-up and go straight to Telegram. Locked setups show "You're Nerd Pro", and Academy Module 8 (CRT on Gold) unlocks.
