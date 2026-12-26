@@ -52,6 +52,7 @@ export async function memberFromRequest(req) {
 
   const project = serviceAccount().project_id, now = Date.now() / 1000;
   if (!good || claims.aud !== project || claims.iss !== `https://securetoken.google.com/${project}` || !(claims.exp > now) || !(claims.iat <= now + 300)) return null;
+  if (claims.email_verified !== true) return null;   // signed up with an email address and hasn't tapped the link in it yet
   return typeof claims.sub === "string" && claims.sub ? claims.sub : null;
 }
 
