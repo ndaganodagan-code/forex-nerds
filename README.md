@@ -25,7 +25,11 @@ Under **Write to your members** you can send your own announcement to everyone o
 Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
 
 ### Setting it up
-Emails are sent from your own Gmail, which allows 500 a day. One mailing stops at 450.
+Emails come from **ForexNerds <info@forexnerds.online>**, sent by Resend (https://resend.com), because Zoho Mail doesn't allow automatic emails from its mailboxes. Replies arrive in your Zoho inbox. Resend's free plan allows 100 emails a day and 3,000 a month. If that runs out, the rest go out from your Gmail so nobody misses a signal.
+- In Vercel, `RESEND_API_KEY` holds the Resend key (secret). With it, the test buttons send from info@. Members' emails move to info@ once `MAIL_SENDER` is `info`. Redeploy after changing either. Delete `MAIL_SENDER` to go back to Gmail.
+- In Namecheap, Resend's own records (on `send` and `resend._domainkey`) must stay, next to the Zoho ones.
+
+The Gmail backup allows 500 a day. One mailing stops at 450. To set it up:
 1. Log in to the Gmail you want to send from, and turn on 2-Step Verification: https://myaccount.google.com/signinoptions/twosv
 2. Create an app password named "Forex Nerds": https://myaccount.google.com/apppasswords. Google shows 16 letters, once.
 3. In Vercel, open the **forexnerds** project → **Settings → Environment Variables** and add `GMAIL_ADDRESS` (the Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters). Then redeploy.

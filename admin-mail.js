@@ -64,7 +64,7 @@
     run(go, async () => {
       const mail = draft(), { count, max } = await ask({ ...mail, count: true });
       if (!count) return toast("There's nobody to email yet.");
-      const extra = count > max ? ` Gmail's daily limit means only the first ${max} will get it.` : "";
+      const extra = count > max ? ` The daily limit means only the first ${max} will get it.` : "";
       if (!confirm(`Send "${mail.subject.trim()}" to ${count} member${count === 1 ? "" : "s"} now? This can't be undone.${extra}`)) return;
       id ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
       toast("Sending…");

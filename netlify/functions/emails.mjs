@@ -29,9 +29,9 @@ import { STRATEGIES } from "../lib/strategies.mjs";
 export const config = { path: "/api/emails", method: "POST" };
 
 const PROBLEM = {
-  login: "Gmail refused the app password. Create a new one and save it in Vercel.",
-  limit: "Gmail's daily sending limit was reached. Try again tomorrow.",
-  mail: "Gmail didn't accept the email. Please try again."
+  login: "The email service refused its password. Create a new one and save it in Vercel.",
+  limit: "The daily sending limit was reached. Try again tomorrow.",
+  mail: "The email service didn't accept the email. Please try again."
 };
 
 const samples = () => [
@@ -60,7 +60,7 @@ async function announce(body, me) {
   if (!subject || !message) return json(400, { error: "Write a subject and a message first." });
   const content = announcementEmail({ subject, message });
   if (body.test) {
-    const res = await sendMail({ ...content, subject: `Test: ${subject}` }, [me]);
+    const res = await sendMail({ ...content, subject: `Test: ${subject}` }, [me], { test: true });
     return res.sent ? json(200, { sent: 1, email: me.email }) : json(502, { error: PROBLEM[res.error] });
   }
   if (!/^[a-z0-9]{8,40}$/.test(body.id || "")) return json(400, { error: "Bad request" });
@@ -115,17 +115,17 @@ export default async (req) => {
       return json(200, { strategies: body.to });
     }
     if (action === "switch" && body.on !== true) { await setOn(false); return json(200, { on: false }); }
-    if (!ready) return json(409, { error: "Add the Gmail details in Vercel first." });
+    if (!ready) return json(409, { error: "Add the email details in Vercel first." });
 
     if (action === "switch") { await setOn(true); return json(200, { on: true }); }
     if (action === "test") {
       let sent = 0, error;
-      for (const m of samples()) { const res = await sendMail(m, [me]); sent += res.sent; error ??= res.error; if (!res.sent) break; }
+      for (const m of samples()) { const res = await sendMail(m, [me], { test: true }); sent += res.sent; error ??= res.error; if (!res.sent) break; }
       return error ? json(502, { error: PROBLEM[error] }) : json(200, { sent, email: me.email });
     }
     if (action === "gold-test") {
       const m = goldEmail([{ tf: "H1", kind: "CRT", dir: 1, at: Date.now(), low: 3636.5, high: 3649.6, sweep: 3635.7 }]);
-      const res = await sendMail({ ...m, subject: `Test: ${m.subject}` }, [me]);
+      const res = await sendMail({ ...m, subject: `Test: ${m.subject}` }, [me], { test: true });
       return res.sent ? json(200, { email: me.email }) : json(502, { error: PROBLEM[res.error] });
     }
     if (action === "announce") return await announce(body, me);

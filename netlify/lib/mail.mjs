@@ -1,11 +1,16 @@
 /* =====================================================================
    FOREX NERDS — SENDING EMAIL (server side)
    ---------------------------------------------------------------------
-   Sends through your own Gmail, so emails come from an address members
-   already know and no web address of your own is needed.
+   Emails come from info@forexnerds.online, sent by Resend (resend.com),
+   because Zoho Mail doesn't allow automatic emails from its mailboxes.
+   Resend's free plan allows 100 emails a day. If that runs out, or Resend
+   can't send, the rest go out from your Gmail so nobody misses one.
 
    Vercel → Settings → Environment Variables:
-     GMAIL_ADDRESS        the Gmail that emails are sent from
+     RESEND_API_KEY       a "Sending access" key from resend.com. SECRET.
+     MAIL_SENDER          "info" sends everything from info@. Without it, only
+                          your own test emails do, and members' come from Gmail.
+     GMAIL_ADDRESS        the Gmail used as the backup
      GMAIL_APP_PASSWORD   a 16-letter app password for that Gmail, from
                           myaccount.google.com/apppasswords (not the normal
                           password). SECRET: never put it in this folder.
@@ -18,13 +23,25 @@ import { serviceAccount } from "./members.mjs";
 
 export const SITE = (process.env.SITE_URL || "https://forexnerds.vercel.app").replace(/\/$/, "");
 export const MAX_PER_MAILING = 450;
-const HOST = process.env.SMTP_HOST || "smtp.gmail.com", PORT = Number(process.env.SMTP_PORT) || 465;  // only changed for testing
+const NAME = "ForexNerds", PORT = Number(process.env.SMTP_PORT) || 465;      // SMTP_ values are only for testing
 const ADDRESS = /^[^\s<>"(),:;\\@]+@[^\s<>"(),:;\\@]+\.[^\s<>"(),:;\\@]+$/;
 
-export function mailConfig() {
+function gmail() {
   const user = (process.env.GMAIL_ADDRESS || "").trim(), pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
-  return ADDRESS.test(user) && pass ? { user, pass } : null;
+  return ADDRESS.test(user) && pass ? { host: process.env.SMTP_HOST || "smtp.gmail.com", user, pass, from: user } : null;
 }
+function info() {
+  const pass = (process.env.RESEND_API_KEY || "").trim();
+  return pass ? { host: process.env.SMTP_HOST || "smtp.resend.com", user: "resend", pass, from: "info@forexnerds.online" } : null;
+}
+/* Who sends, in order: the next one takes over what the one before couldn't send.
+   A test uses info@ alone, so that it shows whether info@ works. */
+function senders(test) {
+  const main = info();
+  if (main && test) return [main];
+  return [process.env.MAIL_SENDER === "info" && main, gmail()].filter(Boolean);
+}
+export const mailConfig = () => senders()[0] || null;
 
 /* ---------- Unsubscribe links: only the server can make a valid one ---------- */
 /* list: "" stops every email with the link, "gold" only the gold alerts */
@@ -70,8 +87,8 @@ function message(from, to, mail) {
   const line = `fn-${randomUUID()}`;
   const part = (type, body) => `--${line}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n${quoted(body)}\r\n`;
   return [
-    `From: Forex Nerds <${from}>`, `To: <${to}>`, `Subject: ${header(mail.subject)}`,
-    `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,      // Gmail adds the message id
+    `From: ${NAME} <${from}>`, `To: <${to}>`, `Subject: ${header(mail.subject)}`,
+    `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,      // the mail server adds the message id
     ...(mail.off ? [`List-Unsubscribe: <${mail.off}>`, "List-Unsubscribe-Post: List-Unsubscribe=One-Click"] : []),
     "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${line}"`, "",
     part("text/plain", mail.text) + part("text/html", mail.html) + `--${line}--`
@@ -81,8 +98,8 @@ function message(from, to, mail) {
 /* ---------- One connection to the mail server ---------- */
 class Refused extends Error { constructor(code, text) { super(`${code} ${text}`); this.code = code; } }
 
-async function connect({ user, pass }) {
-  const socket = tls.connect({ host: HOST, port: PORT, servername: HOST });
+async function connect({ host, user, pass, from }) {
+  const socket = tls.connect({ host, port: PORT, servername: host });
   socket.setEncoding("utf8"); socket.setTimeout(20000, () => socket.destroy(new Error("The mail server stopped answering")));
   let buffer = "", ended = null, wake = () => {};
   socket.on("data", (d) => { buffer += d; wake(); });
@@ -110,10 +127,10 @@ async function connect({ user, pass }) {
   return {
     get open() { return !ended; },
     async send(to, mail) {
-      await say(`MAIL FROM:<${user}>`, "250");
+      await say(`MAIL FROM:<${from}>`, "250");
       await say(`RCPT TO:<${to}>`, "25");
       await say("DATA", "354");
-      await say(message(user, to, mail).replace(/^\./gm, "..") + "\r\n.", "250");
+      await say(message(from, to, mail).replace(/^\./gm, "..") + "\r\n.", "250");
     },
     reset: () => say("RSET", "250"),
     close() { if (!ended) socket.end("QUIT\r\n"); }
@@ -122,15 +139,27 @@ async function connect({ user, pass }) {
 
 /* Sends one email each, so nobody sees anyone else's address.
    people = [{ uid, email, name }]. content can also be a function that gets the person
-   and returns their own email. Returns { sent, failed, error }; error is
-   "login" (Gmail refused the password), "limit" (Gmail's daily limit) or "mail". */
-export async function sendMail(content, people) {
-  const config = mailConfig(), queue = people.filter((p) => ADDRESS.test(p.email));
+   and returns their own email. test: see senders(). Returns { sent, failed, error }; error is
+   "login" (the password or key was refused), "limit" (the daily limit) or "mail". */
+export async function sendMail(content, people, { test = false } = {}) {
   const deadline = Date.now() + 240000;      // stop before Vercel cuts the function off at 5 minutes
-  let sent = 0, failed = people.length - queue.length, error = failed ? "mail" : null, stop = false;
+  let left = people.filter((p) => ADDRESS.test(p.email)), sent = 0, error = left.length < people.length ? "mail" : null;
+  for (const config of senders(test)) {
+    if (!left.length) break;
+    const res = await sendFrom(config, content, left, deadline);
+    if (res.sent < left.length) error = res.error || "mail";
+    sent += res.sent; left = res.left;
+  }
+  return { sent, failed: people.length - sent, error: sent === people.length ? null : error };
+}
+
+/* Sends what it can through one account. left: the people who still need their email */
+async function sendFrom(config, content, people, deadline) {
+  const queue = [...people], left = [];
+  let sent = 0, error = null, stop = false;
   const problem = (e) => {
     console.error("Email not sent:", e.message);
-    if (/5\.4\.5|limit/i.test(e.message)) { error = "limit"; stop = true; }
+    if (/5\.4\.5|limit|quota/i.test(e.message)) { error = "limit"; stop = true; }
     else error ??= "mail";
   };
   async function worker() {
@@ -144,7 +173,8 @@ export async function sendMail(content, people) {
       const p = queue.shift();
       try { await line.send(p.email, compose(typeof content === "function" ? content(p) : content, p)); sent++; }
       catch (e) {
-        failed++; problem(e);
+        if (e instanceof Refused) left.push(p);      // if the connection broke, it may have gone out, so it isn't tried again
+        problem(e);
         // After a refusal the same connection can go on; after anything else, start a new one
         if (!(e instanceof Refused)) line = null;
         else if (!stop) await line.reset().catch(() => { line = null; });
@@ -153,5 +183,5 @@ export async function sendMail(content, people) {
     line?.close();
   }
   await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
-  return { sent, failed: failed + queue.length, error };
+  return { sent, left: [...left, ...queue], error };
 }
