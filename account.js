@@ -1,4 +1,4 @@
-/* Forex Nerds — account page: Google sign-in and dashboard */
+/* Forex Nerds — account page: sign-up, log in and dashboard */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -6,7 +6,7 @@
   const A = window.FNAuth;
   const esc = A.esc;
   const C = window.FN || {};
-  const views = ["vLoading", "vOff", "vAuth", "vDash"];
+  const views = ["vLoading", "vOff", "vAuth", "vConfirm", "vDash"];
   let state = null;
 
   function show(id) { views.forEach((v) => ($("#" + v).hidden = v !== id)); window.scrollTo(0, 0); }
@@ -18,7 +18,11 @@
     if (/network|unavailable/.test(c)) return "Couldn't connect. Check your internet, then refresh the page.";
     if (/too-many-requests/.test(c)) return "Too many attempts. Please wait a few minutes and try again.";
     if (/user-disabled/.test(c)) return "This account has been turned off. Please contact us on Telegram.";
-    return `Google sign-in didn't work. Please try again.${err && err.code ? ` (${err.code})` : ""}`;
+    if (/email-already-in-use/.test(c)) return "That email already has a membership. Log in instead, or continue with Google if you joined that way.";
+    if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "That email and password don't match. Try again, tap \"Forgot your password?\", or continue with Google if you joined that way.";
+    if (/invalid-email|missing-email/.test(c)) return "That email address doesn't look right. Please check it.";
+    if (/weak-password|password-does-not-meet/.test(c)) return "Please choose a stronger password, with at least 8 characters.";
+    return `Signing in didn't work. Please try again.${err && err.code ? ` (${err.code})` : ""}`;
   }
 
   /* ---------- Mobile menu ---------- */
@@ -42,18 +46,82 @@
   if (C.links && C.links.openAccount) $("#hfmLink").href = C.links.openAccount;
 
   /* ---------- Continue with Google ---------- */
-  if (new URLSearchParams(location.search).has("new")) {   // came from a "Sign up" button
-    $("#authTitle").textContent = "Sign up free";
-    $("#authLead").textContent = "Join with your Gmail. It takes one tap, and there's no password to remember.";
-  }
   const gBtn = $("#googleBtn"), gMsg = $("#authMsg");
+  const say = (el, text, ok) => { el.textContent = text; el.classList.toggle("is-ok", !!ok); };
   $("#inApp").hidden = !/FBAN|FBAV|Instagram|Telegram|TikTok|musical_ly|WhatsApp|; wv\)/i.test(navigator.userAgent);
   gBtn.addEventListener("click", async () => {
-    gBtn.disabled = true; gMsg.textContent = "";
+    gBtn.disabled = true; say(gMsg, "");
     try { await A.signIn(); toast("You're logged in ✓"); await openDashboard(); }
-    catch (e) { console.warn("Sign-in failed", e); show("vAuth"); gMsg.textContent = friendly(e); }
+    catch (e) { console.warn("Sign-in failed", e); show("vAuth"); say(gMsg, friendly(e)); }
     finally { gBtn.disabled = false; }
   });
+
+  /* ---------- Email and password ---------- */
+  const query = new URLSearchParams(location.search);
+  const form = $("#fAuth"), emailBtn = $("#emailBtn"), pw = form.password;
+  let joining = false;
+  function setMode(join) {   // the same form signs up (join) or logs in
+    joining = join;
+    $("#authTitle").textContent = emailBtn.textContent = join ? "Sign up free" : "Log in";
+    $("#authLead").textContent = join ? "Join to save your Academy progress and get Nerd Pro." : "Welcome back. Save your Academy progress and manage Nerd Pro.";
+    $("#nameField").hidden = !join; $("#forgotBtn").hidden = join;
+    pw.autocomplete = join ? "new-password" : "current-password";
+    pw.placeholder = join ? "At least 8 characters" : "";
+    $("#switchText").textContent = join ? "Already a member?" : "New here?";
+    $("#switchBtn").textContent = join ? "Log in" : "Sign up free";
+    say(gMsg, "");
+  }
+  setMode(query.has("new"));   // came from a "Sign up" button
+  $("#switchBtn").addEventListener("click", () => setMode(!joining));
+  $("#pwEye").addEventListener("click", (e) => {
+    const hide = pw.type === "text";
+    pw.type = hide ? "password" : "text"; e.target.textContent = hide ? "Show" : "Hide";
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = form.full_name.value.trim(), email = form.email.value.trim(), password = pw.value;
+    const wrong = (text, field) => { say(gMsg, text); field.focus(); };
+    if (joining && !name) return wrong("Please enter your name.", form.full_name);
+    if (!/^\S+@\S+\.\S+$/.test(email)) return wrong("Please enter your email address.", form.email);
+    if (!password) return wrong("Please enter your password.", pw);
+    if (joining && password.length < 8) return wrong("Please choose a password with at least 8 characters.", pw);
+    emailBtn.disabled = true; say(gMsg, "");
+    try {
+      if (joining) await A.signUpEmail(name, email, password); else await A.logInEmail(email, password);
+      pw.value = "";
+      if (A.pendingEmail) showConfirm(); else { toast("You're logged in ✓"); await openDashboard(); }
+    } catch (err) { console.warn("Email sign-in failed", err); show("vAuth"); say(gMsg, friendly(err)); }
+    finally { emailBtn.disabled = false; }
+  });
+
+  $("#forgotBtn").addEventListener("click", async (e) => {
+    const email = form.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { say(gMsg, "Type your email above first, then tap \"Forgot your password?\" again."); return form.email.focus(); }
+    e.target.disabled = true;
+    try { await A.resetPassword(email); say(gMsg, `If ${email} has a membership, a link to choose a new password is on its way. Check your spam folder too.`, true); }
+    catch (err) { say(gMsg, friendly(err)); }
+    finally { e.target.disabled = false; }
+  });
+
+  /* ---------- Waiting for the email to be confirmed ---------- */
+  const cMsg = $("#cMsg");
+  function showConfirm() { $("#cEmail").textContent = A.pendingEmail; say(cMsg, ""); show("vConfirm"); }
+  async function checkConfirm(tapped) {
+    if (!(await A.checkConfirmed())) { if (tapped) say(cMsg, "Not confirmed yet. Tap the link in the email first, then try again."); return; }
+    if ($("#vConfirm").hidden) return;   // already on its way in
+    toast("Email confirmed ✓");
+    await openDashboard().catch(() => { show("vAuth"); say(gMsg, "Couldn't connect. Check your internet, then refresh the page."); });
+  }
+  $("#cDone").addEventListener("click", async (e) => { e.target.disabled = true; await checkConfirm(true); e.target.disabled = false; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#vConfirm").hidden) checkConfirm(false); });   // back from the email app
+  $("#cAgain").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    try { await A.sendConfirmation(); say(cMsg, "Sent again ✓ It can take a minute or two.", true); }
+    catch (err) { say(cMsg, friendly(err)); }
+    setTimeout(() => { e.target.disabled = false; }, 30000);
+  });
+  $("#cOther").addEventListener("click", async () => { await A.cancelPending(); setMode(true); show("vAuth"); });
 
   /* ---------- Dashboard ---------- */
   async function openDashboard() {
@@ -162,9 +230,11 @@
   /* ---------- Start ---------- */
   A.ready.then((s) => {
     if (!s.configured) return show("vOff");
-    const offline = () => { show("vAuth"); gMsg.textContent = "Couldn't connect. Check your internet, then refresh the page."; };
+    const offline = () => { show("vAuth"); say(gMsg, "Couldn't connect. Check your internet, then refresh the page."); };
     if (s.error) return offline();
     if (s.user) return openDashboard().catch(offline);
+    if (A.pendingEmail) return showConfirm();
     show("vAuth");
+    if (query.has("confirmed")) say(gMsg, "Your email is confirmed ✓ Log in to continue.", true);
   });
 })();

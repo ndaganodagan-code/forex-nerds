@@ -158,7 +158,7 @@ For each instrument:
 - Remove `sample: true` once the analysis is your own.
 
 ## 👤 Member accounts (Firebase)
-Members sign up and log in with their Google (Gmail) account at `account.html`.
+Members sign up and log in at `account.html`, with their name, email and a password, or with Google. Someone who uses an email address has to tap a link sent to it before they get in. Firebase sends that email and the "forgot password" one; their wording is under **Authentication → Templates**.
 - **Members** get a dashboard showing their plan (Free or Nerd Pro, with the end date) and their Academy progress. Progress is saved to their account, so it follows them to any device. Anything they ticked before signing up carries over the first time they log in.
 - **You** get `admin.html`. It lists every member with search, Free / Nerd Pro / ending-soon filters, each person's Academy progress and when they were last seen. It also has a CSV download and one-click **Upgrade / Extend / End Nerd Pro**.
 - **Nerd Pro members** skip the payment pop-up and go straight to Telegram. Locked setups show "You're Nerd Pro", and Academy Module 8 (CRT on Gold) unlocks.
@@ -171,7 +171,7 @@ Members sign up and log in with their Google (Gmail) account at `account.html`.
 - `profiles` holds one record per member: name, email, plan, Pro end date and Academy progress. `payments` holds Nylon Pay payments and only the website's server can write to it.
 
 ### If the website address changes
-In Firebase, open **Authentication → Settings → Authorized domains** and add the new address, or Google sign-in is refused there.
+In Firebase, open **Authentication → Settings → Authorized domains** and add the new address, or signing in is refused there.
 
 ### Making someone an admin
 1. They log in once at `account.html`.

@@ -52,17 +52,39 @@
         <div class="mem-head">
           <img src="assets/logo.jpg" alt="" class="mem-logo" />
           <h1 id="authTitle">Log in</h1>
-          <p class="muted" id="authLead">Use your Gmail to save your Academy progress and manage Nerd Pro.</p>
+          <p class="muted" id="authLead">Welcome back. Save your Academy progress and manage Nerd Pro.</p>
         </div>
 
         <button class="btn btn--block btn--lg gbtn" id="googleBtn" type="button">
           <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.7 6c4.5-4.2 6.8-10.300 6.800-17.600z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200C.900 16.500 0 20.100 0 24s.900 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>
           <span>Continue with Google</span>
         </button>
-        <p class="form-msg" id="authMsg" role="alert"></p>
-        <p class="muted small mem-inapp" id="inApp" hidden>Google sign-in doesn't work inside some apps. If the button does nothing, open this page in Chrome or Safari.</p>
-        <p class="muted small">New here? The same button creates your free membership. By continuing you accept that trading is risky and that Forex Nerds content is education, not financial advice.</p>
+        <p class="muted small mem-inapp" id="inApp" hidden>Google sign-in doesn't work inside some apps. If the button does nothing, use your email below, or open this page in Chrome or Safari.</p>
+        <p class="or"><span>or use your email</span></p>
+        <form class="mem-form" id="fAuth" novalidate>
+          <label class="mfield" id="nameField" hidden><span>Full name</span><input type="text" name="full_name" maxlength="80" autocomplete="name" /></label>
+          <label class="mfield"><span>Email</span><input type="email" name="email" maxlength="200" autocomplete="email" autocapitalize="none" spellcheck="false" /></label>
+          <div class="mfield"><label for="authPw">Password</label>
+            <span class="pw"><input type="password" name="password" id="authPw" maxlength="200" autocomplete="current-password" /><button type="button" class="pw__eye" id="pwEye">Show</button></span></div>
+          <button type="button" class="linkish" id="forgotBtn">Forgot your password?</button>
+          <p class="form-msg" id="authMsg" role="alert"></p>
+          <button class="btn btn--primary btn--block" type="submit" id="emailBtn">Log in</button>
+        </form>
+        <p class="muted small mem-switch"><span id="switchText">New here?</span> <button type="button" class="linkish" id="switchBtn">Sign up free</button></p>
+        <p class="muted small">By continuing you accept that trading is risky and that Forex Nerds content is education, not financial advice.</p>
         <p class="login-note"><strong>This is not a trading account.</strong> It only signs you in to Forex Nerds, and no deposit is needed. To trade, <a href="https://www.hfm.com/sv/en/?refid=30607550" id="hfmLink" target="_blank" rel="noopener">open an HFM broker account ↗</a> instead.</p>
+      </section>
+
+      <!-- Signed up with an email address that isn't confirmed yet -->
+      <section class="mem-card mem-card--narrow mem-center" id="vConfirm" hidden>
+        <span class="big-icon" aria-hidden="true">📩</span>
+        <h1>Check your email</h1>
+        <p class="muted">We sent a link to <strong id="cEmail"></strong>. Tap it to confirm your email, then come back here.</p>
+        <p class="muted small">Can't see it? Look in your spam folder.</p>
+        <p class="form-msg" id="cMsg" role="alert"></p>
+        <button class="btn btn--primary btn--block" type="button" id="cDone">I've confirmed my email</button>
+        <button class="btn btn--ghost btn--block" type="button" id="cAgain">Send it again</button>
+        <button type="button" class="linkish" id="cOther">Use a different email</button>
       </section>
 
       <!-- Dashboard -->

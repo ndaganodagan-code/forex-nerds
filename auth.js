@@ -1,14 +1,15 @@
 /* =====================================================================
    FOREX NERDS — MEMBER ACCOUNTS (shared by every page)
    ---------------------------------------------------------------------
-   • Google sign-in and the member database, using firebase-config.js
+   • Email or Google sign-in and the member database, using firebase-config.js
    • Adds "Log in" and "Sign up", or "My profile", to the top bar
    • Makes the site Pro-aware (Nerd Pro members skip the payment prompt)
    • Exposes window.FNAuth for the other scripts:
        FNAuth.ready      → Promise<{ configured, user, profile }>
        FNAuth.isPro(p)   → true if the profile has an active Nerd Pro plan
        FNAuth.getToken() → Promise<Firebase ID token, or null if logged out>
-       FNAuth.signIn(), signOut(), refresh(), saveProfile(), addModules(),
+       FNAuth.signUpEmail(), logInEmail(), sendConfirmation(), checkConfirmed(), resetPassword()
+       FNAuth.signIn() (Google), signOut(), refresh(), saveProfile(), addModules(),
        removeModule(), getSignals(), watchGold()
        Admin only: listMembers(), setPlan(), listPayments(), saveSignal(), deleteSignal()
    ===================================================================== */
@@ -63,7 +64,9 @@
     const d = snap.data();
     return { ...d, id: snap.id, pro_until: iso(d.pro_until), created_at: iso(d.created_at), last_seen: iso(d.last_seen), modules: d.modules || [] };
   }
-  const toUser = (u) => (u ? { id: u.uid, email: u.email, name: u.displayName || "" } : null);
+  /* Someone who signed up with an email address counts as logged in only once they've confirmed it. */
+  const isPending = (u) => !!u && !u.emailVerified && !u.providerData.some((p) => p.providerId === "google.com");
+  const toUser = (u) => (u && !isPending(u) ? { id: u.uid, email: u.email, name: u.displayName || "" } : null);
 
   async function loadProfile(user) {
     if (!user) return null;
@@ -90,11 +93,26 @@
     return p;
   }
 
+  /* The link in the email is opened elsewhere, so ask Firebase whether it has been tapped yet. */
+  async function recheck() {
+    const u = auth.currentUser;
+    if (!isPending(u)) return;
+    try { await u.reload(); if (!isPending(auth.currentUser)) await auth.currentUser.getIdToken(true); }
+    catch (e) { console.warn("Email not checked", e); }
+  }
+  /* After confirming, they come back to the login page (and on to where they were going) */
+  function confirmBack() {
+    const q = new URLSearchParams({ confirmed: "1" }), next = new URLSearchParams(location.search).get("next");
+    if (next) q.set("next", next);
+    return { url: `${location.origin}/account.html?${q}` };
+  }
+
   async function load() {
     if (!configured) return { configured: false, user: null, profile: null };
     let user = null;
     try {
       await connect();
+      await recheck();
       user = toUser(auth.currentUser);
       const profile = await loadProfile(user);
       // Record a visit once per browser session (helps you see who is active)
@@ -168,7 +186,7 @@
   window.FNAuth = {
     ready, isPro, fmtDate, modules: MODULES, esc,
     get user() { return auth ? toUser(auth.currentUser) : null; },
-    async getToken() { await ready; return auth && auth.currentUser ? auth.currentUser.getIdToken() : null; },
+    async getToken() { await ready; return auth && toUser(auth.currentUser) ? auth.currentUser.getIdToken() : null; },
     /* Opens Google's account chooser. Call it straight from a click, or the browser blocks the window. */
     async signIn() {
       if (!auth) throw new Error("network");
@@ -176,6 +194,23 @@
       google.setCustomParameters({ prompt: "select_account" });
       return toUser((await AU.signInWithPopup(auth, google)).user);
     },
+    /* Email and password. The member is logged in only after tapping the link in the email. */
+    async signUpEmail(name, email, password) {
+      if (!auth) throw new Error("network");
+      const { user } = await AU.createUserWithEmailAndPassword(auth, email, password);
+      await AU.updateProfile(user, { displayName: name }).catch((e) => console.warn("Name not saved", e));
+      await AU.sendEmailVerification(user, confirmBack()).catch((e) => console.warn("Confirmation email not sent", e));
+    },
+    async logInEmail(email, password) {
+      if (!auth) throw new Error("network");
+      return toUser((await AU.signInWithEmailAndPassword(auth, email, password)).user);
+    },
+    /* The address still waiting to be confirmed, or null */
+    get pendingEmail() { return auth && isPending(auth.currentUser) ? auth.currentUser.email : null; },
+    sendConfirmation() { return AU.sendEmailVerification(auth.currentUser, confirmBack()); },
+    async checkConfirmed() { await recheck(); return toUser(auth.currentUser); },
+    cancelPending() { return AU.signOut(auth); },
+    resetPassword(email) { return auth ? AU.sendPasswordResetEmail(auth, email, { url: `${location.origin}/account.html` }) : Promise.reject(new Error("network")); },
     async signOut() {
       try { sessionStorage.removeItem("fn_seen"); } catch {}
       if (auth) await AU.signOut(auth);

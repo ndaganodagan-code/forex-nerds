@@ -48,6 +48,12 @@
 .gbtn:hover { background: #f3f5f4; }
 .gbtn svg { flex: none; }
 .mem-inapp { color: var(--gold); }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.mem-switch { text-align: center; }
+.mem-switch .linkish { color: var(--green); font-size: inherit; }
+.mem-center .linkish { align-self: center; }
+#cEmail { color: var(--text); overflow-wrap: anywhere; }
 
 /* dashboard */
 .dash { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 20px; }

@@ -25,7 +25,7 @@
   /* ---------- What the visitor sees ---------- */
   function show(id) { ["vLoading", "vGate", "vGold"].forEach((v) => ($("#" + v).hidden = v !== id)); }
   const GATES = {
-    login: ["Log in to see alerts", "Live alerts are part of Nerd Pro. Members, log in with the Gmail you joined with. New here? Log in with any Gmail first, then get Nerd Pro.", "Member login", "account.html?next=alerts"],
+    login: ["Log in to see alerts", "Live alerts are part of Nerd Pro. Members, log in the same way you joined. New here? Sign up free first, then get Nerd Pro.", "Log in or sign up", "account.html?next=alerts"],
     free: ["Alerts are for Nerd Pro", "Nerd Pro members see CRT, change of character, break of structure and liquidity sweeps on gold the moment a candle closes, on five timeframes.", "Get Nerd Pro", "index.html?pay=1"],
     error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "alerts.html"],
     off: ["Member accounts are coming soon", "Alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
