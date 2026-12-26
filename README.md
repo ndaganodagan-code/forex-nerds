@@ -13,7 +13,7 @@ The **Activity** tab shows new members, visits by logged-in members, payments an
 
 ## 📧 Emails to members
 `admin.html` → **Emails**. Once switched on, these go out by themselves:
-- **New signal**, to members with active Nerd Pro, when you post one. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
+- **New signal**, to members with active Nerd Pro, when you post one. Free members who turned notifications on get only the notification. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
 - **Welcome**, when someone joins.
 - **Payment receipt**, when a Mobile Money payment arrives.
 - **Reminder**, 3 days before someone's Nerd Pro ends. Checked once a day.
@@ -22,7 +22,7 @@ Under **Write to your members** you can send your own announcement to everyone o
 
 **Alerts by email** sends each new H4 and H1 gold alert, and M15 to members who tick it on the **Alerts** page (about 20 more emails a day). M5 and M1 are never emailed. In **Your alert settings** at the top of the Alerts page, choose **Nobody**, **Only me** or **Nerd Pro members**. Each member chooses the instruments, kinds and timeframes they get there, under **Choose your patterns**. They see that box only once you choose **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. M15 and forex emails pause sooner, so there is always room for a full day of H4 and H1 emails. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
 
-Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on. Nerd Pro members can also turn emails off and on under **Emails** on the Alerts page. Receipts, the welcome and the emails about logging in always go out.
+Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on. Members can also turn emails off and on under **Emails** on the Alerts page. Receipts, the welcome and the emails about logging in always go out.
 
 **App notifications:** new signals, announcements, reminders and receipts also go to every device where the member turned notifications on, even if their emails are off. When you send yourself a test announcement, it comes as a notification too.
 
@@ -46,7 +46,7 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 **How it works:** MetaTrader 5 runs **ForexNerdsGoldSender** on an XAUUSD chart. It calls `/api/gold-alerts` for each alert and every 5 minutes, and the page updates by itself. If MetaTrader closes or the computer sleeps, the page says "Watcher offline" within about 12 minutes. When it comes back, it adds the H4, H1 and M15 alerts it missed in the last day.
 
-**App notifications:** members get the alerts they chose by email, and also as notifications on every device where they tap **Turn on notifications** on the Alerts page. It works in the browser and in the installed app, and only on forexnerds.online. On iPhones and iPads it works only in the installed app, which has its own login. Notifications are free and have no daily limit. Logging out turns them off on that device. `sw-push.js` shows them (loaded by `sw.js`), and `netlify/lib/push.mjs` sends them. In the database, `push_devices` lists the devices, `pushes` records what was sent, and `settings/push` holds the keys. Never delete or share `settings/push`: without it, everyone has to turn notifications on again.
+**App notifications:** members get the alerts they chose by email, and also as notifications on every device where they tap **Turn on notifications** on the Alerts page. It works in the browser and in the installed app, and only on forexnerds.online. On iPhones and iPads it works only in the installed app, which has its own login. Notifications are free and have no daily limit. Logging out turns them off on that device. Every member can turn them on. Free members get new signals (what the website shows everyone, without prices), your announcements and their receipts, but no alerts. `sw-push.js` shows them (loaded by `sw.js`), and `netlify/lib/push.mjs` sends them. In the database, `push_devices` lists the devices, `pushes` records what was sent, and `settings/push` holds the keys. Never delete or share `settings/push`: without it, everyone has to turn notifications on again.
 
 **Setting up the sender:** in MetaTrader 5, open **Tools → Options → Expert Advisors**, tick **Allow WebRequest for listed URL** and add `https://forexnerds.vercel.app`. Then add ForexNerdsGoldSender to one XAUUSD chart. **Algo Trading** can stay off, because it never trades. The bottom left of the chart should say "Website alerts: connected".
 

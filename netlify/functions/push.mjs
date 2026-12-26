@@ -1,15 +1,16 @@
 /* =====================================================================
    FOREX NERDS — TURNING APP NOTIFICATIONS ON AND OFF
    ---------------------------------------------------------------------
-   POST /api/push, by a Nerd Pro member or the admin, for the device they are on:
+   POST /api/push, by any logged-in member, for the device they are on:
      { action: "key" }                     the key their browser needs first
      { action: "on", device }              what the browser gave back
      { action: "off", endpoint }
      { action: "test", endpoint }          an example, to that device only
+   Free members get news, new signals (without prices) and receipts. Alerts are part of Nerd Pro.
    Which alerts they get is chosen on the Alerts page (netlify/functions/emails.mjs).
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { goldTo, person } from "../lib/mailing.mjs";
+import { person } from "../lib/mailing.mjs";
 import { addDevice, cleanDevice, findDevice, publicKey, removeDevice, sendPush } from "../lib/push.mjs";
 import { json } from "../lib/signals.mjs";
 
@@ -23,9 +24,7 @@ export default async (req) => {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
     const uid = await memberFromRequest(req), me = uid && await person(uid), action = body?.action;
     if (!me) return json(401, { error: "Log in first" });
-    if (action === "off") { await removeDevice(uid, String(body.endpoint)); return json(200, { on: false }); }   // also after Nerd Pro has ended
-    if (!(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(403, { error: "Alerts are for Nerd Pro members" });
-
+    if (action === "off") { await removeDevice(uid, String(body.endpoint)); return json(200, { on: false }); }
     if (action === "key") return json(200, { key: await publicKey() });
     if (action === "on") {
       const device = cleanDevice(body.device);
@@ -36,7 +35,7 @@ export default async (req) => {
     if (action === "test") {
       const device = await findDevice(uid, String(body.endpoint));
       if (!device) return json(404, { error: "Notifications are off on this device" });
-      const { sent } = await sendPush([{ device, notice: { title: "Test: Gold H1: bullish CRT", body: "Notifications work on this device. Real alerts look like this one.", tag: `test-${Date.now()}`, at: Date.now(), url: "/alerts.html" } }]);
+      const { sent } = await sendPush([{ device, notice: { title: "Test from ForexNerds", body: "Notifications work on this device.", tag: `test-${Date.now()}`, at: Date.now(), url: "/alerts.html" } }]);
       return sent ? json(200, { sent }) : json(502, { error: "The test didn't go through" });
     }
     return json(400, { error: "Bad request" });

@@ -14,6 +14,7 @@
 .pick form { display: grid; gap: 28px; margin-top: 20px; }
 .pick h2 { font-size: 1.05rem; margin-bottom: 8px; }
 .pick p { max-width: 75ch; margin-bottom: 8px; }
+#vGate + .reach { width: 100%; max-width: 460px; margin: 20px auto 0; grid-template-columns: 1fr; }
 .pick__note { color: var(--gold); }
 .reach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 28px 40px; }
 .pick__admin { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin: 14px 0; }

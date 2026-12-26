@@ -30,11 +30,14 @@
     error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "alerts.html"],
     off: ["Member accounts are coming soon", "Alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
   };
+  /* Free members can still turn on notifications for news, new signals and receipts */
+  const freeBox = () => $("#vGate").after($("#push"));
   function gate(why) {
     if (stop) { stop(); stop = null; }
     const [title, text, label, href] = GATES[why];
     $("#gateTitle").textContent = title; $("#gateText").textContent = text;
     $("#gateBtn").textContent = label; $("#gateBtn").href = href;
+    if (why === "free") freeBox();
     show("vGate");
   }
 
@@ -130,8 +133,9 @@
   function paintPicker(c, only) {
     $("#pickPatterns").hidden = !!c.hidden;
     $("#pickStrats").hidden = !!c.hidden || !c.list.length;
+    paintMail(c.stopped);
+    document.dispatchEvent(new CustomEvent("fn:alerts", { detail: allowed() }));      // push.js shows the notifications box
     if (c.hidden) return;
-    document.dispatchEvent(new CustomEvent("fn:alerts"));      // push.js shows the notifications box
     chosen = new Set(c.strategies);
     if (!only) $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
       `<fieldset><legend>${esc(group)}</legend><ol>${c.list.filter((s) => s.group === group).map(strategy).join("")}</ol></fieldset>`).join("");
@@ -141,11 +145,6 @@
     const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet");
     $("#stratCount").textContent = count(chosen.size, c.list.length);
     $("#patternCount").textContent = count(c.instruments.length && c.tfs.length ? c.kinds.length : 0, $$('[name="kinds"]').length);
-    mailOn = !c.stopped;
-    $("#mailState").textContent = mailOn ? "On. The alerts you chose below, new signals, news and reminders also come by email."
-      : c.stopped === "gold" ? "Alert emails are off. Signals, news and reminders still come by email."
-      : "Off. Alerts, signals, news and reminders come only to devices where notifications are on. We still email your receipts and anything about your login.";
-    $("#mailSwitch").textContent = mailOn ? "Turn off emails" : "Turn emails back on";
     if (data) paintList(new Set());
   }
   for (const [id, names] of Object.entries(FORMS)) {
@@ -159,6 +158,15 @@
     });
   }
   let mailOn = true;
+  /* stopped: "all" emails, "gold" for only the alerts, or "" */
+  function paintMail(stopped) {
+    const pro = allowed();
+    mailOn = pro ? !stopped : stopped !== "all";
+    $("#mailState").textContent = !mailOn && stopped === "gold" ? "Alert emails are off. Signals, news and reminders still come by email."
+      : !mailOn ? `Off. ${pro ? "Alerts, signals, news and reminders come" : "News comes"} only to devices where notifications are on. We still email your receipts and anything about your login.`
+      : pro ? "On. The alerts you chose below, new signals, news and reminders also come by email." : "On. News from us also comes by email.";
+    $("#mailSwitch").textContent = mailOn ? "Turn off emails" : "Turn emails back on";
+  }
   $("#mailSwitch").addEventListener("click", async (e) => {
     const btn = e.currentTarget, msg = $("#mailMsg");
     btn.disabled = true; msg.textContent = "";
@@ -229,7 +237,10 @@
     if (s.error) return gate("error");
     if (!s.user) return gate("login");
     profile = s.profile;
-    if (!allowed()) return gate("free");
+    if (!allowed()) {
+      gate("free");
+      return ask().catch((e) => console.warn("Notification settings unavailable", e));
+    }
     step = "alerts";
     ask().catch((e) => console.warn("Alert choices unavailable", e));
     if (profile.is_admin) startAdmin().catch((e) => console.warn("Alert settings unavailable", e));

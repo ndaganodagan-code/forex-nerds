@@ -148,7 +148,6 @@
     $("#dName").textContent = first || "trader";
     $("#dEmail").textContent = user.email;
     $("#dAdmin").hidden = !profile.is_admin;
-    $("#dGold").hidden = !(profile.is_admin || A.isPro(profile));
     $("#memberSince").textContent = profile.created_at ? "Member since " + A.fmtDate(profile.created_at) : "";
     const pf = $("#fProfile"); pf.full_name.value = profile.full_name || ""; pf.country.value = profile.country || "";
 

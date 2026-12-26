@@ -37,8 +37,9 @@ export async function person(uid) {
 /* "pro": everyone with active Nerd Pro. "all": every member */
 async function members(who) {
   const docs = await query({ from: [{ collectionId: "profiles" }], ...(who === "pro" && { where: { fieldFilter: { field: { fieldPath: "plan" }, op: "EQUAL", value: { stringValue: "pro" } } } }) }, "Reading members");
-  return docs.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", until: d.fields.pro_until?.timestampValue }))
-    .filter((m) => who === "all" || !m.until || Date.parse(m.until) > Date.now());   // no end date = Pro for good
+  return docs.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", until: d.fields.pro_until?.timestampValue,
+    pro: d.fields.plan?.stringValue === "pro" && (!d.fields.pro_until?.timestampValue || Date.parse(d.fields.pro_until.timestampValue) > Date.now()) }))   // no end date = Pro for good
+    .filter((m) => who === "all" || m.pro);
 }
 const whoStopped = async (list) => new Set((await query({ from: [{ collectionId: list }] }, "Reading stopped emails")).map(idOf));
 /* mail: false for anyone who turned emails off. They still get notifications on the devices where they turned those on */

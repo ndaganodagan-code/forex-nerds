@@ -76,12 +76,14 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Members see them only once the admin sends them alerts. */
+/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Nerd Pro members see them only once the
+   admin sends them alerts. hidden: neither box, but this person can still turn emails off and on. */
 async function choose(uid, me, body) {
-  if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
+  if (!me) return json(401, { error: "Log in first" });
   const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see
   if (body.emails === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
   if (body.emails === false) await setStopped(uid, true);
+  if (!(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true, stopped: (await goldChoice(uid)).stopped });
   const lists = {};
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
@@ -165,7 +167,8 @@ export default async (req) => {
       if (!(await isOn())) return json(200, { off: true });
       const signal = await postedSignal(String(body.signal));
       if (!signal) return json(404, { error: "That signal isn't live." });
-      return await mailing(signal.id, signalEmail(signal), await audience("pro"));
+      // Nerd Pro members get the email, and everyone the notification. It says no more than the website shows visitors
+      return await mailing(signal.id, signalEmail(signal), (await audience("all")).map((m) => ({ ...m, mail: m.mail && m.pro })));
     }
     return json(400, { error: "Bad request" });
   } catch (e) {

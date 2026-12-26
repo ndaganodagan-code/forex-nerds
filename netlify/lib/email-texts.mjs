@@ -10,7 +10,7 @@ export const signalEmail = (s) => ({
   optOut: true,
   subject: `New signal: ${s.instrument} is live`,
   title: `A new ${s.instrument} signal is live`,
-  short: `${[s.direction, s.timeframe].filter(Boolean).join(" · ")}\nTap to see the entry zone, invalidation and target.`.trim(),
+  short: `${[s.direction, s.timeframe].filter(Boolean).join(" · ")}\nTap to see it.`.trim(),
   lines: [[s.direction, s.timeframe].filter(Boolean).join(" · "), "Log in to see the entry zone, invalidation and target."].filter(Boolean),
   button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
 });
