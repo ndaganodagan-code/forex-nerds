@@ -7,22 +7,26 @@
    moment its candle closed. Members are told only soon after "next".
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
+   GET /api/gold-alerts, by the website:
+     not logged in   { everyone } true if free members get alerts too
+     logged in       the same, and if true also the alerts: { items, seen, quiet }. Nerd Pro members read them
+                     from the database, which refuses free members, so this is how those see them
 
    New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
    to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
    GAP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
-   members, they are only sent to the admin and not saved, because every member can read signals/gold.
+   members, they are only sent to the admin and not saved, because every Nerd Pro member can read signals/gold.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
-   (firestore.rules). alerts.html shows it live.
+   directly (firestore.rules). alerts.html shows it live.
    ===================================================================== */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { firestore, serviceAccount } from "../lib/members.mjs";
-import { GOLD_TFS, strategiesTo, tellGold } from "../lib/mailing.mjs";
+import { firestore, memberFromRequest, serviceAccount } from "../lib/members.mjs";
+import { GOLD_TFS, goldTo, strategiesTo, tellGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
 import { STRATEGY_PRICES, strategyOf } from "../lib/strategies.mjs";
 
-export const config = { path: "/api/gold-alerts", method: "POST" };
+export const config = { path: "/api/gold-alerts", method: ["GET", "POST"] };
 
 /* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
 const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
@@ -88,8 +92,24 @@ async function afterwards(work) {
   if (vercel?.waitUntil) vercel.waitUntil(work); else await work;
 }
 
+async function forWebsite(req) {
+  try {
+    if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
+    const everyone = (await goldTo()) === "all";
+    if (!everyone || !(await memberFromRequest(req))) return json(200, { everyone });
+    const [doc, strategies] = await Promise.all([firestore(serviceAccount(), "/signals/gold"), strategiesTo()]);
+    if (!doc.ok && doc.status !== 404) throw new Error(`Reading alerts: ${doc.message || doc.status}`);
+    const f = doc.body?.fields || {}, items = (f.items?.arrayValue?.values || []).map((i) => Object.fromEntries(Object.keys(i.mapValue.fields).map((k) => [k, field(i, k)])));
+    return json(200, { everyone, items: strategies === "all" ? items : items.filter((a) => !a.strategy), seen: Number(f.seen?.integerValue || 0), quiet: Number(f.quiet?.integerValue || 0) });
+  } catch (e) {
+    console.error("Showing alerts failed:", e.message);
+    return json(502, { error: "Alerts can't be reached right now." });
+  }
+}
+
 export default async (req) => {
-  if (req.method !== "POST") return json(405, { error: "Use POST" });
+  if (req.method === "GET") return forWebsite(req);
+  if (req.method !== "POST") return json(405, { error: "Use GET or POST" });
   if (!allowed(req)) return json(401, { error: "Wrong key" });
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
@@ -100,7 +120,7 @@ export default async (req) => {
     const recent = new Set(pairs.filter(([, sent]) => now - began(sent, now) < TELL_MS).map(([a]) => a.id));
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
-    const hidden = good.some(strategyOf) && (await strategiesTo()) !== "pro" ? good.filter(strategyOf) : [];
+    const hidden = good.some(strategyOf) && (await strategiesTo()) === "me" ? good.filter(strategyOf) : [];
     const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
     const news = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
     if (news.length) await afterwards(tellGold(`gold-${news.map((a) => a.id).join("_")}`, news));

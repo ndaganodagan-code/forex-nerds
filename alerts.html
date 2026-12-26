@@ -56,7 +56,7 @@
       <section class="dash gold" id="vGold" hidden>
         <div class="dash__top">
           <div>
-            <p class="eyebrow">Nerd Pro</p>
+            <p class="eyebrow" id="goldFor">Nerd Pro</p>
             <h1>Alerts</h1>
             <p class="gold__name">Gold (XAU/USD), and strategies on nine forex pairs</p>
             <p class="gold__state" id="goldState" role="status"></p>
@@ -73,13 +73,15 @@
           <p class="muted small">Only you see this box.</p>
           <div class="pick__admin">
             <label class="mfield"><span>Send alerts to</span>
-              <select id="goldTo"><option value="off">Nobody</option><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
+              <select id="goldTo"><option value="off">Nobody</option><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone</option></select></label>
             <label class="mfield"><span>Who can see and choose the strategies</span>
-              <select id="stratTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
+              <select id="stratTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone</option></select></label>
             <button class="btn btn--ghost" id="goldTest" type="button">Send me a test email</button>
           </div>
           <p class="form-msg" id="adminMsg" role="status"></p>
-          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. They can turn emails off. Emails pause for the day when the sending limit gets close. Notifications have no limit.</p>
+          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. They can turn emails off.</p>
+          <p class="muted small"><strong>Everyone</strong> means every member with a login, free ones too. Free members see the strategies only if both choices are on Everyone.</p>
+          <p class="muted small">Notifications have no limit, but emails do. Alert emails pause when all our emails reach about 350 in 24 hours. Only the first 100 a day come from info@forexnerds.online, and the rest from your Gmail. Nerd Pro members' H4 and H1 emails go first, so on busy days free members may get only the notification.</p>
         </section>
 
         <section class="mem-card pick reach" id="push" hidden>

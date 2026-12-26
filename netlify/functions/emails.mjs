@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    POST /api/emails, by any logged-in member:
      { action: "welcome" }                 once, right after they join
-     { action: "gold-choice" }             which gold alerts they are told about (Nerd Pro and the admin)
+     { action: "gold-choice" }             which gold alerts they are told about (those the admin sends alerts to)
                     + kinds and tfs, strategies, or all three   saves a new choice
                     + emails: true/false   turns all emails on or off, except receipts and those about their login
    By anyone on the login page (if we can't send it, the page asks Firebase to send its own):
@@ -13,8 +13,8 @@
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
      { action: "switch", on: true }        automatic emails go out from now on
-     { action: "gold", to: "off" | "me" | "pro" }   who gets gold alerts
-     { action: "strategies", to: "me" | "pro" }     who can choose the named strategies
+     { action: "gold", to: "off" | "me" | "pro" | "all" }   who gets gold alerts
+     { action: "strategies", to: "me" | "pro" | "all" }     who can choose the named strategies
      { action: "gold-test" }               an example gold alert, to the admin only
      { action: "signal", signal: id }      email a posted signal, once, and send it as a notification
      { action: "announce", to: "pro" | "all", subject, message, id }
@@ -76,14 +76,15 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Nerd Pro members see them only once the
-   admin sends them alerts. hidden: neither box, but this person can still turn emails off and on. */
+/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Members see them only once the
+   admin sends them alerts. everyone: free members get alerts too. hidden: neither box, but this person can still turn emails off and on. */
 async function choose(uid, me, body) {
   if (!me) return json(401, { error: "Log in first" });
-  const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see
+  const [to, strategiesFor] = await Promise.all([goldTo(), strategiesTo()]), everyone = to === "all";
+  const strategies = me.admin || strategiesFor === "all" || (me.pro && strategiesFor === "pro") ? STRATEGIES : [];   // the ones this person may see
   if (body.emails === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
   if (body.emails === false) await setStopped(uid, true);
-  if (!(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true, stopped: (await goldChoice(uid)).stopped });
+  if (!(me.admin || everyone || (me.pro && to === "pro"))) return json(200, { hidden: true, everyone, stopped: (await goldChoice(uid)).stopped });
   const lists = {};
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
@@ -93,7 +94,7 @@ async function choose(uid, me, body) {
   if (strategies.length && Array.isArray(body.strategies)) lists.strategies = strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id);
   if (Object.keys(lists).length) await setGoldChoice(uid, lists);
   const choice = await goldChoice(uid);
-  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, open });
+  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, open: strategiesFor !== "me", everyone });
 }
 
 /* The confirmation and password emails. The answer never says whether an address has a membership. */
@@ -127,7 +128,7 @@ export default async (req) => {
     const uid = await memberFromRequest(req), me = uid && await person(uid), action = body?.action;
 
     if (action === "welcome") {      // only for someone who joined in the last hour
-      if (me && Date.now() - Date.parse(me.joined) < 3600000) await sendOnce(`welcome-${uid}`, welcomeEmail(), me);
+      if (me && Date.now() - Date.parse(me.joined) < 3600000) await sendOnce(`welcome-${uid}`, welcomeEmail((await goldTo()) === "all"), me);
       return json(200, { ok: true });
     }
     if (action === "gold-choice") return await choose(uid, me, body);

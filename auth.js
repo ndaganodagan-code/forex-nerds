@@ -204,6 +204,13 @@
   ];
 
   const ready = load();
+  let forEveryone = null;
+  async function askGold(token) {
+    const res = await fetch("/api/gold-alerts", token ? { headers: { authorization: `Bearer ${token}` } } : {});
+    if (!res.ok) throw new Error(`The alerts answered ${res.status}`);
+    return res.json();
+  }
+
   window.FNAuth = {
     ready, isPro, fmtDate, modules: MODULES, esc,
     get user() { return auth ? toUser(auth.currentUser) : null; },
@@ -285,6 +292,26 @@
       }).catch(fail);
       return stop;
     },
+    /* The same for free members, from our server, while the admin sends alerts to everyone. Asks once a minute.
+       onEnd: alerts aren't for everyone any more */
+    watchFreeGold(onData, onEnd) {
+      let stopped = false;
+      const stop = () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", read); };
+      async function read() {
+        if (document.hidden) return;
+        try {
+          const d = await askGold(await window.FNAuth.getToken());
+          if (stopped) return;
+          if (d.items) onData(d); else if (!d.everyone) { stop(); onEnd(); }
+        } catch (e) { console.warn("Gold alerts not reached, trying again", e); }
+      }
+      const timer = setInterval(read, 60000);
+      document.addEventListener("visibilitychange", read);
+      read();
+      return stop;
+    },
+    /* Do free members get the alerts too? false if we can't tell */
+    alertsForEveryone: () => (forEveryone ??= askGold().then((d) => d.everyone === true).catch(() => false)),
     /* Admin only (the database rules refuse everyone else) */
     async listMembers() {
       const res = await FS.getDocs(FS.query(FS.collection(db, "profiles"), FS.orderBy("created_at", "desc")));

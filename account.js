@@ -142,6 +142,10 @@
     syncProgress();
   }
 
+  let freeAlerts = false;      // free members get the alerts too, so they aren't something Nerd Pro adds
+  const proList = () => ["All 3 signals every week, at no extra cost", !freeAlerts && "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"]
+    .filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("");
+  A.alertsForEveryone().then((yes) => { freeAlerts = yes; if (yes && $("#planList").children.length) $("#planList").innerHTML = proList(); });
   function paintDashboard() {
     const { user, profile } = state;
     const first = (profile.full_name || "").trim().split(/\s+/)[0];
@@ -164,7 +168,7 @@
       $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
       $("#planText").textContent = profile.pro_until ? `Active until ${A.fmtDate(profile.pro_until)} · ${days} day${days === 1 ? "" : "s"} left` : "Active — no end date";
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = proList();
       const m = `Hi Notoriety 👋\nI'm a Nerd Pro member (${user.email}). Please send me this week's signals. Thank you!`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = "Get my signals on Telegram";
@@ -174,7 +178,7 @@
       $("#planPill").className = expired ? "pill pill--red" : "pill";
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
       $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting every signal.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
-      $("#planList").innerHTML = ["All 3 signals every week, at no extra cost", "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"].map((x) => `<li>${esc(x)}</li>`).join("");
+      $("#planList").innerHTML = proList();
       btn.href = "index.html?pay=1"; btn.removeAttribute("target");
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
     }

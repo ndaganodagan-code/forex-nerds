@@ -29,6 +29,7 @@
   };
   let payment = saved.get();      // { ref, at, amount }
   let mode = "loading";           // loading → ready, login or soon
+  let freeAlerts = false;         // free members get the alerts too, so they aren't something Nerd Pro adds
   let timer = null, checking = false, sending = null;   // sending: the payment whose request is still open
 
   function show(step) { modal.querySelectorAll(".pstep").forEach((s) => (s.hidden = s.dataset.step !== step)); }
@@ -63,7 +64,7 @@
     const picked = wanted || (choice() || {}).value;
     $("#planSel").querySelectorAll("label").forEach((l) => l.remove());
     $("#planSel").insertAdjacentHTML("beforeend",
-      row("pro", "Nerd Pro", "All 3 signals every week, live alerts on gold and the full Academy", PRO.amount, PRO.per) +
+      row("pro", "Nerd Pro", `All 3 signals every week${freeAlerts ? "" : ", live alerts on gold"} and the full Academy`, PRO.amount, PRO.per) +
       (live.length
         ? live.map((s) => row(s.id, `${s.instrument} signal`, `${s.direction}, ${s.timeframe}. Entry, invalidation and target`, SIG.amount, "one signal")).join("")
         : row("", "Single signal", "None on sale right now", SIG.amount, "one signal", true)));
@@ -191,6 +192,14 @@
     if (e.currentTarget.textContent === "Done") return;
     location.hash = "setups";
     if (reload) location.reload();
+  });
+
+  if (window.FNAuth) window.FNAuth.alertsForEveryone().then((yes) => {
+    if (!yes) return;
+    freeAlerts = true;
+    $("#alertsNote").textContent = "Free with your login. These are chart patterns for learning, not trade signals.";
+    $("#freeList").append($("#proAlerts"));      // moves "Live alerts on gold" to the free plan
+    if (choice() && !modal.hidden) paintChoices();
   });
 
   /* ---------- Switch on ---------- */

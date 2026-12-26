@@ -30,6 +30,7 @@
     error: ["Couldn't load the alerts", "Check your internet, then try again.", "Try again", "alerts.html"],
     off: ["Member accounts are coming soon", "Alerts will open here for Nerd Pro members.", "Back to the site", "index.html"]
   };
+  const OPEN = "Live alerts on gold are free for every member. Log in the same way you joined. New here? Sign up free.";      // the login text while the admin sends alerts to everyone
   /* Free members can still turn on notifications for news, new signals and receipts */
   const freeBox = () => $("#vGate").after($("#push"));
   function gate(why) {
@@ -38,6 +39,7 @@
     $("#gateTitle").textContent = title; $("#gateText").textContent = text;
     $("#gateBtn").textContent = label; $("#gateBtn").href = href;
     if (why === "free") freeBox();
+    if (why === "login") A.alertsForEveryone().then((yes) => { if (yes) $("#gateText").textContent = OPEN; });
     show("vGate");
   }
 
@@ -139,8 +141,11 @@
   function paintPicker(c, only) {
     $("#pickPatterns").hidden = !!c.hidden;
     $("#pickStrats").hidden = !!c.hidden || !c.list.length;
+    everyone = c.everyone;
+    $("#goldFor").textContent = everyone ? "Members" : "Nerd Pro";
     paintMail(c.stopped);
-    document.dispatchEvent(new CustomEvent("fn:alerts", { detail: allowed() }));      // push.js shows the notifications box
+    // push.js shows the notifications box, with what comes to the device
+    document.dispatchEvent(new CustomEvent("fn:alerts", { detail: `${allowed() ? "the alerts you chose below, " : ""}new signals, news and ${isPro() ? "reminders" : "your receipts"}` }));
     if (c.hidden) return;
     chosen = new Set(c.strategies);
     if (!only) $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
@@ -166,11 +171,12 @@
   let mailOn = true;
   /* stopped: "all" emails, "gold" for only the alerts, or "" */
   function paintMail(stopped) {
-    const pro = allowed();
-    mailOn = pro ? !stopped : stopped !== "all";
-    $("#mailState").textContent = !mailOn && stopped === "gold" ? "Alert emails are off. Signals, news and reminders still come by email."
-      : !mailOn ? `Off. ${pro ? "Alerts, signals, news and reminders come" : "News comes"} only to devices where notifications are on. We still email your receipts and anything about your login.`
-      : pro ? "On. The alerts you chose below, new signals, news and reminders also come by email." : "On. News from us also comes by email.";
+    const pro = isPro(), alerts = allowed();
+    mailOn = alerts ? !stopped : stopped !== "all";
+    $("#mailState").textContent = !mailOn && stopped === "gold" ? `Alert emails are off. ${pro ? "Signals, news and reminders still come" : "News still comes"} by email.`
+      : !mailOn ? `Off. ${pro ? "Alerts, signals, news and reminders come" : alerts ? "Alerts and news come" : "News comes"} only to devices where notifications are on. We still email your receipts and anything about your login.`
+      : pro ? "On. The alerts you chose below, new signals, news and reminders also come by email."
+      : alerts ? "On. The alerts you chose below and our news also come by email. On busy days, alerts may come only as notifications." : "On. News from us also comes by email.";
     $("#mailSwitch").textContent = mailOn ? "Turn off emails" : "Turn emails back on";
   }
   $("#mailSwitch").addEventListener("click", async (e) => {
@@ -184,8 +190,14 @@
   /* ---------- The admin's settings ---------- */
   const adminMsg = (text, good) => { $("#adminMsg").textContent = text; $("#adminMsg").classList.toggle("is-ok", !!good); };
   const SURE = {
-    gold: "Send every new H4 and H1 gold alert to all Nerd Pro members from now on, by email and notification? That is usually about 8 a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
-    strategies: "Let all Nerd Pro members see the strategies and choose them? Some of them lost money on past prices, and none is proven."
+    gold: {
+      pro: "Send every new H4 and H1 gold alert to all Nerd Pro members from now on, by email and notification? That is usually about 8 a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
+      all: "Send every new H4 and H1 gold alert to every member from now on, free ones too? They no longer need Nerd Pro for alerts. That is usually about 8 a day each, and up to 15 on a busy day. Emails have a daily limit, so some free members may get only the notification."
+    },
+    strategies: {
+      pro: "Let all Nerd Pro members see the strategies and choose them? Some of them lost money on past prices, and none is proven.",
+      all: "Let every member see the strategies and choose them, free ones too? Some of them lost money on past prices, and none is proven. Free members see them only while alerts also go to Everyone."
+    }
   };
   async function startAdmin() {
     const state = await post({ action: "status" });
@@ -195,7 +207,7 @@
       select.value = state[name];
       select.addEventListener("change", async () => {
         const to = select.value;
-        if (to === "pro" && !confirm(SURE[name])) { select.value = state[name]; return; }
+        if (SURE[name][to] && !confirm(SURE[name][to])) { select.value = state[name]; return; }
         select.disabled = true; adminMsg("");
         try { state[name] = (await post({ action: name, to }))[name]; adminMsg("Saved ✓", true); ask().catch(console.warn); }
         catch (e) { console.warn(e); adminMsg("Couldn't save. Please try again."); }
@@ -230,7 +242,9 @@
 
   /* ---------- Start ---------- */
   let profile = null;
-  const allowed = () => !!profile && (profile.is_admin || A.isPro(profile));
+  let everyone = false;   // the admin sends alerts to free members too
+  const isPro = () => !!profile && (profile.is_admin || A.isPro(profile));
+  const allowed = () => isPro() || (everyone && !!profile);
   let step = "login";   // named on the page if loading gets stuck, so we know where
   setTimeout(() => { if (!$("#vLoading").hidden) $("#slow").hidden = false; }, 6000);
   setTimeout(() => {      // never load forever. If the alerts still arrive later, they replace this
@@ -243,9 +257,13 @@
     if (s.error) return gate("error");
     if (!s.user) return gate("login");
     profile = s.profile;
-    if (!allowed()) {
-      gate("free");
-      return ask().catch((e) => console.warn("Notification settings unavailable", e));
+    if (!isPro()) {
+      step = "settings";
+      await ask().catch((e) => console.warn("Notification settings unavailable", e));
+      if (!everyone) return gate("free");
+      stop = A.watchFreeGold(onData, () => { everyone = false; gate("free"); ask().catch(console.warn); });
+      setInterval(() => { if (data && stop) paintState(); }, 30000);
+      return;
     }
     step = "alerts";
     ask().catch((e) => console.warn("Alert choices unavailable", e));

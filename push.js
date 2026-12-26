@@ -6,7 +6,7 @@
   const buttons = { on: $("#pushOn"), test: $("#pushTest"), off: $("#pushOff") };
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  let worker = null, device = null, key = "", pro = false;
+  let worker = null, device = null, key = "", what = "";
 
   function say(text, ...shown) {
     $("#pushText").textContent = text;
@@ -29,12 +29,12 @@
       return say(ios ? "Notifications are blocked. On your phone, open Settings, then Notifications, then ForexNerds, and allow them. Then open this page again."
         : "Notifications are blocked for this website. Open the site settings next to the address bar, allow notifications, then reload this page.");
     }
-    if (device) say(`On. ${pro ? "The alerts you chose below, new signals, news and reminders" : "New signals, news and your receipts"} come to this device, even when the website is closed.`, "test", "off");
-    else say(`Get ${pro ? "the alerts you chose below, new signals, news and reminders" : "new signals, news and your receipts"} on this device, even when the website is closed.`, "on");
+    if (device) say(`On. ${what[0].toUpperCase() + what.slice(1)} come to this device, even when the website is closed.`, "test", "off");
+    else say(`Get ${what} on this device, even when the website is closed.`, "on");
   }
 
   async function start(e) {
-    pro = e.detail;
+    what = e.detail;
     $("#push").hidden = false;
     if (![HOME, "127.0.0.1", "localhost"].includes(location.hostname)) return say(`To turn on notifications, open this page at ${HOME}.`);
     if (ios && !installed) return say("On an iPhone or iPad, notifications work only in the app. In Safari, tap Share, then Add to Home Screen. Open ForexNerds from your Home Screen, log in there, and come back to this page.");

@@ -15,7 +15,7 @@ export const signalEmail = (s) => ({
   button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
 });
 
-/* New gold alerts, usually one. The prices are included because only Nerd Pro members get this email. */
+/* New gold alerts, usually one. The prices are included because it only goes to members the admin sends alerts to. */
 const price = (n, digits = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const pairName = (a) => (a.symbol ? `${a.symbol.slice(0, 3)}/${a.symbol.slice(3)} ` : "");
 const goldName = (a) => (a.name ? `${a.name} ${a.dir > 0 ? "buy" : "sell"} setup` : a.kind === "SWEEP" ? `sweep of a ${a.dir > 0 ? "low" : "high"}` : a.kind !== "CRT" ? `${a.kind} ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
@@ -75,12 +75,13 @@ export const passwordEmail = (url) => ({
   why: "You get this email because someone asked for a new password for this address at forexnerds.online. If it wasn't you, ignore it. Your password stays the same."
 });
 
-export const welcomeEmail = () => ({
+/* everyone: free members get the alerts too */
+export const welcomeEmail = (everyone) => ({
   subject: "Welcome to Forex Nerds",
   title: "Your free membership is ready",
   lines: [
     "Start with the Academy. Your progress is saved, so you can carry on from any phone or computer.",
-    "The AI analysis of your own chart screenshots is free too. Nerd Pro adds every signal and live alerts on gold. You can get it on the website whenever you like.",
+    `The AI analysis of your own chart screenshots ${everyone ? "and live alerts on gold are" : "is"} free too. Nerd Pro adds every signal${everyone ? "" : " and live alerts on gold"}. You can get it on the website whenever you like.`,
     "To make sure our emails reach you, add this address to your contacts."
   ],
   button: { text: "Start the Academy", url: `${SITE}/academy.html` }
@@ -98,12 +99,12 @@ export const receiptEmail = (tx, proUntil) => ({
   button: tx.metadata.item === "signal" ? { text: "See the signal", url: `${SITE}/account.html?next=setups` } : { text: "Open my profile", url: `${SITE}/account.html` }
 });
 
-export const endingEmail = (until) => ({
+export const endingEmail = (until, everyone) => ({
   optOut: true,
   subject: `Your Nerd Pro ends on ${day(until)}`,
   title: `Your Nerd Pro ends on ${day(until)}`,
-  short: "Tap to add more time and keep every signal and alert.",
-  lines: ["Add more time to keep every signal and the live alerts. If you renew early, the new days are added on top of the ones you have left."],
+  short: `Tap to add more time and keep every signal${everyone ? "" : " and alert"}.`,
+  lines: [`Add more time to keep every signal${everyone ? "" : " and the live alerts"}. If you renew early, the new days are added on top of the ones you have left.`],
   button: { text: "Add more time", url: `${SITE}/index.html?pay=1` }
 });
 
