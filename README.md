@@ -52,7 +52,7 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 ⚠ The secret key is in `ForexNerdsGoldKey.mq5`, next to the sender in MetaTrader's `MQL5\Experts` folder. Never delete or share that file, or put it in this folder. To change the key, change it there, compile the sender again, and put its SHA-256 fingerprint in `KEY_SHA256` in `netlify/functions/gold-alerts.mjs`.
 
-**Named strategies:** the names, descriptions and past results are in `netlify/lib/strategies.mjs`. The list under **Choose your strategies** on the Alerts page ranks itself by past result. Two are for gold and four for nine forex pairs. Who sees them is set in **Your alert settings** at the top of the Alerts page, which only the admin sees. Nobody is alerted about one they haven't ticked.
+**Named strategies:** the names, descriptions and past results are in `netlify/lib/strategies.mjs`. The list under **Choose your strategies** on the Alerts page ranks itself by past result. Two are for gold and three for nine forex pairs. Who sees them is set in **Your alert settings** at the top of the Alerts page, which only the admin sees. Nobody is alerted about one they haven't ticked.
 
 Members reach it from the home page, the phone bar and **My profile**. The alerts are in the database under `signals/gold`: the latest 400, for up to 7 days.
 

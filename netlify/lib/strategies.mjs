@@ -6,6 +6,8 @@
    total and drop are in R, where 1R is the amount risked on one trade (so with 1% risked, 26R is about 26%). Minus = it lost.
    Corrected 27 December 2026: the first test knew in advance which waiting orders would fill, and skipped trades that reversed.
    Source: website-six.py, one trade at a time in each market. The website ranks each group from the highest total to the lowest by itself.
+   Removed 27 December 2026: Nerd Fast Gap (FX-GAP-H1, H1 fair value gap), which lost more than the whole account in the test.
+   MetaTrader still sends its setups, and gold-alerts.mjs refuses them because it isn't on this list.
    live: false keeps one on the list without letting members pick it. */
 const GOLD = "Gold (since January 2024)", FOREX = "Forex, nine pairs together (since March 2024)";
 const LIST = [
@@ -13,7 +15,6 @@ const LIST = [
   { id: "XAUUSD-TREND-H4", group: GOLD, name: "Nerd Trend", rule: "H4 Supertrend (10, 3) changes direction", total: 26.3, trades: 102, wins: 44, drop: 8, live: true },
   { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: -63.1, trades: 1202, wins: 33, drop: 112, live: true },
   { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 19.4, trades: 205, wins: 40, drop: 15, live: true },
-  { id: "FX-GAP-H1", group: FOREX, name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: -382.9, trades: 4436, wins: 32, drop: 404, note: "The busiest one: about 19 alerts each weekday", live: true },
   { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 8.3, trades: 400, wins: 37, drop: 47, live: true }
 ];
 const groups = [GOLD, FOREX];
