@@ -2,7 +2,7 @@
    FOREX NERDS — MEMBER ACCOUNTS (shared by every page)
    ---------------------------------------------------------------------
    • Google sign-in and the member database, using firebase-config.js
-   • Adds "Member login" / "My profile" to the top bar
+   • Adds "Log in" and "Sign up", or "My profile", to the top bar
    • Makes the site Pro-aware (Nerd Pro members skip the payment prompt)
    • Exposes window.FNAuth for the other scripts:
        FNAuth.ready      → Promise<{ configured, user, profile }>
@@ -250,7 +250,7 @@
     }
   };
 
-  /* ---------- Top bar: Member login / My profile ---------- */
+  /* ---------- Top bar: Log in and Sign up / My profile ---------- */
   function paintNav(state) {
     const right = $(".nav__right"), links = $("#navLinks");
     if (!right) return;
@@ -269,9 +269,11 @@
       mobile = `<a href="account.html" class="acct-link">My profile${pro ? " · Nerd Pro" : ""}</a>` +
         (admin ? `<a href="admin.html" class="acct-link">Admin</a>` : "");
     } else {
-      html = `<a href="account.html" class="btn btn--sm btn--ghost acct-btn">Member login</a>`;
-      mobile = `<a href="account.html" class="acct-link">Member login / Sign up</a>`;
+      html = `<a href="account.html" class="btn btn--sm btn--ghost acct-btn acct-btn--in">Log in</a>
+        <a href="account.html?new=1" class="btn btn--sm btn--join acct-btn">Sign up</a>`;
+      mobile = `<a href="account.html" class="acct-link">Log in or sign up</a>`;
     }
+    right.closest(".nav").classList.toggle("nav--guest", !state.user);
     const before = $(".btn--primary", right) || toggle;   // login sits left of the HFM button
     if (before) before.insertAdjacentHTML("beforebegin", html); else right.insertAdjacentHTML("beforeend", html);
     if (links) {
@@ -317,9 +319,16 @@
     setTimeout(paint, 300); setTimeout(paint, 1200);
   }
 
+  /* Visitors see the login buttons at once, without waiting for Firebase. Someone who was logged in
+     on this browser last time doesn't, so the buttons don't flash up before their profile does. */
+  const SEEN = "fn_member";
+  let member = false; try { member = localStorage.getItem(SEEN) === "1"; } catch {}
+  if (!member) paintNav({ user: null, profile: null });
+
   ready.then((state) => {
+    try { if (state.user) localStorage.setItem(SEEN, "1"); else if (!state.error) localStorage.removeItem(SEEN); } catch {}
     window.FNAuth.state = state;
-    paintNav(state);
+    if (member || state.user) paintNav(state);
     paintPro(state);
     document.dispatchEvent(new CustomEvent("fn:auth", { detail: state }));
   });

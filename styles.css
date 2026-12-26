@@ -950,7 +950,6 @@ html { scroll-padding-top: 96px; }
 .acct-btn--user.is-pro .acct-plan { color: var(--gold); }
 .acct-link { display: none; }
 @media (max-width: 860px) {
-  .nav__right .acct-btn:not(.acct-btn--user) { display: none; }
   .acct-btn--user .acct-plan { display: none; }
   .acct-btn--user { padding: 3px; }
   .nav__links .acct-link { display: block; }
@@ -1111,3 +1110,33 @@ iframe, embed, object, video { display: block; }
 
 /* Phone bar: one button fills the row if the chart analysis is switched off */
 .mobile-bar .btn:only-child { grid-column: 1 / -1; }
+
+/* =========================================================
+   LOG IN AND SIGN UP — always visible to signed-out visitors,
+   on phones too
+   ========================================================= */
+.btn--join { background: #fff; color: #07090a; border-color: #fff; }
+.btn--join:hover { background: #e6eae7; }
+@media (max-width: 860px) {
+  .nav__right { gap: 8px; }
+  .nav__right .acct-btn:not(.acct-btn--user) { padding-inline: 14px; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .nav--guest .bell { display: none; }   /* the banner above already offers the signals */
+  .nav--guest .acct-btn { padding-inline: 12px; }
+}
+@media (max-width: 479px) {              /* make room: name on two lines, then logo only */
+  .nav--guest .brand__text { white-space: normal; width: min-content; }
+  .nav--guest .brand__text small { display: none; }
+}
+@media (max-width: 408px) {
+  .nav--guest .brand__text { display: none; }
+}
+@media (max-width: 350px) {
+  .nav--guest .brand img { width: 66px; height: 44px; }
+  .nav--guest .nav__right { gap: 6px; }
+  .nav--guest .acct-btn:not(.acct-btn--user) { padding-inline: 9px; }
+}
+@media (min-width: 1200px) and (max-width: 1260px) {
+  .nav--guest .nav__links { gap: 19px; }
+}

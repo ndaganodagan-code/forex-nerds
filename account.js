@@ -42,6 +42,10 @@
   if (C.links && C.links.openAccount) $("#hfmLink").href = C.links.openAccount;
 
   /* ---------- Continue with Google ---------- */
+  if (new URLSearchParams(location.search).has("new")) {   // came from a "Sign up" button
+    $("#authTitle").textContent = "Sign up free";
+    $("#authLead").textContent = "Join with your Gmail. It takes one tap, and there's no password to remember.";
+  }
   const gBtn = $("#googleBtn"), gMsg = $("#authMsg");
   $("#inApp").hidden = !/FBAN|FBAV|Instagram|Telegram|TikTok|musical_ly|WhatsApp|; wv\)/i.test(navigator.userAgent);
   gBtn.addEventListener("click", async () => {
