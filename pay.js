@@ -29,7 +29,7 @@
   };
   let payment = saved.get();      // { ref, at, amount }
   let mode = "loading";           // loading → ready, login or soon
-  let timer = null, checking = false;
+  let timer = null, checking = false, sending = null;   // sending: the payment whose request is still open
 
   function show(step) { modal.querySelectorAll(".pstep").forEach((s) => (s.hidden = s.dataset.step !== step)); }
   function hint(text) {
@@ -103,17 +103,22 @@
     hint(""); btn.disabled = true;
     payment = { ref: uuid(), at: Date.now(), amount: price() };
     saved.set(payment);                              // saved first, so a lost reply can still be checked
+    const mine = payment;
+    sending = mine;
+    // The PIN prompt can reach the phone long before the server answers, so don't keep them on the form
+    const early = setTimeout(() => { if (payment === mine) wait(); }, 3000);
     try {
       const r = await api("/api/pay", { method: "POST", body: JSON.stringify({ phone, reference: payment.ref, ...(item === "pro" ? { item } : { item: "signal", signal: item }) }) });
+      if (payment !== mine) return;                  // already finished while we waited
       if (r.code >= 400 && r.body.error) {           // refused: no prompt was sent
         forget();
-        if (!r.body.login) return hint(r.body.error);
+        if (!r.body.login) { show("momo"); return hint(r.body.error); }
         rememberLogin(); return show("momo-login");
       }
-      if (r.code === 429) { forget(); return hint("Too many tries. Please wait a minute and try again."); }
+      if (r.code === 429) { forget(); show("momo"); return hint("Too many tries. Please wait a minute and try again."); }
       wait();
-    } catch { wait(); }
-    finally { btn.disabled = false; }
+    } catch { if (payment === mine) wait(); }
+    finally { clearTimeout(early); if (sending === mine) { sending = null; btn.disabled = false; } }
   });
 
   /* After logging in, account.js brings them back here to pay */
@@ -138,7 +143,7 @@
 
     const status = r && r.body.status;
     if (status === "paid") { forget(); return paid({ ...r.body, ref: mine.ref }); }
-    const ended = status === "failed" ? r.body.reason : status === "not_found" && age > 45000 ? "The prompt couldn't be sent. You have not been charged." : "";
+    const ended = status === "failed" ? r.body.reason : status === "not_found" && sending !== mine && age > 120000 ? "The prompt couldn't be sent. You have not been charged." : "";
     if (ended) {
       if (modal.hidden) return;                    // pop-up closed: tell them when they open it again
       forget(); return failed(ended);

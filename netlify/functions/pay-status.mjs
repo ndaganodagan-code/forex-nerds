@@ -62,6 +62,7 @@ export default async (req) => {
   }
 
   if (tx.status === "failed" || tx.status === "cancelled") {
+    console.warn(`Payment ${tx.reference} ${tx.status}:`, tx.failureCode || "no code", tx.failureReason || "");
     return json(200, { status: "failed", reason: REASONS[tx.failureCode] || (tx.status === "cancelled" ? REASONS.cancelled : "The payment didn't go through.") });
   }
   if (!isPaid(tx)) return json(200, { status: "pending", delayed: !!tx.delayed });

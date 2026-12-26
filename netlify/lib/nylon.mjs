@@ -91,11 +91,13 @@ async function call(action, input, timeoutMs) {
   return data;
 }
 
-/* Sends the Mobile Money prompt. Re-sending the same reference never charges twice. */
-export const collectPayment = (input) => call("sdk-collect-payment", input, 9000);
+/* Sends the Mobile Money prompt. Re-sending the same reference never charges twice.
+   Nylon Pay can hold a real payment open for over a minute before it answers, so
+   wait nearly as long as their own SDK does (90 seconds). Hanging up early loses it. */
+export const collectPayment = (input) => call("sdk-collect-payment", input, 85000);
 
 /* The full record, including the metadata we attached when the payment started. */
-export const getTransaction = (reference) => call("sdk-get-transaction", { reference }, 7000);
+export const getTransaction = (reference) => call("sdk-get-transaction", { reference }, 15000);
 
 /* Checks that a webhook really came from Nylon Pay and is recent. rawBody = Buffer. */
 export function verifyWebhook(rawBody, signature) {
