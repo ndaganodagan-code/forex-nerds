@@ -197,6 +197,11 @@ In Firebase, open **Authentication → Settings → Authorized domains** and add
 
 Clicking **Extend** on someone who is already Pro adds the time onto their current end date. When it runs out, they automatically go back to Free.
 
+### The look: light and dark
+- The website and the app follow the phone's or computer's own light or dark setting. There is no switch on the site.
+- All colours are named once at the top of `styles.css`, one set for light and one for dark. Change them there.
+- Shapes, type sizes and motion are in `look.css`, which every page loads last. People who turn on "reduce motion" on their device get no animations.
+
 ### Good to know
 - **Free plan limits:** Firebase's free plan allows about 50,000 database reads and 20,000 writes a day, which is plenty to start. If a day's limit is reached, accounts stop loading until the next day.
 - **Apps like Instagram or Facebook** open links in their own small browser, where Google sign-in may not work. Members should open the site in Chrome or Safari.

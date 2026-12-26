@@ -8,9 +8,9 @@
 .stat { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
 .stat__v { font-family: var(--head); font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
 .stat__l { font-size: .78rem; color: var(--muted); font-weight: 600; }
-.stat--gold { border-color: rgba(255,207,90,.35); } .stat--gold .stat__v { color: var(--gold); }
+.stat--gold { border-color: rgba(var(--gold-rgb),.35); } .stat--gold .stat__v { color: var(--gold); }
 .stat--green .stat__v { color: var(--green); }
-.stat--red { border-color: rgba(255,59,59,.35); } .stat--red .stat__v { color: var(--red); }
+.stat--red { border-color: rgba(var(--red-rgb),.35); } .stat--red .stat__v { color: var(--red); }
 
 .adm__bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .adm__search { flex: 1; min-width: 220px; max-width: 420px; }
@@ -19,8 +19,8 @@
 .mtable { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .mrow { display: grid; grid-template-columns: 2.2fr 1.5fr 1.1fr .9fr .9fr auto; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); font-size: .88rem; }
 .mrow:first-child { border-top: 0; }
-.mrow--head { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.02); }
-.mrow:not(.mrow--head):hover { background: rgba(255,255,255,.02); }
+.mrow--head { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: rgba(var(--ink),.02); }
+.mrow:not(.mrow--head):hover { background: rgba(var(--ink),.02); }
 .mrow small { display: block; color: var(--muted); font-size: .78rem; margin-top: 3px; }
 .mrow small.down { color: var(--red); }
 .mrow__who { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -28,18 +28,18 @@
 .mrow__who strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mrow__who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mrow .acct-av { flex: none; }
-.mrow .acct-av.is-pro { background: var(--gold); color: #1a1200; }
-.tag { font-style: normal; font-size: .6rem; font-weight: 800; letter-spacing: .1em; color: var(--green); border: 1px solid rgba(31,220,79,.4); border-radius: 99px; padding: 1px 6px; vertical-align: middle; }
+.mrow .acct-av.is-pro { background: var(--pro); color: var(--on-pro); }
+.tag { font-style: normal; font-size: .6rem; font-weight: 800; letter-spacing: .1em; color: var(--green); border: 1px solid rgba(var(--green-rgb),.4); border-radius: 99px; padding: 1px 6px; vertical-align: middle; }
 .mrow__prog { cursor: help; }
-.pbar { display: block; height: 8px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.pbar { display: block; height: 8px; border-radius: 99px; background: rgba(var(--ink),.07); overflow: hidden; }
 .pbar span { display: block; height: 100%; background: var(--green); border-radius: 99px; }
 .mrow__act { justify-self: end; }
 .mtable__empty { padding: 40px 20px; text-align: center; color: var(--muted); }
 
 .durs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.dur { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--text); font: 700 .9rem var(--body); cursor: pointer; }
+.dur { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line-2); background: rgba(var(--ink),.03); color: var(--text); font: 700 .9rem var(--body); cursor: pointer; }
 .dur:last-child { grid-column: 1 / -1; }
-.dur.is-on { border-color: var(--gold); background: rgba(255,207,90,.1); color: var(--gold); }
+.dur.is-on { border-color: var(--gold); background: rgba(var(--gold-rgb),.1); color: var(--gold); }
 
 @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) {
@@ -80,5 +80,5 @@
 .srow__act { display: flex; gap: 8px; }
 #sigModal .modal__panel { max-height: 92vh; overflow-y: auto; }
 .sig-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.mfield textarea { width: 100%; background: rgba(255,255,255,.04); border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text); font: 500 1rem var(--body); padding: 12px 14px; outline: none; resize: vertical; }
+.mfield textarea { width: 100%; background: rgba(var(--ink),.04); border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text); font: 500 1rem var(--body); padding: 12px 14px; outline: none; resize: vertical; }
 .mfield textarea:focus { border-color: var(--green); }

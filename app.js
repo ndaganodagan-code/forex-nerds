@@ -139,12 +139,17 @@
     container.appendChild(holder);
   }
 
+  /* The widgets are drawn light or dark, like the rest of the page (colours match --card in styles.css) */
+  const darkTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  darkTheme.addEventListener("change", () => { loadTicker(); loadChart(); });
+
   /* Ticker tape */
-  embed($("#ticker"), "embed-widget-ticker-tape.js", {
+  const loadTicker = () => embed($("#ticker"), "embed-widget-ticker-tape.js", {
     symbols: INSTRUMENTS.map((i) => ({ proName: i.tv, title: i.label })),
     showSymbolLogo: true, isTransparent: true, displayMode: "adaptive",
-    colorTheme: "dark", locale: "en"
+    colorTheme: darkTheme.matches ? "dark" : "light", locale: "en"
   });
+  loadTicker();
 
   /* Chips */
   const symChips = $("#symbolChips"), tfChips = $("#tfChips");
@@ -175,11 +180,11 @@
       symbol: current.tv,
       interval: tf.tv,
       timezone: "Africa/Nairobi",
-      theme: "dark",
+      theme: darkTheme.matches ? "dark" : "light",
       style: "1",
       locale: "en",
-      backgroundColor: "rgba(16, 20, 23, 1)",
-      gridColor: "rgba(255, 255, 255, 0.04)",
+      backgroundColor: darkTheme.matches ? "rgba(24, 32, 20, 1)" : "rgba(255, 255, 255, 1)",
+      gridColor: darkTheme.matches ? "rgba(255, 255, 255, 0.05)" : "rgba(26, 44, 18, 0.06)",
       hide_top_toolbar: false,   // holds the camera (screenshot) button
       hide_side_toolbar: true,
       hide_legend: false,

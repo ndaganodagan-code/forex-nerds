@@ -15,6 +15,10 @@
   const filters = $("#newsFilters"), impactSwitch = $("#impactSwitch"), highImpact = $("#highImpact");
   let feed = "market", started = false, calendarLoaded = false;
 
+  /* The widgets follow the phone's light or dark setting */
+  const darkTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  darkTheme.addEventListener("change", () => { if (started) loadHeadlines(); if (calendarLoaded) loadCalendar(); });
+
   function embed(container, file, config) {
     container.innerHTML = "";
     const holder = document.createElement("div");
@@ -37,7 +41,7 @@
 
   function loadHeadlines() {
     const base = {
-      isTransparent: true, displayMode: "regular", colorTheme: "dark", locale: "en",
+      isTransparent: true, displayMode: "regular", colorTheme: darkTheme.matches ? "dark" : "light", locale: "en",
       width: "100%", height: "100%"
     };
     const cfg = feed === "market"
@@ -48,7 +52,7 @@
 
   function loadCalendar() {
     embed(calendar, "embed-widget-events.js", {
-      colorTheme: "dark", isTransparent: true, locale: "en",
+      colorTheme: darkTheme.matches ? "dark" : "light", isTransparent: true, locale: "en",
       width: "100%", height: "100%",
       importanceFilter: highImpact.checked ? "1" : "-1,0,1",
       countryFilter: "us,eu,gb,jp,au,ca,ch,nz,cn"
