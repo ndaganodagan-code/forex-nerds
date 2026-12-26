@@ -5,7 +5,7 @@
      { action: "welcome" }                 once, right after they join
      { action: "gold-choice" }             which gold alerts they are told about (Nerd Pro and the admin)
                     + kinds and tfs, strategies, or all three   saves a new choice
-                    + start: true          turns emails they stopped back on
+                    + emails: true/false   turns all emails on or off, except receipts and those about their login
    By anyone on the login page (if we can't send it, the page asks Firebase to send its own):
      { action: "confirm", next }           the link that confirms the address they just signed up with
      { action: "password", email }         the link to choose a new password
@@ -16,16 +16,16 @@
      { action: "gold", to: "off" | "me" | "pro" }   who gets gold alerts
      { action: "strategies", to: "me" | "pro" }     who can choose the named strategies
      { action: "gold-test" }               an example gold alert, to the admin only
-     { action: "signal", signal: id }      email a posted signal, once
+     { action: "signal", signal: id }      email a posted signal, once, and send it as a notification
      { action: "announce", to: "pro" | "all", subject, message, id }
                     + test: true           to the admin only
-                    + count: true          only says how many people would get it
+                    + count: true          only says how many people would get it by email
    See README → "Emails to members" for the setup.
    ===================================================================== */
 import { accountLink, loginFromRequest, memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, SITE, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
-import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
+import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, pushOnce, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
+import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, toNotice, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 import { STRATEGIES } from "../lib/strategies.mjs";
 
@@ -44,26 +44,32 @@ const samples = () => [
   endingEmail(Date.now() + 3 * 86400000)
 ].map((m) => ({ ...m, subject: `Test: ${m.subject}` }));
 
-/* One mailing to many people. kept in "emails" under this id, so it can't go out twice */
-async function mailing(id, content, people) {
-  if (!people.length) return json(200, { sent: 0, failed: 0 });
-  if (!(await claim("emails", id))) return json(200, { already: true });
+/* One mailing to many people, by email and notification. kept in "emails" and "pushes" under this id, so it can't go out twice.
+   pushed: how many devices got the notification */
+async function mailing(id, content, everyone) {
+  const people = everyone.filter((m) => m.mail), pushing = pushOnce(id, everyone.map((m) => m.uid), () => toNotice(content, id));
+  if (!people.length) return json(200, { sent: 0, failed: 0, pushed: await pushing });
+  if (!(await claim("emails", id))) { await pushing; return json(200, { already: true }); }
   const now = people.slice(0, MAX_PER_MAILING);
-  const res = await sendMail(content, now);
+  const [res, pushed] = await Promise.all([sendMail(content, now), pushing]);
   if (!res.sent) { await release("emails", id); return json(502, { error: PROBLEM[res.error] }); }   // nobody got it, so it can be tried again
   const total = { sent: res.sent, failed: res.failed + people.length - now.length };
   await record(id, total);
-  return json(200, total);
+  return json(200, { ...total, pushed });
 }
 
 async function announce(body, me) {
   const to = body.to === "all" ? "all" : "pro";
-  if (body.count) return json(200, { count: (await audience(to)).length, max: MAX_PER_MAILING });
+  if (body.count) {      // others: they turned emails off
+    const all = await audience(to), count = all.filter((m) => m.mail).length;
+    return json(200, { count, others: all.length - count, max: MAX_PER_MAILING });
+  }
   const subject = String(body.subject || "").trim().slice(0, 100), message = String(body.message || "").trim().slice(0, 4000);
   if (!subject || !message) return json(400, { error: "Write a subject and a message first." });
   const content = announcementEmail({ subject, message });
   if (body.test) {
-    const res = await sendMail({ ...content, subject: `Test: ${subject}` }, [me], { test: true });
+    const test = { ...content, subject: `Test: ${subject}` }, id = `test-${Date.now()}`;
+    const [res] = await Promise.all([sendMail(test, [me], { test: true }), pushOnce(id, [me.uid], () => toNotice(test, id))]);
     return res.sent ? json(200, { sent: 1, email: me.email }) : json(502, { error: PROBLEM[res.error] });
   }
   if (!/^[a-z0-9]{8,40}$/.test(body.id || "")) return json(400, { error: "Bad request" });
@@ -74,7 +80,8 @@ async function announce(body, me) {
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
   const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see
-  if (body.start === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
+  if (body.emails === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
+  if (body.emails === false) await setStopped(uid, true);
   const lists = {};
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });

@@ -77,21 +77,27 @@
             <button class="btn btn--ghost" id="goldTest" type="button">Send me a test email</button>
           </div>
           <p class="form-msg" id="adminMsg" role="status"></p>
-          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. Emails pause for the day when the sending limit gets close. Notifications have no limit.</p>
+          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. They can turn emails off. Emails pause for the day when the sending limit gets close. Notifications have no limit.</p>
         </section>
 
-        <section class="mem-card pick" id="push" hidden>
-          <h2>Notifications on this device</h2>
-          <p class="small" id="pushText" role="status"></p>
-          <div class="pick__push">
-            <button class="btn btn--primary" id="pushOn" type="button" hidden>Turn on notifications</button>
-            <button class="btn btn--ghost" id="pushTest" type="button" hidden>Send me a test</button>
-            <button class="btn btn--ghost" id="pushOff" type="button" hidden>Turn off</button>
+        <section class="mem-card pick reach" id="push" hidden>
+          <div>
+            <h2>Notifications on this device</h2>
+            <p class="small" id="pushText" role="status"></p>
+            <div class="pick__push">
+              <button class="btn btn--primary" id="pushOn" type="button" hidden>Turn on notifications</button>
+              <button class="btn btn--ghost" id="pushTest" type="button" hidden>Send me a test</button>
+              <button class="btn btn--ghost" id="pushOff" type="button" hidden>Turn off</button>
+            </div>
+            <p class="form-msg" id="pushMsg" role="status"></p>
           </div>
-          <p class="form-msg" id="pushMsg" role="status"></p>
+          <div>
+            <h2>Emails</h2>
+            <p class="small" id="mailState" role="status"></p>
+            <div class="pick__push"><button class="btn btn--ghost" id="mailSwitch" type="button"></button></div>
+            <p class="form-msg" id="mailMsg" role="status"></p>
+          </div>
         </section>
-
-        <div class="pick" id="pickStopped" hidden><p class="pick__note small"><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p></div>
 
         <details class="mem-card pick" id="pickStrats" hidden>
           <summary><span class="pick__title">Choose your strategies</span><span class="muted small" id="stratCount"></span></summary>

@@ -14,7 +14,7 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL(e.notification.data?.url || "/alerts.html", self.location.origin);
   e.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const open = pages.find((p) => new URL(p.url).pathname === url.pathname);
+    const open = !url.search && pages.find((p) => new URL(p.url).pathname === url.pathname);
     if (open) return open.focus();
     return self.clients.openWindow(url.href);
   })());

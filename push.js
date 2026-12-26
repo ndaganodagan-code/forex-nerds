@@ -1,4 +1,4 @@
-/* Forex Nerds — the "Notifications on this device" box on the Alerts page. sw-push.js shows the notifications, /api/push sends them. */
+/* Forex Nerds — the "Notifications on this device" part of the Alerts page. sw-push.js shows the notifications, /api/push sends them. */
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s), A = window.FNAuth;
@@ -29,8 +29,8 @@
       return say(ios ? "Notifications are blocked. On your phone, open Settings, then Notifications, then ForexNerds, and allow them. Then open this page again."
         : "Notifications are blocked for this website. Open the site settings next to the address bar, allow notifications, then reload this page.");
     }
-    if (device) say("On. The alerts you chose below come to this device, even when the website is closed.", "test", "off");
-    else say("Get the alerts you chose below on this device, even when the website is closed. You'll still get them by email.", "on");
+    if (device) say("On. The alerts you chose below, new signals, news and reminders come to this device, even when the website is closed.", "test", "off");
+    else say("Get the alerts you chose below, new signals, news and reminders on this device, even when the website is closed.", "on");
   }
 
   async function start() {

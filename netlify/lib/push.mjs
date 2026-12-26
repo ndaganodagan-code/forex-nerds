@@ -79,8 +79,13 @@ async function devices(where) {
   const res = check(await firestore(serviceAccount(), ":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "push_devices" }], ...where } }) }), "Reading devices");
   return res.body.map((r) => r.document).filter(Boolean).map((d) => ({ id: d.name.split("/").pop(), ...Object.fromEntries(["uid", "endpoint", "p256dh", "auth"].map((k) => [k, d.fields[k].stringValue])), at: Date.parse(d.fields.created_at.timestampValue) }));
 }
-export const allDevices = () => devices({});
 const devicesOf = (uid) => devices({ where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: text(uid) } } });
+/* Every device of these members */
+export async function devicesFor(uids) {
+  if (uids.length === 1) return devicesOf(uids[0]);
+  const wanted = new Set(uids);
+  return wanted.size ? (await devices({})).filter((d) => wanted.has(d.uid)) : [];
+}
 const forget = async (id) => check(await firestore(serviceAccount(), `/push_devices/${id}`, { method: "DELETE" }), "Removing a device");
 
 /* A device belongs to whoever turned it on last. */

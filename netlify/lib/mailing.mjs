@@ -4,19 +4,19 @@
                            strategies: who can choose the named strategies: "me" (the admin, also if not set) or "pro"
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
      emails_gold/{id}      one per gold alert email
-     pushes/{id}           one per gold alert sent as an app notification (the devices are in push.mjs)
+     pushes/{id}           one per alert, signal, announcement, receipt or reminder sent as an app notification (the devices are in push.mjs)
      emails_once/{id}      one per welcome, receipt or reminder
      email_links/{id}      how many confirmation and password emails were asked for: per address and hour, and per day
-     email_optout/{uid}    members who pressed "Stop these emails"
+     email_optout/{uid}    members who turned emails off on the Alerts page, or pressed "Stop these emails". They still get notifications
      gold_optout/{uid}     the same, for gold alerts only
      gold_choice/{uid}     instruments, kinds and tfs: the alerts a member chose. Without one: every kind, on H4 and H1
                            strategies: the named strategies they ticked. None unless they did
    Only the server can read or write these. */
 import { createHash } from "node:crypto";
 import { firestore, serviceAccount } from "./members.mjs";
-import { goldEmail, goldNotice } from "./email-texts.mjs";
+import { goldEmail, goldNotice, toNotice } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
-import { allDevices, sendPush } from "./push.mjs";
+import { devicesFor, sendPush } from "./push.mjs";
 import { strategyOf } from "./strategies.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
@@ -41,10 +41,10 @@ async function members(who) {
     .filter((m) => who === "all" || !m.until || Date.parse(m.until) > Date.now());   // no end date = Pro for good
 }
 const whoStopped = async (list) => new Set((await query({ from: [{ collectionId: list }] }, "Reading stopped emails")).map(idOf));
-/* The members to email. Never anyone who stopped the emails. */
+/* mail: false for anyone who turned emails off. They still get notifications on the devices where they turned those on */
 export async function audience(who) {
   const [people, stopped] = await Promise.all([members(who), whoStopped("email_optout")]);
-  return people.filter((m) => m.email && !stopped.has(m.uid));
+  return people.map((m) => ({ ...m, mail: !!m.email && !stopped.has(m.uid) }));
 }
 
 async function settings() {
@@ -125,13 +125,8 @@ export async function tellGold(id, alerts) {
   } catch (e) { console.error(`Gold alert ${id} failed:`, e.message); }
 }
 async function pushGold(id, everyone) {
-  try {
-    const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m.alerts]));
-    if (!wanted.size) return;
-    const devices = (await allDevices()).filter((d) => wanted.has(d.uid));
-    if (!devices.length || !(await claim("pushes", id))) return;
-    await record(id, await sendPush(devices.map((device) => ({ device, notice: goldNotice(wanted.get(device.uid)) }))), "pushes");
-  } catch (e) { console.error(`Gold notification ${id} failed:`, e.message); }
+  const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m.alerts]));
+  await pushOnce(id, [...wanted.keys()], (uid) => goldNotice(wanted.get(uid)));
 }
 async function mailGold(id, everyone) {
   try {
@@ -188,11 +183,29 @@ export async function countLink(email) {
   return person > LINKS_PERSON ? "person" : day > LINKS_DAY ? "day" : "ok";
 }
 
-/* One automatic email to one member, never twice. It never throws, because an email must not
-   get in the way of what caused it, such as a payment. */
+/* One notification to every device of these members, never twice. notice(uid) gives the words. Returns how many
+   devices got it. It never throws, because it must not get in the way of the email or of what caused it. */
+export async function pushOnce(id, uids, notice) {
+  try {
+    const devices = await devicesFor(uids);
+    if (!devices.length || !(await claim("pushes", id))) return 0;
+    const res = await sendPush(devices.map((device) => ({ device, notice: notice(device.uid) })));
+    await record(id, res, "pushes");
+    return res.sent;
+  } catch (e) { console.error(`Notification ${id} failed:`, e.message); return 0; }
+}
+
+/* One automatic message to one member, by email and notification, never twice. to.mail false: notification only.
+   It never throws, because it must not get in the way of what caused it, such as a payment. */
 export async function sendOnce(id, content, to) {
   try {
-    if (!mailConfig() || !to?.email || !(await isOn()) || !(await claim("emails_once", id))) return;
+    if (!to || !(await isOn())) return;
+    await Promise.all([pushOnce(id, [to.uid], () => toNotice(content, id)), mailOnce(id, content, to)]);
+  } catch (e) { console.error(`Message ${id} failed:`, e.message); }
+}
+async function mailOnce(id, content, to) {
+  try {
+    if (!mailConfig() || !to.email || to.mail === false || !(await claim("emails_once", id))) return;
     if (!(await sendMail(content, [to])).sent) await release("emails_once", id);
   } catch (e) { console.error(`Email ${id} failed:`, e.message); }
 }

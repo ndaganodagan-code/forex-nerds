@@ -15,6 +15,7 @@
     if (!res.ok) throw new Error(out.error || "Couldn't reach the email service.");
     return out;
   }
+  const devices = (r) => (r.pushed ? ` Notified ${r.pushed} device${r.pushed === 1 ? "" : "s"} ✓` : "");
   function paint() {
     bar.hidden = false;
     test.hidden = flip.hidden = !state || !state.ready;
@@ -31,7 +32,7 @@
   test.addEventListener("click", () => run(test, async () => { const r = await ask({ action: "test" }); toast(`${r.sent} tests sent to ${r.email} ✓`); }));
   flip.addEventListener("click", () => {
     const on = !state.on;
-    if (on && !confirm("Switch on automatic emails? From now on, members get an email for new signals (Nerd Pro only), when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
+    if (on && !confirm("Switch on automatic emails? From now on, members get an email, and a notification if they turned those on, for new signals (Nerd Pro only), when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
     run(flip, async () => { state.on = (await ask({ action: "switch", on })).on; paint(); });
   });
 
@@ -45,7 +46,7 @@
       try {
         const r = await ask({ action: "signal", signal: id });
         toast(r.already ? "Members were already emailed about this one." : r.off ? "Automatic emails are off."
-          : !r.sent ? "No Nerd Pro members to email yet." : `Emailed ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}`);
+          : !r.sent && !r.pushed ? "No Nerd Pro members to email yet." : `Emailed ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}${devices(r)}`);
       } catch (e) { toast("The signal is posted, but no email went out. " + e.message); }
       await load();
     }
@@ -62,15 +63,15 @@
     e.preventDefault();
     if (!written()) return;
     run(go, async () => {
-      const mail = draft(), { count, max } = await ask({ ...mail, count: true });
-      if (!count) return toast("There's nobody to email yet.");
-      const extra = count > max ? ` The daily limit means only the first ${max} will get it.` : "";
-      if (!confirm(`Send "${mail.subject.trim()}" to ${count} member${count === 1 ? "" : "s"} now? This can't be undone.${extra}`)) return;
+      const mail = draft(), { count, others, max } = await ask({ ...mail, count: true });
+      if (!count && !others) return toast("There's nobody to email yet.");
+      const extra = count > max ? ` The daily limit means only the first ${max} will get it.` : "", off = others ? ` ${others} more turned emails off and get it only as a notification, if they turned those on.` : "";
+      if (!confirm(`Send "${mail.subject.trim()}" to ${count} member${count === 1 ? "" : "s"} now? This can't be undone.${extra}${off}`)) return;
       id ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
       toast("Sending…");
       const r = await ask({ ...mail, id });
       if (r.already) return toast("This one was already sent.");
-      toast(`Sent to ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}`);
+      toast(`Sent to ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}${devices(r)}`);
       form.reset(); id = null;
     });
   });

@@ -10,6 +10,7 @@ export const signalEmail = (s) => ({
   optOut: true,
   subject: `New signal: ${s.instrument} is live`,
   title: `A new ${s.instrument} signal is live`,
+  short: `${[s.direction, s.timeframe].filter(Boolean).join(" · ")}\nTap to see the entry zone, invalidation and target.`.trim(),
   lines: [[s.direction, s.timeframe].filter(Boolean).join(" · "), "Log in to see the entry zone, invalidation and target."].filter(Boolean),
   button: { text: "See the signal", url: `${SITE}/account.html?next=setups` }
 });
@@ -52,6 +53,11 @@ export function goldNotice(alerts) {
   };
 }
 
+/* Any other email as an app notification. short: the few words that fit, if the email's own lines don't */
+export const toNotice = ({ subject, lines, short, button }, tag) => ({
+  title: subject, body: (short || lines.join("\n")).slice(0, 900), tag, at: Date.now(), url: button.url.replace(SITE, "")
+});
+
 /* Asked for by someone who may not be a member yet, so these say why they came */
 export const confirmEmail = (url) => ({
   subject: "Confirm your email for ForexNerds",
@@ -83,6 +89,7 @@ export const welcomeEmail = () => ({
 export const receiptEmail = (tx, proUntil) => ({
   subject: `${tx.mode === "live" ? "" : "Practice payment: "}Receipt for UGX ${Number(tx.amount).toLocaleString("en-US")}`,
   title: "We've received your payment",
+  short: `${tx.metadata.item === "signal" ? `Signal: ${tx.metadata.name}` : "Nerd Pro"}${proUntil ? `, active until ${day(proUntil)}` : ""}. Thank you!`,
   lines: [
     [tx.metadata.item === "signal" ? `Signal: ${tx.metadata.name}` : "Nerd Pro", `Amount: UGX ${Number(tx.amount).toLocaleString("en-US")}`,
       proUntil && `Active until: ${day(proUntil)}`, tx.operatorTid && `Mobile Money ID: ${tx.operatorTid}`, `Payment ID: ${tx.reference}`].filter(Boolean).join("\n"),
@@ -95,6 +102,7 @@ export const endingEmail = (until) => ({
   optOut: true,
   subject: `Your Nerd Pro ends on ${day(until)}`,
   title: `Your Nerd Pro ends on ${day(until)}`,
+  short: "Tap to add more time and keep every signal and alert.",
   lines: ["Add more time to keep every signal and the AI chart analysis. If you renew early, the new days are added on top of the ones you have left."],
   button: { text: "Add more time", url: `${SITE}/index.html?pay=1` }
 });

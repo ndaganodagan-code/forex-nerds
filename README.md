@@ -22,7 +22,9 @@ Under **Write to your members** you can send your own announcement to everyone o
 
 **Alerts by email** sends each new H4 and H1 gold alert, and M15 to members who tick it on the **Alerts** page (about 20 more emails a day). M5 and M1 are never emailed. In **Your alert settings** at the top of the Alerts page, choose **Nobody**, **Only me** or **Nerd Pro members**. Each member chooses the instruments, kinds and timeframes they get there, under **Choose your patterns**. They see that box only once you choose **Nerd Pro members**. It starts on **Only me** and has its own "Stop" link, so members can stop these and keep the other emails. To protect your other emails, it pauses once about 350 emails have gone out in 24 hours. M15 and forex emails pause sooner, so there is always room for a full day of H4 and H1 emails. Alerts older than 15 minutes, such as catch-up after your computer was off, aren't emailed.
 
-Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on.
+Signals, reminders and announcements have a "Stop these emails" link, and members who use it are skipped from then on. Nerd Pro members can also turn emails off and on under **Emails** on the Alerts page. Receipts, the welcome and the emails about logging in always go out.
+
+**App notifications:** new signals, announcements, reminders and receipts also go to every device where the member turned notifications on, even if their emails are off. When you send yourself a test announcement, it comes as a notification too.
 
 ### Setting it up
 Emails come from **ForexNerds <info@forexnerds.online>**, sent by Resend (https://resend.com), because Zoho Mail doesn't allow automatic emails from its mailboxes. Replies arrive in your Zoho inbox. Resend's free plan allows 100 emails a day and 3,000 a month. If that runs out, the rest go out from your Gmail so nobody misses a signal.

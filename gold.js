@@ -138,11 +138,14 @@
     $("#tfD1").hidden = !c.list.length;      // only the strategies use daily candles
     $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
     boxes().forEach((b) => { if (!only || only.includes(b.name)) b.checked = c[b.name].includes(b.value); });
-    const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet"), off = c.stopped ? ". Emails are off" : "";
-    $("#stratCount").textContent = count(chosen.size, c.list.length) + off;
-    $("#patternCount").textContent = count(c.instruments.length && c.tfs.length ? c.kinds.length : 0, $$('[name="kinds"]').length) + off;
-    $("#pickStopped").hidden = !c.stopped;
-    $("#pickStoppedText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get alerts, signals or reminders." : "You stopped alert emails.";
+    const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet");
+    $("#stratCount").textContent = count(chosen.size, c.list.length);
+    $("#patternCount").textContent = count(c.instruments.length && c.tfs.length ? c.kinds.length : 0, $$('[name="kinds"]').length);
+    mailOn = !c.stopped;
+    $("#mailState").textContent = mailOn ? "On. The alerts you chose below, new signals, news and reminders also come by email."
+      : c.stopped === "gold" ? "Alert emails are off. Signals, news and reminders still come by email."
+      : "Off. Alerts, signals, news and reminders come only to devices where notifications are on. We still email your receipts and anything about your login.";
+    $("#mailSwitch").textContent = mailOn ? "Turn off emails" : "Turn emails back on";
     if (data) paintList(new Set());
   }
   for (const [id, names] of Object.entries(FORMS)) {
@@ -155,11 +158,12 @@
       finally { btn.disabled = false; }
     });
   }
-  $("#pickStart").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    try { await ask({ start: true }); }
-    catch (err) { console.warn(err); $("#pickStoppedText").textContent = "Couldn't turn them on. Please try again."; }
+  let mailOn = true;
+  $("#mailSwitch").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, msg = $("#mailMsg");
+    btn.disabled = true; msg.textContent = "";
+    try { await ask({ emails: !mailOn }); }
+    catch (err) { console.warn(err); msg.textContent = "Couldn't save. Please try again."; }
     finally { btn.disabled = false; }
   });
 
