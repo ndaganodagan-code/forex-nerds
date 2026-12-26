@@ -641,7 +641,7 @@
   if (!form) return;
 
   const waNum = String(K.whatsappNumber || "256779652060").replace(/\D/g, "");
-  const email = K.email || "forexnerdsbynotoriety@gmail.com";
+  const email = K.email || "info@forexnerds.online";
   const tgHandle = String(K.telegramHandle || "forexnerdsbynotoriety").replace(/^@/, "");
 
   /* Fill the contact cards from content.js */

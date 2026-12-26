@@ -19,14 +19,14 @@ window.FN = {
     telegram: "https://t.me/forexnerdsbynotoriety",
     instagram: "",
     tiktok: "",
-    email: "forexnerdsbynotoriety@gmail.com"
+    email: "info@forexnerds.online"
   },
 
   /* ---------- Contact details (shown in the "Contact" section) ---------- */
   contact: {
     whatsappNumber: "256779652060",          // digits only, with country code
     whatsappDisplay: "+256 779 652 060",
-    email: "forexnerdsbynotoriety@gmail.com",
+    email: "info@forexnerds.online",
     telegramHandle: "forexnerdsbynotoriety"  // without the @
   },
 
