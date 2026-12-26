@@ -5,6 +5,7 @@
 .gold__state.is-live { color: var(--text); }
 .gold__state.is-live::before { background: var(--green); }
 .gold__state.is-off::before { background: var(--red); }
+.gold .dash__actions { flex-wrap: wrap; }
 .gold__tfs { align-self: flex-start; max-width: 100%; }
 .gold__list { display: grid; }
 .gold__day { padding: 18px 0 8px; font-weight: 700; font-size: .85rem; color: var(--muted); }

@@ -24,7 +24,7 @@
       : "Automatic emails are off. Send yourself a test, then switch them on.";
     if (state) { flip.textContent = state.on ? "Switch off" : "Switch on"; flip.className = `btn btn--sm ${state.on ? "btn--ghost" : "btn--primary"}`; }
     $("#goldBar").hidden = !state || !state.ready;
-    if (state) $("#goldTo").value = state.gold;
+    if (state) { $("#goldTo").value = state.gold; $("#stratTo").value = state.strategies; }
     document.dispatchEvent(new CustomEvent("fn:mail"));
   }
   async function load() { try { state = await ask({ action: "status" }); } catch (e) { console.warn(e); state = null; } paint(); }
@@ -45,6 +45,15 @@
     run(goldTo, async () => {
       try { state.gold = (await ask({ action: "gold", to })).gold; toast("Saved ✓"); }
       finally { goldTo.value = state.gold; }
+    });
+  });
+  const stratTo = $("#stratTo");
+  stratTo.addEventListener("change", () => {
+    const to = stratTo.value;
+    if (to === "pro" && !confirm("Let all Nerd Pro members see the strategies and choose them? Their setups will also show on the alerts page. The strategies did well on past prices, but aren't proven.")) { stratTo.value = state.strategies; return; }
+    run(stratTo, async () => {
+      try { state.strategies = (await ask({ action: "strategies", to })).strategies; toast("Saved ✓"); }
+      finally { stratTo.value = state.strategies; }
     });
   });
   goldTest.addEventListener("click", () => run(goldTest, async () => { const r = await ask({ action: "gold-test" }); toast(`Test sent to ${r.email} ✓`); }));

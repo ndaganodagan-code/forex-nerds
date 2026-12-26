@@ -48,6 +48,8 @@
     return d === y.toDateString() ? "Yesterday" : new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
   function words(a) {
+    if (a.name) return [`${esc(a.name)}, ${a.dir > 0 ? "buy" : "sell"} setup`,    // a named strategy
+      `Entry ${price(a.entry)}, stop ${price(a.stop)}, ${a.target ? `target ${price(a.target)}. Ends if the entry isn't reached within 20 candles` : "no fixed target. Ends when the Supertrend turns"}`];
     if (a.kind === "SWEEP") return [`Sweep of a ${a.dir > 0 ? "low" : "high"}`, `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     if (a.kind !== "CRT") return [`${esc(a.kind)} ${a.dir > 0 ? "up" : "down"}`, `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     return [`${a.dir > 0 ? "Bullish" : "Bearish"} CRT`,

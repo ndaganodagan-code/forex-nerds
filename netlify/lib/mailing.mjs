@@ -1,16 +1,19 @@
 /* Forex Nerds — who gets emails, and the record of what was sent.
      settings/email        on: true once the admin has switched emails on
                            gold: who gets gold alerts: "off", "me" (the admin, also if not set) or "pro"
+                           strategies: who can choose the named strategies: "me" (the admin, also if not set) or "pro"
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
      emails_gold/{id}      one per gold alert email
      emails_once/{id}      one per welcome, receipt or reminder
      email_optout/{uid}    members who pressed "Stop these emails"
      gold_optout/{uid}     the same, for gold alerts only
      gold_choice/{uid}     instruments, kinds and tfs: the alerts a member chose. Without one: every kind, on H4 and H1
+                           strategies: the named strategies they ticked. None unless they did
    Only the server can read or write these. */
 import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
+import { strategyOf } from "./strategies.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
 const query = async (structuredQuery, what) =>
@@ -51,23 +54,30 @@ export const setOn = (on) => saveSetting("on", { booleanValue: on });
 export const GOLD_TO = ["off", "me", "pro"];
 export const goldTo = async () => { const to = (await settings()).gold?.stringValue; return GOLD_TO.includes(to) ? to : "me"; };
 export const setGoldTo = (to) => saveSetting("gold", { stringValue: to });
+/* Until this is "pro", members see nothing of the strategies: not on My profile, not on the alerts page, not by email */
+export const STRATEGIES_TO = ["me", "pro"];
+export const strategiesTo = async () => ((await settings()).strategies?.stringValue === "pro" ? "pro" : "me");
+export const setStrategiesTo = (to) => saveSetting("strategies", { stringValue: to });
 
 /* What members can choose from. Gold is the only instrument watched so far. Only these timeframes are emailed. M15 is off until a member ticks it */
 export const INSTRUMENTS = ["XAUUSD"], GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
-const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf);
+const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf);   // the strategies are all on H4
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
-const toChoice = (fields) => (fields ? { instruments: fields.instruments ? texts(fields.instruments) : ["XAUUSD"], kinds: texts(fields.kinds), tfs: texts(fields.tfs) }
-  : { instruments: ["XAUUSD"], kinds: GOLD_KINDS, tfs: MAIN_TFS });
-const wants = (choice, a) => choice.instruments.includes("XAUUSD") && choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf);
+const toChoice = (fields) => (fields ? { instruments: fields.instruments ? texts(fields.instruments) : ["XAUUSD"], kinds: texts(fields.kinds), tfs: texts(fields.tfs), strategies: texts(fields.strategies) }
+  : { instruments: ["XAUUSD"], kinds: GOLD_KINDS, tfs: MAIN_TFS, strategies: [] });
+/* A strategy has its own instrument and timeframe, so only its own tick counts */
+const wants = (choice, a) => (strategyOf(a) ? choice.strategies.includes(strategyOf(a).id) : choice.instruments.includes("XAUUSD") && choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf));
 const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
 /* stopped: "all" if they stopped every email, "gold" if only these */
 export async function goldChoice(uid) {
   const [choice, all, gold] = await Promise.all([read(`/gold_choice/${uid}`), read(`/email_optout/${uid}`), read(`/gold_optout/${uid}`)]);
   return { ...toChoice(choice), stopped: all ? "all" : gold ? "gold" : "" };
 }
-export async function setGoldChoice(uid, { instruments, kinds, tfs }) {
+/* Saves only the lists it is given, and leaves the others as they were */
+export async function setGoldChoice(uid, lists) {
   const list = (names) => ({ arrayValue: { values: names.map((n) => ({ stringValue: n })) } });
-  check(await firestore(serviceAccount(), `/gold_choice/${uid}`, { method: "PATCH", body: JSON.stringify({ fields: { instruments: list(instruments), kinds: list(kinds), tfs: list(tfs) } }) }), "Saving the member's email choice");
+  const names = Object.keys(lists).filter((n) => lists[n]);
+  check(await firestore(serviceAccount(), `/gold_choice/${uid}?${names.map((n) => `updateMask.fieldPaths=${n}`).join("&")}`, { method: "PATCH", body: JSON.stringify({ fields: Object.fromEntries(names.map((n) => [n, list(lists[n])])) }) }), "Saving the member's email choice");
 }
 
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
@@ -80,21 +90,23 @@ async function sentToday() {
   const count = (docs) => docs.reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
   return { all: count(lists.flat()), main: count(lists[1].filter((d) => /(^gold-|_)H[41]-/.test(idOf(d)))) };
 }
-/* people: each person with the alerts they chose. The admin gets them too when they go to Nerd Pro members.
+/* people: each person with the alerts they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to Nerd Pro members.
    mainPeople: how many get H4 or H1 emails */
 async function goldPeople(to, alerts) {
-  const [admins, members, out, chosen] = await Promise.all([
+  const [open, admins, members, out, chosen] = await Promise.all([
+    strategiesTo(),
     query({ from: [{ collectionId: "profiles" }], where: { fieldFilter: { field: { fieldPath: "is_admin" }, op: "EQUAL", value: { booleanValue: true } } } }, "Reading admins"),
     to === "pro" ? audience("pro") : [],
     query({ from: [{ collectionId: "gold_optout" }] }, "Reading stopped gold emails"),
     query({ from: [{ collectionId: "gold_choice" }] }, "Reading gold choices")
   ]);
   const choices = new Map(chosen.map((d) => [idOf(d), d.fields]));
+  const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || open === "pro" || adminIds.has(m.uid);
   const stopped = new Set(out.map(idOf)), all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...members];
   const everyone = [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid))
     .map((m) => ({ ...m, choice: toChoice(choices.get(m.uid)) }));
   return {
-    people: everyone.map((m) => ({ ...m, alerts: alerts.filter((a) => wants(m.choice, a)) })).filter((m) => m.alerts.length),
+    people: everyone.map((m) => ({ ...m, alerts: alerts.filter((a) => may(m, a) && wants(m.choice, a)) })).filter((m) => m.alerts.length),
     mainPeople: everyone.filter((m) => m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length
   };
 }

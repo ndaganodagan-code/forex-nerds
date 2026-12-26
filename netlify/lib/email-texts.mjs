@@ -16,8 +16,10 @@ export const signalEmail = (s) => ({
 
 /* New gold alerts, usually one. The prices are included because only Nerd Pro members get this email. */
 const price = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const goldName = (a) => (a.kind === "SWEEP" ? `sweep of a ${a.dir > 0 ? "low" : "high"}` : a.kind !== "CRT" ? `${a.kind} ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
-const goldDetail = (a) => (a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
+const goldName = (a) => (a.name ? `${a.name} ${a.dir > 0 ? "buy" : "sell"} setup` : a.kind === "SWEEP" ? `sweep of a ${a.dir > 0 ? "low" : "high"}` : a.kind !== "CRT" ? `${a.kind} ${a.dir > 0 ? "up" : "down"}` : `${a.dir > 0 ? "bullish" : "bearish"} CRT`);
+/* name: only the named strategies have one (strategies.mjs) */
+const goldDetail = (a) => (a.name ? `Entry ${price(a.entry)}, stop ${price(a.stop)}, ${a.target ? `target ${price(a.target)}. The setup ends if price doesn't reach the entry within 20 candles.` : "no fixed target. The setup ends when the Supertrend turns."}`
+  : a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
   : a.kind !== "CRT" ? `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`
   : `Swept ${price(a.sweep)}, then closed back inside ${price(a.low)} to ${price(a.high)}. Middle ${price((a.low + a.high) / 2)}.`);
 export const goldEmail = (alerts) => {
@@ -27,7 +29,8 @@ export const goldEmail = (alerts) => {
     optOut: "gold",
     subject: `Gold: ${names}`,
     title: `Gold (XAU/USD): ${names}`,
-    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time. This is a chart pattern, not a trade signal.`, "You can choose which alerts you get on My profile."],
+    lines: [...alerts.map((a) => (alerts.length > 1 ? `${a.tf}: ` : "") + goldDetail(a)), `The candle closed at ${time}, Kampala time.${alerts.some((a) => !a.name) ? " Chart patterns are for learning, not trade signals." : ""}`,
+      ...(alerts.some((a) => a.name) ? ["Strategy setups are automatic and are not financial advice. In our test on past prices they lost about 6 trades in 10, and past results don't promise future ones."] : []), "You can choose which alerts you get on My profile."],
     button: { text: "See all alerts", url: `${SITE}/account.html?next=alerts` }
   };
 };

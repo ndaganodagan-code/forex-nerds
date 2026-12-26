@@ -4,13 +4,14 @@
    POST /api/emails, by any logged-in member:
      { action: "welcome" }                 once, right after they join
      { action: "gold-choice" }             which gold alerts they are emailed about (Nerd Pro and the admin)
-                    + kinds, tfs           saves a new choice
+                    + kinds, tfs, strategies   saves a new choice
                     + start: true          turns emails they stopped back on
    By the admin only:
      { action: "status" }
      { action: "test" }                    one of each automatic email, to the admin only
      { action: "switch", on: true }        automatic emails go out from now on
      { action: "gold", to: "off" | "me" | "pro" }   who gets gold alerts
+     { action: "strategies", to: "me" | "pro" }     who can choose the named strategies
      { action: "gold-test" }               an example gold alert, to the admin only
      { action: "signal", signal: id }      email a posted signal, once
      { action: "announce", to: "pro" | "all", subject, message, id }
@@ -20,9 +21,10 @@
    ===================================================================== */
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped } from "../lib/mailing.mjs";
+import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, goldChoice, goldTo, isOn, mailings, person, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
 import { announcementEmail, endingEmail, goldEmail, receiptEmail, signalEmail, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
+import { STRATEGIES } from "../lib/strategies.mjs";
 
 export const config = { path: "/api/emails", method: "POST" };
 
@@ -68,13 +70,16 @@ async function announce(body, me) {
 /* The "Alerts by email" box on My profile. Members see it only once the admin sends them these emails. */
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
+  const strategies = me.admin || (await strategiesTo()) === "pro" ? STRATEGIES : [];   // the ones this person may see
   if (body.start === true) await Promise.all([setStopped(uid, false), setStopped(uid, false, "gold")]);
   if (body.kinds !== undefined || body.tfs !== undefined) {
     if (!Array.isArray(body.kinds) || !Array.isArray(body.tfs)) return json(400, { error: "Bad request" });
     const instruments = Array.isArray(body.instruments) ? body.instruments : INSTRUMENTS;
-    await setGoldChoice(uid, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
+    await setGoldChoice(uid, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)),
+      strategies: strategies.length && Array.isArray(body.strategies) ? strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id) : undefined });
   }
-  return json(200, await goldChoice(uid));
+  const choice = await goldChoice(uid);
+  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies });
 }
 
 export default async (req) => {
@@ -94,13 +99,18 @@ export default async (req) => {
     const ready = !!mailConfig();
 
     if (action === "status") {
-      const [on, gold, sent] = await Promise.all([isOn(), goldTo(), mailings()]);
-      return json(200, { ready, on, gold, sent, email: me.email });
+      const [on, gold, strategies, sent] = await Promise.all([isOn(), goldTo(), strategiesTo(), mailings()]);
+      return json(200, { ready, on, gold, strategies, sent, email: me.email });
     }
     if (action === "gold") {
       if (!GOLD_TO.includes(body.to)) return json(400, { error: "Bad request" });
       await setGoldTo(body.to);
       return json(200, { gold: body.to });
+    }
+    if (action === "strategies") {
+      if (!STRATEGIES_TO.includes(body.to)) return json(400, { error: "Bad request" });
+      await setStrategiesTo(body.to);
+      return json(200, { strategies: body.to });
     }
     if (action === "switch" && body.on !== true) { await setOn(false); return json(200, { on: false }); }
     if (!ready) return json(409, { error: "Add the Gmail details in Vercel first." });

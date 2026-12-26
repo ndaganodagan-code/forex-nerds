@@ -145,7 +145,7 @@
   }
 
   /* ---------- Alerts by email ---------- */
-  const goldForm = $("#fGold"), goldBoxes = $$("input", goldForm);
+  const goldForm = $("#fGold"), goldBoxes = () => $$("input", goldForm);
   async function askGold(changes) {
     const res = await fetch("/api/emails", {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await A.getToken()}` },
@@ -157,16 +157,27 @@
   function paintGold(c) {
     $("#goldCard").hidden = !!c.hidden;
     if (c.hidden) return;
-    goldBoxes.forEach((b) => (b.checked = c[b.name].includes(b.value)));
+    paintStrategies(c.list || []);
+    goldBoxes().forEach((b) => (b.checked = c[b.name].includes(b.value)));
     goldForm.hidden = !!c.stopped; $("#goldStart").hidden = !c.stopped;
     $("#goldText").textContent = c.stopped === "all" ? "You stopped our emails, so you don't get alerts, signals or reminders."
       : c.stopped ? "You stopped alert emails."
-      : c.instruments.length && c.kinds.length && c.tfs.length ? "We email you when one of these forms and the candle closes."
+      : (c.instruments.length && c.kinds.length && c.tfs.length) || c.strategies.length ? "We email you when one of these forms and the candle closes."
       : "You don't get any alert emails. Tick at least one instrument, one alert and one timeframe to get them.";
+  }
+  /* The named strategies, already ranked by the server. Empty until the admin opens them to members */
+  function paintStrategies(list) {
+    $("#goldStrats").hidden = !list.length;
+    const pct = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    $("#goldStratList").innerHTML = [...new Set(list.map((s) => s.group))].map((group) => `<fieldset><legend>${esc(group)}</legend><ol>` +
+      list.filter((s) => s.group === group).map((s, i) => `<li><label class="check"><input type="checkbox" name="strategies" value="${esc(s.id)}"${s.live ? "" : " disabled"} />
+        <span class="strat"><strong>${i + 1}. ${esc(s.name)}</strong><span>${esc(s.rule)}</span>
+        <span class="muted small">Past test: +${pct(s.total)}% in total over ${pct(s.trades)} trades, about ${(s.total / s.trades).toFixed(2)}% a trade${s.wins ? `. Won ${s.wins}%, worst drop ${s.drop}%` : ""}</span>
+        ${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label></li>`).join("") + "</ol></fieldset>").join("");
   }
   async function loadGold() {
     if (!state.profile.is_admin && !A.isPro(state.profile)) return;
-    try { await askGold(); } catch (e) { console.warn("Gold email choices unavailable", e); }
+    try { await askGold(); if (location.hash === "#goldCard") $("#goldCard").scrollIntoView(); } catch (e) { console.warn("Gold email choices unavailable", e); }
   }
   async function saveGold(btn, changes) {
     btn.disabled = true;
@@ -174,8 +185,8 @@
     catch (e) { console.warn(e); toast("Couldn't save. Please try again."); }
     finally { btn.disabled = false; }
   }
-  const ticked = (name) => goldBoxes.filter((b) => b.name === name && b.checked).map((b) => b.value);
-  goldForm.addEventListener("submit", (e) => { e.preventDefault(); saveGold($("button", goldForm), { instruments: ticked("instruments"), kinds: ticked("kinds"), tfs: ticked("tfs") }); });
+  const ticked = (name) => goldBoxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
+  goldForm.addEventListener("submit", (e) => { e.preventDefault(); saveGold($("button", goldForm), { instruments: ticked("instruments"), kinds: ticked("kinds"), tfs: ticked("tfs"), strategies: ticked("strategies") }); });
   $("#goldStart").addEventListener("click", (e) => saveGold(e.currentTarget, { start: true }));
 
   /* ---------- Profile ---------- */
