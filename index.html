@@ -216,6 +216,20 @@
             <button class="auto__close" id="autoClose" aria-label="Close">×</button>
           </div>
 
+          <!-- Not logged in (text filled in by app.js) -->
+          <div class="auto__pane gate" id="paneGate" hidden>
+            <ul class="gate__list">
+              <li>Swing or scalp analysis from your own screenshots</li>
+              <li>Levels and zones drawn on your charts</li>
+              <li>An example plan with entry, stop and targets</li>
+            </ul>
+            <p id="gateText"></p>
+            <div class="gate__btns" id="gateBtns" hidden>
+              <a href="account.html?new=1&amp;next=analyse" class="btn btn--gold">Sign up free</a>
+              <a href="account.html?next=analyse" class="btn btn--ghost">Log in</a>
+            </div>
+          </div>
+
           <!-- Step 1: upload -->
           <div class="auto__pane" id="paneUpload">
             <div class="styles" role="radiogroup" aria-label="How do you trade?">
@@ -229,6 +243,7 @@
             <input type="file" id="upInput" accept="image/png,image/jpeg,image/webp" hidden />
             <button class="btn btn--gold btn--block btn--lg" id="analyseBtn" disabled><span id="analyseLabel">Choose swing or scalp to start</span></button>
             <p class="muted small center">Tip: crop to the candles and price scale. Clear, uncluttered charts read best.</p>
+            <p class="muted small center uses-left">Free for members, 3 analyses a day.</p>
           </div>
 
           <!-- Step 2: working -->
@@ -302,6 +317,7 @@
 
             <div class="res__foot">
               <button class="btn btn--ghost btn--sm" id="newAnalysis">↻ Analyse new charts</button>
+              <p class="small uses-left"></p>
               <p class="muted small">Chances are estimates from the visible chart, not predictions. This is educational analysis, not a signal or financial advice.</p>
             </div>
           </div>
@@ -445,7 +461,7 @@
               <li>1 trade setup every week</li>
               <li>Weekly market outlook</li>
               <li>Live charts &amp; market prices</li>
-              <li>AI analysis of your own chart screenshots</li>
+              <li>AI analysis of your own chart screenshots, 3 a day</li>
               <li>Beginner Academy lessons</li>
             </ul>
             <a href="#setups" class="btn btn--ghost btn--block">View this week's setup</a>

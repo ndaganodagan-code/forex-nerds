@@ -258,7 +258,7 @@
      ========================================================= */
   const AUTO = C.autoAnalysis || {};
   const autoEl = $("#auto"), autoBtn = $("#autoBtn");
-  const panes = { upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
+  const panes = { gate: $("#paneGate"), upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
   const upInput = $("#upInput"), analyseBtn = $("#analyseBtn"), uploads = $("#uploads"), upAdd = $("#upAdd");
   const TF_NAMES = { W1: "Weekly", D1: "Daily", H4: "H4", H1: "H1", M30: "M30", M15: "M15", M5: "M5", M1: "M1" };
   const STYLE_TFS = { swing: ["D1", "H4", "H1"], scalp: ["H1", "M15", "M5"] };
@@ -268,19 +268,38 @@
 
   function pane(name) {
     Object.entries(panes).forEach(([k, el]) => (el.hidden = k !== name));
-    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : "Upload your charts";
-    $("#autoSub").hidden = name === "result" || name === "loading";
+    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : name === "gate" ? "Free with a login" : "Upload your charts";
+    $("#autoSub").hidden = name === "result" || name === "loading" || name === "gate";
   }
 
-  function openAuto() {
+  /* Free, but each member gets a few a day, so they log in first. The server checks this too. */
+  function gate(kind) {
+    $("#gateText").textContent = {
+      checking: "Checking your login…",
+      login: "Sign up free or log in, and analyse your charts 3 times a day.",
+      error: "We couldn't check your login. Check your connection and refresh the page."
+    }[kind];
+    $("#gateBtns").hidden = kind !== "login";
+    pane("gate");
+  }
+  async function openAuto() {
+    const idle = () => panes.result.hidden && panes.loading.hidden;
     autoEl.hidden = false;
-    if (panes.result.hidden && panes.loading.hidden) pane("upload");
+    if (idle()) gate("checking");
     autoEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    const A = window.FNAuth, state = A && await A.ready;
+    if (!idle()) return;
+    if (A && A.user) return pane("upload");
+    gate(!state || state.error ? "error" : "login");
   }
   autoBtn.addEventListener("click", openAuto);
   $("#barAnalyse").addEventListener("click", openAuto); // phone bar
   $("#autoClose").addEventListener("click", () => { autoEl.hidden = true; });
   if (AUTO.enabled === false) { autoBtn.hidden = true; $("#barAnalyse").remove(); }
+  else if (new URLSearchParams(location.search).has("analyse")) { // back from logging in
+    history.replaceState(null, "", location.pathname);
+    document.addEventListener("DOMContentLoaded", openAuto); // auth.js loads after this file
+  }
 
   /* --- trading style and screenshots --- */
   function clearSlot(s) { if (s.url) URL.revokeObjectURL(s.url); s.file = null; s.url = null; s.view = null; }
@@ -395,10 +414,13 @@
     busy = true; pane("loading"); startSteps();
     try {
       const images = await Promise.all(slots.map(async (s) => ({ tf: s.tf, type: "image/jpeg", data: await compress(s.file), scale: await readView(s) })));
+      const token = await window.FNAuth.getToken().catch(() => { throw new Error("We couldn't check your login. Check your connection and try again."); });
+      if (!token) return gate("login");
       const res = await fetch(AUTO.endpoint || "/api/analyse", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style, images, plan: AUTO.showPlan === true })
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ style, images, plan: AUTO.showPlan === true })
       });
       let body = null; try { body = await res.json(); } catch {}
+      if (body && body.code === "login") return gate("login");
       if (!res.ok || !body) {
         const notLive = [404, 405, 501].includes(res.status) || (body && body.error === "not_configured");
         const err = new Error(notLive ? "Auto analysis isn't switched on for this website yet. Please check back soon." : (body && body.error) || "Something went wrong. Please try again.");
@@ -407,12 +429,14 @@
       }
       if (!body.valid) { const err = new Error(body.problem || "Those screenshots couldn't be read as price charts. Try clearer, cropped screenshots of the same pair."); err.code = "not_charts"; throw err; }
       renderResult(body);
+      const left = body.left > 0 ? `You have ${body.left} free ${body.left === 1 ? "analysis" : "analyses"} left today.` : "That was your last free analysis for today. You get more after midnight, Uganda time.";
+      $$(".uses-left").forEach((p) => (p.textContent = left));
       autoEl.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       const offline = !navigator.onLine;
       $("#errText").textContent = offline ? "You seem to be offline. Check your connection and try again." :
         (e instanceof TypeError ? "Auto analysis isn't available here yet. Please check back soon." : e.message);
-      $("#errCode").textContent = e.code ? "Error code: " + e.code : "";
+      $("#errCode").textContent = e.code && e.code !== "daily_limit" ? "Error code: " + e.code : "";
       pane("error");
     } finally {
       clearInterval(stepTimer); busy = false;

@@ -746,6 +746,13 @@ select.up__pick option { background: #12161a; color: #fff; }
 
 .up__add[hidden] { display: none; }
 
+/* shown to anyone who isn't logged in */
+.gate__list { display: grid; gap: 10px; }
+.gate__list li { display: flex; gap: 10px; }
+.gate__list li::before { content: "✓"; color: var(--green); font-weight: 800; }
+.gate__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.gate__btns[hidden] { display: none; }
+
 /* marked-up chart */
 .marked { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(220px, 1fr); gap: 18px; align-items: start; }
 .marked canvas { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line-2); }

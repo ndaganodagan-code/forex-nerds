@@ -119,7 +119,8 @@ window.FN = {
   },
 
   /* ---------- Auto analysis (⚡ button under the chart) ----------
-     Free for everyone, no login needed. Visitors choose swing or scalp and upload their screenshots; the server function
+     Free for every member after a free login, 3 a day each (the number is in
+     netlify/lib/daily-uses.mjs). They choose swing or scalp and upload their screenshots; the server function
      (netlify/functions/analyse.mjs) reads them with a free AI vision model
      (Google Gemini or Groq). See README for the one-time setup. */
   autoAnalysis: {

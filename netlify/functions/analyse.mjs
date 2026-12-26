@@ -6,7 +6,8 @@
    rulebook (built from the CRT, SMC, XAUUSD Bible and BabyPips material),
    and returns a structured analysis as JSON.
 
-   Open to everyone, with no login (the owner's choice, 26 Dec 2026).
+   For every member after a free login, 3 analyses a day each (the owner's
+   choice, 26 Dec 2026). The count is kept in netlify/lib/daily-uses.mjs.
 
    Visitors choose a trading style first:
      swing = Daily + H4 + H1,  scalp = H1 + M15 + M5,
@@ -31,6 +32,9 @@
      ALLOWED_ORIGIN      e.g. https://forexnerds.netlify.app (blocks other
                          sites from using your key)
    ===================================================================== */
+
+import { memberFromRequest } from "../lib/members.mjs";
+import { DAILY_LIMIT, takeUse } from "../lib/daily-uses.mjs";
 
 export const config = { path: "/api/analyse" };
 
@@ -347,7 +351,7 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: 5 }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: 6 }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
   // Only pages of this website may use the AI key, not other websites
@@ -355,6 +359,12 @@ export default async (req) => {
   if (origin && origin !== allowed && origin.replace(/^https?:\/\//, "") !== host) return json(403, { error: "Not allowed" }, corsOrigin);
   const provider = pickProvider();
   if (!provider) return json(503, { error: "not_configured" }, corsOrigin);
+
+  const unsure = { error: "We couldn't check your login just now. Please try again in a minute.", code: "login_check" };
+  let uid;
+  try { uid = await memberFromRequest(req); }
+  catch (e) { console.error("Login not checked", e); return json(503, unsure, corsOrigin); }
+  if (!uid) return json(401, { error: "Please log in to analyse your charts.", code: "login" }, corsOrigin);
 
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }, corsOrigin); }
@@ -384,6 +394,18 @@ export default async (req) => {
   const prompt = `Analyse these ${order.length} screenshots top-down (${order.join(" → ")})${pair ? ` for ${pair}` : ""}. Reply with the JSON object only.`;
 
   const rules = buildRules(style, order, wantPlan);
+  let use;
+  try { use = await takeUse(uid); }
+  catch (e) { console.error("Daily uses not checked", e); return json(503, unsure, corsOrigin); }
+  if (use.refused) {
+    return json(429, {
+      error: use.refused === "used"
+        ? `You've used your ${DAILY_LIMIT} free analyses for today. You get ${DAILY_LIMIT} more after midnight, Uganda time.`
+        : "Too many of today's screenshots couldn't be read as charts. Please try again after midnight, Uganda time.",
+      code: "daily_limit"
+    }, corsOrigin);
+  }
+
   const deadline = Date.now() + GEMINI_TOTAL_MS;
   let out = null, lastInfo = "";
   for (let attempt = 1; attempt <= 2 && !out; attempt++) {
@@ -393,6 +415,7 @@ export default async (req) => {
       reply = await provider(ordered, ask, rules, deadline);
     } catch (e) {
       console.error("AI provider error", e.status, String(e.message).slice(0, 1500));
+      await use.giveBack();
       if (e.status === 429) return json(429, { error: "The free analysis limit is busy right now — please try again in a minute.", code: "rate_limited" }, corsOrigin);
       if (e.status === 400 || e.status === 404) return json(502, { error: "The analysis service rejected the request. Check the model name and API key.", code: `provider_${e.status}` }, corsOrigin);
       if (e.status === 401 || e.status === 403) return json(502, { error: "The API key was refused. Check the key in the environment variables.", code: `provider_${e.status}` }, corsOrigin);
@@ -406,6 +429,7 @@ export default async (req) => {
       console.error(`Unreadable reply (attempt ${attempt}) ${lastInfo}:`, String(reply.text).slice(0, 3000));
     }
   }
+  if (!out || out.valid === false) await use.giveBack(true);
   if (!out) return json(502, { error: "Couldn't read the analysis. Please try again.", code: "bad_json " + lastInfo }, corsOrigin);
 
   // Normalise so the page can trust the shape
@@ -431,5 +455,6 @@ export default async (req) => {
     bearishCase: (Array.isArray(out.bearishCase) ? out.bearishCase : []).slice(0, 3).map(String)
   };
   if (style) Object.assign(result, { style, axis: cleanAxis(out.axis, order), marks: cleanMarks(out.marks, order), plan: wantPlan ? cleanPlan(out.plan) : null });
+  if (result.valid) result.left = use.left;
   return json(200, result, corsOrigin);
 };

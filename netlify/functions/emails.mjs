@@ -110,7 +110,7 @@ async function link(req, body) {
   const count = await countLink(email);
   if (count === "person") return json(429, { error: "Too many emails asked for" });
   if (count === "day") return json(503, { error: "Daily limit for these emails reached" });
-  const next = ["setups", "alerts", "gold"].includes(body.next) ? `&next=${body.next}` : "";
+  const next = ["setups", "alerts", "gold", "analyse"].includes(body.next) ? `&next=${body.next}` : "";
   const url = await accountLink(confirm ? "VERIFY_EMAIL" : "PASSWORD_RESET", email, `${SITE}/account.html${confirm ? `?confirmed=1${next}` : ""}`);
   if (!url) return json(200, { ok: true });
   const { sent } = await sendMail(confirm ? confirmEmail(url) : passwordEmail(url), [{ email }]);
