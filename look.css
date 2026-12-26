@@ -71,7 +71,7 @@ h3 { font-weight: 600; letter-spacing: -.015em; }
 .announce__ping { background: #b9da5e; }
 .announce__detail, .announce__close { color: rgba(255,255,255,.75); }
 .announce__close:hover { color: #fff; }
-.announce__btn { background: #cfe58a; color: #15200e; box-shadow: none; font-weight: 700; }
+.announce__btn { background: #cfe58a; color: #111111; box-shadow: none; font-weight: 700; }
 
 .nav { border-bottom: 0; background: color-mix(in srgb, var(--bg) 84%, transparent); view-transition-name: top-bar; }
 .nav .brand img { mix-blend-mode: normal; background: #000; border-radius: 16px; }
@@ -234,7 +234,7 @@ h3 { font-weight: 600; letter-spacing: -.015em; }
 .plans .plan--pro { background: var(--deep); color: #fff; }
 .plans .plan--pro .plan__price small { color: rgba(255,255,255,.75); }
 .plans .plan--pro .plan__list li::before { color: #cfe58a; }
-.plans .plan--pro .btn { background: #cfe58a; color: #15200e; }
+.plans .plan--pro .btn { background: #cfe58a; color: #111111; }
 .plans .plan--pro .btn:hover { background: #dcefa2; }
 .plan__badge { top: 38px; right: 36px; left: auto; background: var(--deep-2); color: #d6ea9c; letter-spacing: 0; font-weight: 600; font-size: .85rem; padding: 6px 14px; }
 .plan-card.is-pro { background: var(--mint); border-color: transparent; }
@@ -260,8 +260,8 @@ h3 { font-weight: 600; letter-spacing: -.015em; }
 .cta-band { width: min(1160px, 100% - 40px); margin: 0 auto 72px; padding: 104px 24px; border-top: 0; border-radius: 40px; background: var(--deep); color: #fff; }
 .cta-band__bg img { opacity: .3; }
 .cta-band .lead { color: rgba(255,255,255,.8); }
-.cta-band .btn--primary { background: #cfe58a; color: #15200e; }
-.cta-band .btn--primary > span[aria-hidden="true"]:last-child { background: #15200e; color: #cfe58a; }
+.cta-band .btn--primary { background: #cfe58a; color: #111111; }
+.cta-band .btn--primary > span[aria-hidden="true"]:last-child { background: #111111; color: #cfe58a; }
 .cta-band .btn--ghost, .cta-band .btn--ghost:hover { background: rgba(255,255,255,.14); color: #fff; border-color: transparent; box-shadow: none; }
 .cta-band .btn--ghost > span[aria-hidden="true"]:last-child, .cta-band .btn--ghost:hover > span[aria-hidden="true"]:last-child { background: rgba(255,255,255,.18); color: #fff; }
 .footer { border-top: 0; background: var(--bg-2); border-radius: 40px 40px 0 0; }

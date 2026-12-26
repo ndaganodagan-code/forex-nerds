@@ -7,7 +7,7 @@
    If you edit offline.html, change the number in CACHE so phones fetch the new one. */
 importScripts("/sw-push.js");
 
-const CACHE = "forexnerds-offline-2";
+const CACHE = "forexnerds-offline-3";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {
