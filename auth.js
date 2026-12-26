@@ -122,6 +122,12 @@
   }
   const sendConfirm = () => sendLink({ action: "confirm", next: new URLSearchParams(location.search).get("next") }, () => AU.sendEmailVerification(auth.currentUser, confirmBack()));
 
+  /* After logging out, this device gets no more alert notifications */
+  async function stopPush() {
+    try { await (await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription())?.unsubscribe(); }
+    catch (e) { console.warn("Notifications not turned off", e); }
+  }
+
   async function load() {
     if (!configured) return { configured: false, user: null, profile: null };
     let user = null;
@@ -231,6 +237,7 @@
     },
     async signOut() {
       try { sessionStorage.removeItem("fn_seen"); } catch {}
+      await Promise.race([stopPush(), new Promise((r) => setTimeout(r, 2000))]);
       if (auth) await AU.signOut(auth);
       location.href = "index.html";
     },

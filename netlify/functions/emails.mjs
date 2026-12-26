@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    POST /api/emails, by any logged-in member:
      { action: "welcome" }                 once, right after they join
-     { action: "gold-choice" }             which gold alerts they are emailed about (Nerd Pro and the admin)
+     { action: "gold-choice" }             which gold alerts they are told about (Nerd Pro and the admin)
                     + kinds and tfs, strategies, or all three   saves a new choice
                     + start: true          turns emails they stopped back on
    By anyone on the login page (if we can't send it, the page asks Firebase to send its own):
@@ -70,7 +70,7 @@ async function announce(body, me) {
   return mailing(`announcement-${body.id}`, content, await audience(to));
 }
 
-/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Members see them only once the admin sends them these emails. */
+/* The "Choose your strategies" and "Choose your patterns" boxes on the Alerts page. Members see them only once the admin sends them alerts. */
 async function choose(uid, me, body) {
   if (!me || !(me.admin || (me.pro && (await goldTo()) === "pro"))) return json(200, { hidden: true });
   const open = (await strategiesTo()) === "pro", strategies = me.admin || open ? STRATEGIES : [];   // the ones this person may see

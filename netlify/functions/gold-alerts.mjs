@@ -4,21 +4,21 @@
    POST /api/gold-alerts, only by the MetaTrader 5 sender (ForexNerdsGoldSender):
      { quiet: seconds since gold's price last moved, alerts: [...] }
    An alert's "next" is when the candle after it began. After a market break that is later than "at", the
-   moment its candle closed. Alerts are emailed only soon after "next".
+   moment its candle closed. Members are told only soon after "next".
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
 
-   New H4, H1 and M15 alerts are also emailed (alerts.html → Your alert settings), to each
-   member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
+   New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
+   to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
    GAP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
-   members, they are only emailed to the admin and not saved, because every member can read signals/gold.
+   members, they are only sent to the admin and not saved, because every member can read signals/gold.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
    (firestore.rules). alerts.html shows it live.
    ===================================================================== */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, serviceAccount } from "../lib/members.mjs";
-import { GOLD_TFS, mailGold, strategiesTo } from "../lib/mailing.mjs";
+import { GOLD_TFS, strategiesTo, tellGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
 import { STRATEGY_PRICES, strategyOf } from "../lib/strategies.mjs";
 
@@ -27,7 +27,7 @@ export const config = { path: "/api/gold-alerts", method: "POST" };
 /* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
 const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
 const KEEP = 400, MAX_SENT = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
-const EMAIL_MS = 15 * 60000;   // older ones are catch-up after a break, so they are not emailed
+const TELL_MS = 15 * 60000;   // older ones are catch-up after a break, so nobody is told
 const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4"];
 const PRICES = { CHOCH: ["level"], BOS: ["level"], SWEEP: ["level", "sweep"], CRT: ["low", "high", "sweep"], ...STRATEGY_PRICES };
 
@@ -82,7 +82,7 @@ async function save(alerts, quiet, now) {
   throw new Error("Saving alerts: too many attempts");
 }
 
-/* Vercel keeps the function running for this after the answer is sent, so MetaTrader doesn't wait for the emails */
+/* Vercel keeps the function running for this after the answer is sent, so MetaTrader doesn't wait for the notifications and emails */
 async function afterwards(work) {
   const vercel = globalThis[Symbol.for("@vercel/request-context")]?.get?.();
   if (vercel?.waitUntil) vercel.waitUntil(work); else await work;
@@ -97,13 +97,13 @@ export default async (req) => {
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
     const now = Date.now(), pairs = body.alerts.map((a) => [clean(a, now), a]).filter(([a]) => a), good = pairs.map(([a]) => a);
-    const recent = new Set(pairs.filter(([, sent]) => now - began(sent, now) < EMAIL_MS).map(([a]) => a.id));
+    const recent = new Set(pairs.filter(([, sent]) => now - began(sent, now) < TELL_MS).map(([a]) => a.id));
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
     const hidden = good.some(strategyOf) && (await strategiesTo()) !== "pro" ? good.filter(strategyOf) : [];
     const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
-    const mail = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
-    if (mail.length) await afterwards(mailGold(`gold-${mail.map((a) => a.id).join("_")}`, mail));
+    const news = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
+    if (news.length) await afterwards(tellGold(`gold-${news.map((a) => a.id).join("_")}`, news));
     return json(200, { saved: fresh.length - hidden.length });
   } catch (e) {
     console.error("Gold alerts failed:", e.message);

@@ -1,10 +1,12 @@
-/* ForexNerds app: the "no internet" page, and nothing else.
+/* ForexNerds app: the "no internet" page, and alert notifications (sw-push.js).
 
    Every page, price, alert, login and payment comes straight from the internet, as on
    the normal website. The only thing kept on the phone is offline.html, shown when a page
    can't be reached. Don't add other files to the cache: members would see old versions.
 
    If you edit offline.html, change the number in CACHE so phones fetch the new one. */
+importScripts("/sw-push.js");
+
 const CACHE = "forexnerds-offline-1";
 const OFFLINE = "/offline.html";
 

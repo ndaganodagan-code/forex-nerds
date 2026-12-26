@@ -70,14 +70,25 @@
           <h2>Your alert settings</h2>
           <p class="muted small">Only you see this box.</p>
           <div class="pick__admin">
-            <label class="mfield"><span>Email alerts to</span>
+            <label class="mfield"><span>Send alerts to</span>
               <select id="goldTo"><option value="off">Nobody</option><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
             <label class="mfield"><span>Who can see and choose the strategies</span>
               <select id="stratTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
-            <button class="btn btn--ghost" id="goldTest" type="button">Send me a test</button>
+            <button class="btn btn--ghost" id="goldTest" type="button">Send me a test email</button>
           </div>
           <p class="form-msg" id="adminMsg" role="status"></p>
-          <p class="muted small">Members choose their own below, and can stop these without losing your other emails. Emails pause for the day when Gmail's limit gets close.</p>
+          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. Emails pause for the day when the sending limit gets close. Notifications have no limit.</p>
+        </section>
+
+        <section class="mem-card pick" id="push" hidden>
+          <h2>Notifications on this device</h2>
+          <p class="small" id="pushText" role="status"></p>
+          <div class="pick__push">
+            <button class="btn btn--primary" id="pushOn" type="button" hidden>Turn on notifications</button>
+            <button class="btn btn--ghost" id="pushTest" type="button" hidden>Send me a test</button>
+            <button class="btn btn--ghost" id="pushOff" type="button" hidden>Turn off</button>
+          </div>
+          <p class="form-msg" id="pushMsg" role="status"></p>
         </section>
 
         <div class="pick" id="pickStopped" hidden><p class="pick__note small"><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p></div>
@@ -86,8 +97,8 @@
           <summary><span class="pick__title">Choose your strategies</span><span class="muted small" id="stratCount"></span></summary>
           <form id="fStrats">
             <div class="strats">
-              <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email only. You can open them to members in the box above.</p>
-              <p class="small" id="pickHow">Tick the ones you want. Their setups show in the list below, and we email you when one forms.</p>
+              <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email and notification only. You can open them to members in the box above.</p>
+              <p class="small" id="pickHow">Tick the ones you want. Their setups show in the list below, and we alert you when one forms.</p>
               <p class="muted small">Ranked by how much each made in our test on past prices up to December 2026, spreads included, risking the same 1% of the account on every trade. All of them lose more often than they win. They made money because the wins were bigger than the losses. The results could still be luck, and past results don't promise future ones.</p>
               <div class="strats__groups" id="pickList"></div>
             </div>
@@ -99,7 +110,7 @@
           <summary><span class="pick__title">Choose your patterns</span><span class="muted small" id="patternCount"></span></summary>
           <form id="fPatterns">
             <div>
-              <p class="small">All of these show in the list below. Tick the ones you want by email too.</p>
+              <p class="small">All of these show in the list below. Tick the ones you want to be alerted about.</p>
               <div class="gold-pick">
                 <fieldset><legend>Which instrument</legend>
                   <label class="check"><input type="checkbox" name="instruments" value="XAUUSD" /><span>Gold (XAU/USD), the only one for now</span></label>
@@ -113,7 +124,7 @@
                 <fieldset><legend>On which timeframes</legend>
                   <label class="check"><input type="checkbox" name="tfs" value="H4" /><span>H4</span></label>
                   <label class="check"><input type="checkbox" name="tfs" value="H1" /><span>H1</span></label>
-                  <label class="check"><input type="checkbox" name="tfs" value="M15" /><span>M15 (about 20 more emails a day)</span></label>
+                  <label class="check"><input type="checkbox" name="tfs" value="M15" /><span>M15 (about 20 more alerts a day)</span></label>
                 </fieldset>
               </div>
             </div>
@@ -143,6 +154,7 @@
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="gold.js"></script>
+  <script src="push.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

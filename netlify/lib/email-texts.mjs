@@ -42,6 +42,16 @@ export const goldEmail = (alerts) => {
   };
 };
 
+/* The same alerts as one app notification */
+export function goldNotice(alerts) {
+  const name = (a) => `${a.symbol ? pairName(a) : "Gold "}${a.tf}: ${goldName(a)}`, one = alerts.length === 1;
+  return {
+    title: one ? name(alerts[0]) : `${alerts.length} new alerts`,
+    body: one ? goldDetail(alerts[0]) : alerts.map(name).join("\n").slice(0, 1500),
+    tag: alerts[0].id, at: alerts[0].at, url: "/alerts.html"
+  };
+}
+
 /* Asked for by someone who may not be a member yet, so these say why they came */
 export const confirmEmail = (url) => ({
   subject: "Confirm your email for ForexNerds",

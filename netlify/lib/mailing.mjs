@@ -4,6 +4,7 @@
                            strategies: who can choose the named strategies: "me" (the admin, also if not set) or "pro"
      emails/{id}           one per mailing (a signal or an announcement), so none goes out twice
      emails_gold/{id}      one per gold alert email
+     pushes/{id}           one per gold alert sent as an app notification (the devices are in push.mjs)
      emails_once/{id}      one per welcome, receipt or reminder
      email_links/{id}      how many confirmation and password emails were asked for: per address and hour, and per day
      email_optout/{uid}    members who pressed "Stop these emails"
@@ -13,8 +14,9 @@
    Only the server can read or write these. */
 import { createHash } from "node:crypto";
 import { firestore, serviceAccount } from "./members.mjs";
-import { goldEmail } from "./email-texts.mjs";
+import { goldEmail, goldNotice } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
+import { allDevices, sendPush } from "./push.mjs";
 import { strategyOf } from "./strategies.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
@@ -32,15 +34,17 @@ export async function person(uid) {
     pro: f.plan?.stringValue === "pro" && (!f.pro_until?.timestampValue || Date.parse(f.pro_until.timestampValue) > Date.now()) };
 }
 
-/* "pro": everyone with active Nerd Pro. "all": every member. Never anyone who stopped the emails. */
+/* "pro": everyone with active Nerd Pro. "all": every member */
+async function members(who) {
+  const docs = await query({ from: [{ collectionId: "profiles" }], ...(who === "pro" && { where: { fieldFilter: { field: { fieldPath: "plan" }, op: "EQUAL", value: { stringValue: "pro" } } } }) }, "Reading members");
+  return docs.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", until: d.fields.pro_until?.timestampValue }))
+    .filter((m) => who === "all" || !m.until || Date.parse(m.until) > Date.now());   // no end date = Pro for good
+}
+const whoStopped = async (list) => new Set((await query({ from: [{ collectionId: list }] }, "Reading stopped emails")).map(idOf));
+/* The members to email. Never anyone who stopped the emails. */
 export async function audience(who) {
-  const [members, out] = await Promise.all([
-    query({ from: [{ collectionId: "profiles" }], ...(who === "pro" && { where: { fieldFilter: { field: { fieldPath: "plan" }, op: "EQUAL", value: { stringValue: "pro" } } } }) }, "Reading members"),
-    query({ from: [{ collectionId: "email_optout" }] }, "Reading stopped emails")
-  ]);
-  const stopped = new Set(out.map(idOf));
-  return members.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", until: d.fields.pro_until?.timestampValue }))
-    .filter((m) => m.email && !stopped.has(m.uid) && (who === "all" || !m.until || Date.parse(m.until) > Date.now()));   // no end date = Pro for good
+  const [people, stopped] = await Promise.all([members(who), whoStopped("email_optout")]);
+  return people.filter((m) => m.email && !stopped.has(m.uid));
 }
 
 async function settings() {
@@ -61,7 +65,7 @@ export const STRATEGIES_TO = ["me", "pro"];
 export const strategiesTo = async () => ((await settings()).strategies?.stringValue === "pro" ? "pro" : "me");
 export const setStrategiesTo = (to) => saveSetting("strategies", { stringValue: to });
 
-/* What members can choose from. Gold is the only instrument watched for chart patterns. Only these timeframes are emailed. M15 is off until a member ticks it */
+/* What members can choose from. Gold is the only instrument watched for chart patterns. Members are told about these timeframes only. M15 is off until a member ticks it */
 export const INSTRUMENTS = ["XAUUSD"], GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
 const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf) && !a.symbol;   // forex waits like M15 when the daily limit is close
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);
@@ -93,32 +97,46 @@ async function sentToday() {
   const count = (docs) => docs.reduce((n, d) => n + Number(d.fields.sent?.integerValue || 0), 0);
   return { all: count(lists.flat()), main: count(lists[1].filter((d) => /(^gold-|_)H[41]-/.test(idOf(d)))) };   // forex ids start with the pair
 }
-/* people: each person with the alerts they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to Nerd Pro members.
-   mainPeople: how many get H4 or H1 emails */
+/* Everyone who may get alerts, with the ones they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to Nerd Pro members.
+   mail: false if they stopped these emails. That doesn't stop notifications, which each device turns off by itself */
 async function goldPeople(to, alerts) {
-  const [open, admins, members, out, chosen] = await Promise.all([
+  const [open, admins, pro, out, outAll, chosen] = await Promise.all([
     strategiesTo(),
     query({ from: [{ collectionId: "profiles" }], where: { fieldFilter: { field: { fieldPath: "is_admin" }, op: "EQUAL", value: { booleanValue: true } } } }, "Reading admins"),
-    to === "pro" ? audience("pro") : [],
-    query({ from: [{ collectionId: "gold_optout" }] }, "Reading stopped gold emails"),
+    to === "pro" ? members("pro") : [],
+    whoStopped("gold_optout"), whoStopped("email_optout"),
     query({ from: [{ collectionId: "gold_choice" }] }, "Reading gold choices")
   ]);
   const choices = new Map(chosen.map((d) => [idOf(d), d.fields]));
   const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || open === "pro" || adminIds.has(m.uid);
-  const stopped = new Set(out.map(idOf)), all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...members];
-  const everyone = [...new Map(all.map((m) => [m.uid, m])).values()].filter((m) => m.email && !stopped.has(m.uid))
-    .map((m) => ({ ...m, choice: toChoice(choices.get(m.uid)) }));
-  return {
-    people: everyone.map((m) => ({ ...m, alerts: alerts.filter((a) => may(m, a) && wants(m.choice, a)) })).filter((m) => m.alerts.length),
-    mainPeople: everyone.filter((m) => m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length
-  };
+  const all = [...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "" })), ...pro];
+  return [...new Map(all.map((m) => [m.uid, m])).values()].map((m) => {
+    const choice = toChoice(choices.get(m.uid));
+    return { ...m, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
+  });
 }
-/* Emails new gold alerts, once. It never throws, because the alerts are already saved and on the page. */
-export async function mailGold(id, alerts) {
+/* Tells members about new alerts, once, by app notification and by email. It never throws, because the alerts are already saved and on the page. */
+export async function tellGold(id, alerts) {
   try {
-    const to = mailConfig() ? await goldTo() : "off";
+    const to = await goldTo();
     if (to === "off") return;
-    const [{ people: all, mainPeople }, used] = await Promise.all([goldPeople(to, alerts), sentToday()]);
+    const everyone = await goldPeople(to, alerts);
+    await Promise.all([pushGold(id, everyone), mailConfig() && mailGold(id, everyone.filter((m) => m.mail))]);
+  } catch (e) { console.error(`Gold alert ${id} failed:`, e.message); }
+}
+async function pushGold(id, everyone) {
+  try {
+    const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m.alerts]));
+    if (!wanted.size) return;
+    const devices = (await allDevices()).filter((d) => wanted.has(d.uid));
+    if (!devices.length || !(await claim("pushes", id))) return;
+    await record(id, await sendPush(devices.map((device) => ({ device, notice: goldNotice(wanted.get(device.uid)) }))), "pushes");
+  } catch (e) { console.error(`Gold notification ${id} failed:`, e.message); }
+}
+async function mailGold(id, everyone) {
+  try {
+    const all = everyone.filter((m) => m.alerts.length), used = await sentToday();
+    const mainPeople = everyone.filter((m) => m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length;   // how many get H4 or H1 emails
     const main = all.filter((m) => m.alerts.some(isMain)), extra = all.filter((m) => !m.alerts.some(isMain));
     if (main.length && used.all + main.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used.all} emails already sent in 24 hours, ${main.length} more needed`);
     // M15 and forex emails go out only if a full day of H4 and H1 emails would still fit

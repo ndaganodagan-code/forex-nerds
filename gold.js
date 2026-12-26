@@ -105,7 +105,7 @@
     paintList(new Set());
   });
 
-  /* ---------- Choosing alerts: the named strategies in one box, and which chart patterns come by email in the other ---------- */
+  /* ---------- Choosing alerts: the named strategies in one box, and the chart patterns to be alerted about in the other ---------- */
   const FORMS = { "#fStrats": ["strategies"], "#fPatterns": ["instruments", "kinds", "tfs"] };
   const boxes = () => $$("#fStrats input, #fPatterns input");
   const ticked = (name) => boxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
@@ -131,6 +131,7 @@
     $("#pickPatterns").hidden = !!c.hidden;
     $("#pickStrats").hidden = !!c.hidden || !c.list.length;
     if (c.hidden) return;
+    document.dispatchEvent(new CustomEvent("fn:alerts"));      // push.js shows the notifications box
     chosen = new Set(c.strategies);
     if (!only) $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
       `<fieldset><legend>${esc(group)}</legend><ol>${c.list.filter((s) => s.group === group).map(strategy).join("")}</ol></fieldset>`).join("");
@@ -165,7 +166,7 @@
   /* ---------- The admin's settings ---------- */
   const adminMsg = (text, good) => { $("#adminMsg").textContent = text; $("#adminMsg").classList.toggle("is-ok", !!good); };
   const SURE = {
-    gold: "Email every new H4 and H1 gold alert to all Nerd Pro members from now on? That is usually about 8 emails a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
+    gold: "Send every new H4 and H1 gold alert to all Nerd Pro members from now on, by email and notification? That is usually about 8 a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
     strategies: "Let all Nerd Pro members see the strategies and choose them? The strategies did well on past prices, but aren't proven."
   };
   async function startAdmin() {
