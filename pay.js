@@ -63,7 +63,7 @@
     const picked = wanted || (choice() || {}).value;
     $("#planSel").querySelectorAll("label").forEach((l) => l.remove());
     $("#planSel").insertAdjacentHTML("beforeend",
-      row("pro", "Nerd Pro", "All 3 signals every week, the full Academy and AI analysis of your own charts", PRO.amount, PRO.per) +
+      row("pro", "Nerd Pro", "All 3 signals every week, live alerts on gold and the full Academy", PRO.amount, PRO.per) +
       (live.length
         ? live.map((s) => row(s.id, `${s.instrument} signal`, `${s.direction}, ${s.timeframe}. Entry, invalidation and target`, SIG.amount, "one signal")).join("")
         : row("", "Single signal", "None on sale right now", SIG.amount, "one signal", true)));

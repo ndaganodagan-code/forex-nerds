@@ -258,7 +258,7 @@
      ========================================================= */
   const AUTO = C.autoAnalysis || {};
   const autoEl = $("#auto"), autoBtn = $("#autoBtn");
-  const panes = { gate: $("#paneGate"), upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
+  const panes = { upload: $("#paneUpload"), loading: $("#paneLoading"), error: $("#paneError"), result: $("#paneResult") };
   const upInput = $("#upInput"), analyseBtn = $("#analyseBtn"), uploads = $("#uploads"), upAdd = $("#upAdd");
   const TF_NAMES = { W1: "Weekly", D1: "Daily", H4: "H4", H1: "H1", M30: "M30", M15: "M15", M5: "M5", M1: "M1" };
   const STYLE_TFS = { swing: ["D1", "H4", "H1"], scalp: ["H1", "M15", "M5"] };
@@ -268,38 +268,14 @@
 
   function pane(name) {
     Object.entries(panes).forEach(([k, el]) => (el.hidden = k !== name));
-    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : name === "gate" ? "For Nerd Pro members" : "Upload your charts";
-    $("#autoSub").hidden = name === "result" || name === "loading" || name === "gate";
+    $("#autoTitle").textContent = name === "result" ? "Your chart analysis" : name === "loading" ? "Analysing your charts…" : "Upload your charts";
+    $("#autoSub").hidden = name === "result" || name === "loading";
   }
 
-  /* Nerd Pro members (and the admin) only. The server checks this too, so hiding the page isn't the lock. */
-  function gate(kind) {
-    const btn = (href, text, attr = "") => `<a href="${href}" class="btn btn--gold"${attr}>${text}</a>`;
-    const [text, buttons] = {
-      checking: ["Checking your membership…", ""],
-      login: ["Log in to use this tool. You need an active Nerd Pro membership.", btn("account.html", "Member login")],
-      free: ["Your membership doesn't include this tool yet. Get Nerd Pro to use it.", btn("#", "Get Nerd Pro", " data-access")],
-      error: ["We couldn't check your membership. Check your connection and refresh the page.", ""]
-    }[kind];
-    $("#gateText").textContent = text; $("#gateBtns").innerHTML = buttons;
-    pane("gate");
-  }
-  async function openAuto() {
+  function openAuto() {
     autoEl.hidden = false;
-    if (!busy && panes.result.hidden) gate("checking");
+    if (panes.result.hidden && panes.loading.hidden) pane("upload");
     autoEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (busy || !panes.result.hidden) return;
-    const A = window.FNAuth;
-    let state = null, profile = null;
-    try {
-      state = A && await A.ready;
-      profile = state && state.user ? await A.refresh() : null; // read again, in case they upgraded since the page opened
-    } catch (e) { console.warn("Membership check failed", e); }
-    if (busy || !panes.result.hidden) return;
-    if (!state || state.error) return gate("error");
-    if (!state.user) return gate("login");
-    if (!profile) return gate("error");
-    if (profile.is_admin || A.isPro(profile)) pane("upload"); else gate("free");
   }
   autoBtn.addEventListener("click", openAuto);
   $("#barAnalyse").addEventListener("click", openAuto); // phone bar
@@ -419,13 +395,10 @@
     busy = true; pane("loading"); startSteps();
     try {
       const images = await Promise.all(slots.map(async (s) => ({ tf: s.tf, type: "image/jpeg", data: await compress(s.file), scale: await readView(s) })));
-      const token = await window.FNAuth.getToken();
       const res = await fetch(AUTO.endpoint || "/api/analyse", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ style, images, plan: AUTO.showPlan === true })
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style, images, plan: AUTO.showPlan === true })
       });
       let body = null; try { body = await res.json(); } catch {}
-      if (body && body.code === "login") return gate("login");
-      if (body && body.code === "pro_only") return gate("free");
       if (!res.ok || !body) {
         const notLive = [404, 405, 501].includes(res.status) || (body && body.error === "not_configured");
         const err = new Error(notLive ? "Auto analysis isn't switched on for this website yet. Please check back soon." : (body && body.error) || "Something went wrong. Please try again.");

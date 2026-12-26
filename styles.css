@@ -581,7 +581,6 @@ body.modal-open { overflow: hidden; }
 }
 @keyframes shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 .btn-auto[disabled] { opacity: .6; }
-.btn-auto__pro { padding: 2px 7px; border-radius: 99px; background: rgba(26,18,0,.85); color: #ffcf5a; font-size: .68rem; font-weight: 800; letter-spacing: .06em; }
 .eyebrow--gold { color: var(--gold); }
 
 .auto {
@@ -745,11 +744,6 @@ select.up__pick { font-family: inherit; color: var(--text); cursor: pointer; }
 select.up__pick option { background: #12161a; color: #fff; }
 .up__add { margin-top: 14px; }
 
-/* shown to anyone who isn't Nerd Pro */
-.gate__list { display: grid; gap: 10px; }
-.gate__list li { display: flex; gap: 10px; }
-.gate__list li::before { content: "✓"; color: var(--green); font-weight: 800; }
-.gate__btns:empty { display: none; }
 .up__add[hidden] { display: none; }
 
 /* marked-up chart */

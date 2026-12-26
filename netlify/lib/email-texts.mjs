@@ -80,7 +80,7 @@ export const welcomeEmail = () => ({
   title: "Your free membership is ready",
   lines: [
     "Start with the Academy. Your progress is saved, so you can carry on from any phone or computer.",
-    "Nerd Pro adds every signal and AI analysis of your own chart screenshots. You can get it on the website whenever you like.",
+    "The AI analysis of your own chart screenshots is free too. Nerd Pro adds every signal and live alerts on gold. You can get it on the website whenever you like.",
     "To make sure our emails reach you, add this address to your contacts."
   ],
   button: { text: "Start the Academy", url: `${SITE}/academy.html` }
@@ -103,7 +103,7 @@ export const endingEmail = (until) => ({
   subject: `Your Nerd Pro ends on ${day(until)}`,
   title: `Your Nerd Pro ends on ${day(until)}`,
   short: "Tap to add more time and keep every signal and alert.",
-  lines: ["Add more time to keep every signal and the AI chart analysis. If you renew early, the new days are added on top of the ones you have left."],
+  lines: ["Add more time to keep every signal and the live alerts. If you renew early, the new days are added on top of the ones you have left."],
   button: { text: "Add more time", url: `${SITE}/index.html?pay=1` }
 });
 

@@ -6,9 +6,9 @@
    rulebook (built from the CRT, SMC, XAUUSD Bible and BabyPips material),
    and returns a structured analysis as JSON.
 
-   Only for Nerd Pro members (and the admin): see ../lib/pro.mjs.
+   Open to everyone, with no login (the owner's choice, 26 Dec 2026).
 
-   Members choose a trading style first:
+   Visitors choose a trading style first:
      swing = Daily + H4 + H1,  scalp = H1 + M15 + M5,
    and may add up to 2 screenshots of other timeframes.
    The reply describes the chart, estimates the chances of each side, says
@@ -31,8 +31,6 @@
      ALLOWED_ORIGIN      e.g. https://forexnerds.netlify.app (blocks other
                          sites from using your key)
    ===================================================================== */
-
-import { membership } from "../lib/pro.mjs";
 
 export const config = { path: "/api/analyse" };
 
@@ -349,20 +347,14 @@ export default async (req) => {
     // Quick health check: open /api/analyse in a browser
     const p = process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : process.env.ANTHROPIC_API_KEY ? "anthropic" : "none";
     const model = p === "gemini" ? (process.env.GEMINI_MODEL || "gemini-flash-latest") : p === "groq" ? (process.env.GROQ_MODEL || "qwen/qwen3.6-27b") : p === "anthropic" ? (process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5") : "";
-    return json(200, { ok: p !== "none", provider: p, model, version: 4 }, corsOrigin);
+    return json(200, { ok: p !== "none", provider: p, model, version: 5 }, corsOrigin);
   }
   if (req.method !== "POST") return json(405, { error: "Use POST" }, corsOrigin);
-  if (allowed && origin && origin !== allowed) return json(403, { error: "Not allowed" }, corsOrigin);
+  // Only pages of this website may use the AI key, not other websites
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || new URL(req.url).host;
+  if (origin && origin !== allowed && origin.replace(/^https?:\/\//, "") !== host) return json(403, { error: "Not allowed" }, corsOrigin);
   const provider = pickProvider();
   if (!provider) return json(503, { error: "not_configured" }, corsOrigin);
-
-  let member;
-  try { member = await membership(req); } catch (e) {
-    console.error("Membership check failed:", e.message);
-    return json(503, { error: "We couldn't check your membership just now. Please try again in a moment.", code: "membership" }, corsOrigin);
-  }
-  if (member === "login") return json(401, { error: "Please log in to use the chart analysis.", code: "login" }, corsOrigin);
-  if (member !== "pro") return json(403, { error: "The chart analysis is for Nerd Pro members.", code: "pro_only" }, corsOrigin);
 
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }, corsOrigin); }

@@ -98,8 +98,8 @@ Needs the Firebase accounts. In Firebase → **Project settings → Service acco
 
 **If something looks wrong:** `https://forexnerds.vercel.app/api/pay/status` should show `"ok": true` and `"mode": "live"`. Vercel → your project → **Logs** shows details. Search there for `PAID BUT NOT UNLOCKED` if a member paid but isn't Pro yet, and upgrade them from `admin.html`.
 
-## ⚡ Auto analysis (screenshot upload, Nerd Pro only)
-Members tap **Auto analyse my charts** under the chart. They choose **Swing trader** (Daily, H4, H1) or **Scalper** (H1, M15, M5), add one screenshot per timeframe of the same pair, and can add up to two more timeframes. The result shows:
+## ⚡ Auto analysis (screenshot upload, free for everyone)
+Visitors tap **Auto analyse my charts** under the chart. They choose **Swing trader** (Daily, H4, H1) or **Scalper** (H1, M15, M5), add one screenshot per timeframe of the same pair, and can add up to two more timeframes. The result shows:
 - the **bullish vs bearish chances**, with a one-line summary
 - an **example plan** with entry, stop and targets, only when the charts agree. It's labelled as made by AI, for learning only. To remove it, set `autoAnalysis.showPlan` to `false` in `content.js`
 - **their own charts with pencil marks**: levels, zones and swing points
@@ -107,7 +107,9 @@ Members tap **Auto analyse my charts** under the chart. They choose **Swing trad
 
 `chart-marks.js` places the marks using the prices printed on the screenshot. If it can't confirm the price scale, it draws nothing on that chart and says so.
 
-**Who can use it:** members with active Nerd Pro, and you as the admin. Everyone else sees a login or "Get Nerd Pro" message. The server checks this too (`netlify/lib/pro.mjs`), so it can't be skipped from the browser. Upgrade or end someone's access in `admin.html`.
+**Who can use it:** everyone, without logging in. The server only accepts uploads from this website's own pages, so other websites can't use your key.
+
+**How many a day:** on Google's free plan, about 40 analyses a day use the two better models, and after that a simpler model takes over (up to about 500 a day). These numbers are per Google project, can change, and start again at about 11 AM in Uganda. Check yours at aistudio.google.com/rate-limit.
 
 ### How it works
 The screenshots are sent to `netlify/functions/analyse.mjs`, a small server function. It passes them to an AI vision model along with the Forex Nerds rulebook, which is built from the reading material (CRT gold guide, SMC guide, XAUUSD Bible, BabyPips). Your API key stays on the server and is never visible to visitors.
