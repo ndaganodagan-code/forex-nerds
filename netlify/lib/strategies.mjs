@@ -8,11 +8,14 @@
    Source: website-six.py, one trade at a time in each market. The website ranks each group from the highest total to the lowest by itself.
    Removed 27 December 2026: Nerd Fast Gap (FX-GAP-H1, H1 fair value gap), which lost more than the whole account in the test.
    MetaTrader still sends its setups, and gold-alerts.mjs refuses them because it isn't on this list.
+   Added 27 December 2026: Nerd CRT, at the admin's request. Same engine (run_causal in causal.py), files in gold-alerts/crt-strategy.
    live: false keeps one on the list without letting members pick it. */
 const GOLD = "Gold (since January 2024)", FOREX = "Forex, nine pairs together (since March 2024)";
 const LIST = [
   { id: "XAUUSD-GAP-H4", group: GOLD, name: "Nerd Gap", rule: "H4 fair value gap in the direction of the trend", total: -2.6, trades: 174, wins: 34, drop: 21, live: true },
   { id: "XAUUSD-TREND-H4", group: GOLD, name: "Nerd Trend", rule: "H4 Supertrend (10, 3) changes direction", total: 26.3, trades: 102, wins: 44, drop: 8, live: true },
+  { id: "XAUUSD-CRTENTRY-H1", group: GOLD, name: "Nerd CRT", rule: "H1 CRT, then an entry at a gap or order block on M15. The target is twice the risk", total: -25.4, trades: 862, wins: 34, drop: 63, live: true,
+    note: "On MetaTrader's candles, the other CRT versions we tested lost more" },
   { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: -63.1, trades: 1202, wins: 33, drop: 112, live: true },
   { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 19.4, trades: 205, wins: 40, drop: 15, live: true },
   { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 8.3, trades: 400, wins: 37, drop: 47, live: true }
@@ -23,9 +26,12 @@ export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.i
 /* The nine forex pairs. An alert without a symbol is gold */
 export const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "GBPJPY", "EURJPY"];
 
-/* The prices each strategy alert carries. GAP waits at entry for 20 candles. PIN and BREAK enter at once.
+/* The prices each strategy alert carries. GAP waits at entry for 20 candles, CRTENTRY for 8 hours. PIN and BREAK enter at once.
    TREND has no target: it ends when the Supertrend turns */
-export const STRATEGY_PRICES = { GAP: ["entry", "stop", "target"], TREND: ["entry", "stop"], PIN: ["entry", "stop", "target"], BREAK: ["entry", "stop", "target"] };
+export const STRATEGY_PRICES = { GAP: ["entry", "stop", "target"], CRTENTRY: ["entry", "stop", "target"], TREND: ["entry", "stop"], PIN: ["entry", "stop", "target"], BREAK: ["entry", "stop", "target"] };
+
+/* When a setup that waits at its entry ends */
+export const ENDS = { GAP: "within 20 candles", CRTENTRY: "within 8 hours" };
 
 /* The strategy an alert belongs to. Undefined for CRT, CHOCH, BOS and sweeps */
 export const strategyOf = (a) => (Object.hasOwn(STRATEGY_PRICES, a.kind) && (a.symbol === undefined || PAIRS.includes(a.symbol))

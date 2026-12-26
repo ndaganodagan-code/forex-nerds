@@ -1,6 +1,7 @@
 /* Forex Nerds — the words of every automatic email.
    optOut: true adds the "Stop these emails" link. Welcome emails and receipts are
    about something the member just did, so they don't have one. */
+import { ENDS } from "./strategies.mjs";
 import { SITE } from "./mail.mjs";
 
 const day = (t) => new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Kampala" });
@@ -23,7 +24,7 @@ const goldName = (a) => (a.name ? `${a.name} ${a.dir > 0 ? "buy" : "sell"} setup
 function setupDetail(a) {
   const digits = !a.symbol ? 2 : a.symbol.endsWith("JPY") ? 3 : 5, p = (n) => price(n, digits);
   if (a.kind === "TREND") return `Entry ${p(a.entry)}, stop ${p(a.stop)}, no fixed target. The setup ends when the Supertrend turns.`;
-  return `Entry ${p(a.entry)}, stop ${p(a.stop)}, target ${p(a.target)}.${a.kind === "GAP" ? " The setup ends if price doesn't reach the entry within 20 candles." : ""}`;
+  return `Entry ${p(a.entry)}, stop ${p(a.stop)}, target ${p(a.target)}.${ENDS[a.kind] ? ` The setup ends if price doesn't reach the entry ${ENDS[a.kind]}.` : ""}`;
 }
 const goldDetail = (a) => (a.name ? setupDetail(a)
   : a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`

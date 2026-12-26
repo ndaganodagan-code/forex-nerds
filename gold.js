@@ -52,11 +52,12 @@
     const y = new Date(); y.setDate(y.getDate() - 1);
     return d === y.toDateString() ? "Yesterday" : new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
+  const ENDS = { GAP: "within 20 candles", CRTENTRY: "within 8 hours" };   // the same as in netlify/lib/strategies.mjs
   function words(a) {
     if (a.name) {    // a named strategy, on gold or a forex pair
       const p = (n) => price(n, !a.symbol ? 2 : a.symbol.endsWith("JPY") ? 3 : 5), pair = a.symbol ? `${a.symbol.slice(0, 3)}/${a.symbol.slice(3)} ` : "";
       return [`${esc(pair + a.name)}, ${a.dir > 0 ? "buy" : "sell"} setup`, `Entry ${p(a.entry)}, stop ${p(a.stop)}, ${a.kind === "TREND" ? "no fixed target. Ends when the Supertrend turns"
-        : `target ${p(a.target)}${a.kind === "GAP" ? ". Ends if the entry isn't reached within 20 candles" : ""}`}`];
+        : `target ${p(a.target)}${ENDS[a.kind] ? `. Ends if the entry isn't reached ${ENDS[a.kind]}` : ""}`}`];
     }
     if (a.kind === "SWEEP") return [`Sweep of a ${a.dir > 0 ? "low" : "high"}`, `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];
     if (a.kind !== "CRT") return [`${esc(a.kind)} ${a.dir > 0 ? "up" : "down"}`, `Closed ${a.dir > 0 ? "above" : "below"} ${price(a.level)}`];

@@ -14,7 +14,7 @@
 
    New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
    to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
-   GAP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
+   GAP, CRTENTRY, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
    members, they are only sent to the admin and not saved, because every Nerd Pro member can read signals/gold.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
