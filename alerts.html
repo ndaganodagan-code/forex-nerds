@@ -53,7 +53,7 @@
           <div>
             <p class="eyebrow">Nerd Pro</p>
             <h1>Alerts</h1>
-            <p class="gold__name">Gold (XAU/USD)</p>
+            <p class="gold__name">Gold (XAU/USD), and strategies on nine forex pairs</p>
             <p class="gold__state" id="goldState" role="status"></p>
           </div>
           <div class="dash__actions">
@@ -62,13 +62,28 @@
           </div>
         </div>
 
+        <!-- Only the admin sees this -->
+        <section class="mem-card pick" id="admin" hidden>
+          <h2>Your alert settings</h2>
+          <p class="muted small">Only you see this box.</p>
+          <div class="pick__admin">
+            <label class="mfield"><span>Email alerts to</span>
+              <select id="goldTo"><option value="off">Nobody</option><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
+            <label class="mfield"><span>Who can see and choose the strategies</span>
+              <select id="stratTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option></select></label>
+            <button class="btn btn--ghost" id="goldTest" type="button">Send me a test</button>
+          </div>
+          <p class="form-msg" id="adminMsg" role="status"></p>
+          <p class="muted small">Members choose their own below, and can stop these without losing your other emails. Emails pause for the day when Gmail's limit gets close.</p>
+        </section>
+
         <details class="mem-card pick" id="pick" hidden>
           <summary><span class="pick__title">Choose your alerts</span><span class="muted small" id="pickCount"></span></summary>
           <p class="pick__note small" id="pickStopped" hidden><span id="pickStoppedText"></span> <button class="link" id="pickStart" type="button">Turn emails back on</button></p>
           <form id="fPick">
             <section class="strats" id="pickStrats" hidden>
               <h2>Strategies</h2>
-              <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email only. To let members choose them, open Admin, then Emails, then Named strategies.</p>
+              <p class="pick__note small" id="pickOnly" hidden>Only you can see the strategies for now, and yours come by email only. You can open them to members in the box above.</p>
               <p class="small" id="pickHow">Tick the ones you want. Their setups show in the list below, and we email you when one forms.</p>
               <p class="muted small">Ranked by how much each made in our test on past prices up to December 2026, spreads included, risking the same 1% of the account on every trade. All of them lose more often than they win. They made money because the wins were bigger than the losses. The results could still be luck, and past results don't promise future ones.</p>
               <div class="strats__groups" id="pickList"></div>
@@ -99,6 +114,7 @@
 
         <div class="seg gold__tfs" id="goldTfs" role="group" aria-label="Timeframe">
           <button class="seg__btn is-on" data-tf="" aria-pressed="true">All</button>
+          <button class="seg__btn" data-tf="D1" aria-pressed="false" id="tfD1" hidden>D1</button>
           <button class="seg__btn" data-tf="H4" aria-pressed="false">H4</button>
           <button class="seg__btn" data-tf="H1" aria-pressed="false">H1</button>
           <button class="seg__btn" data-tf="M15" aria-pressed="false">M15</button>
@@ -108,7 +124,7 @@
 
         <ol class="gold__list" id="goldList" aria-live="polite"></ol>
 
-        <p class="muted small">Alerts come when a candle closes, on XAU/USD. M5 and M1 alerts show only when they agree with an active H4 or H1 CRT. Prices can differ a little from your broker's, and times are in your own time zone. New to these? <a href="academy.html#m7">CHOCH, BOS and sweeps</a> and <a href="academy.html#m8">CRT</a> are explained in the Academy.</p>
+        <p class="muted small">Alerts come when a candle closes. M5 and M1 alerts show only when they agree with an active H4 or H1 CRT. Prices can differ a little from your broker's, and times are in your own time zone. New to these? <a href="academy.html#m7">CHOCH, BOS and sweeps</a> and <a href="academy.html#m8">CRT</a> are explained in the Academy.</p>
         <p class="muted small">These are for learning, not financial advice. Our tests use past prices, and past results don't promise future ones.</p>
       </section>
     </div>

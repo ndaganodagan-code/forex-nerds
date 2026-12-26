@@ -3,10 +3,12 @@
    ---------------------------------------------------------------------
    POST /api/gold-alerts, only by the MetaTrader 5 sender (ForexNerdsGoldSender):
      { quiet: seconds since gold's price last moved, alerts: [...] }
+   An alert's "next" is when the candle after it began. After a market break that is later than "at", the
+   moment its candle closed. Alerts are emailed only soon after "next".
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
 
-   New H4, H1 and M15 alerts are also emailed (admin.html → Emails → Alerts by email), to each
+   New H4, H1 and M15 alerts are also emailed (alerts.html → Your alert settings), to each
    member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
    GAP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
@@ -44,6 +46,9 @@ function clean(a, now) {
   } else if (!TIMEFRAMES.includes(a.tf) || a.symbol !== undefined) return null;
   return { id: `${a.symbol ? `${a.symbol}-` : ""}${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...pair, ...Object.fromEntries(names.map((n) => [n, a[n]])), ...(strategy && { name: strategy.name, strategy: strategy.id }) };
 }
+
+/* When members could first act on it. Senders before version 1.30 don't send "next" */
+const began = (a, now) => { const t = Number(a.next) * 1000; return Number.isInteger(t) && t >= Number(a.at) * 1000 && t <= now + NEWEST_MS ? t : Number(a.at) * 1000; };
 
 /* ---------- Database format ---------- */
 const pack = (v) => (typeof v === "string" ? { stringValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v });
@@ -91,12 +96,13 @@ export default async (req) => {
   if (!Array.isArray(body?.alerts) || body.alerts.length > MAX_SENT) return json(400, { error: "Bad request" });
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
-    const now = Date.now(), good = body.alerts.map((a) => clean(a, now)).filter(Boolean);
+    const now = Date.now(), pairs = body.alerts.map((a) => [clean(a, now), a]).filter(([a]) => a), good = pairs.map(([a]) => a);
+    const recent = new Set(pairs.filter(([, sent]) => now - began(sent, now) < EMAIL_MS).map(([a]) => a.id));
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
     const hidden = good.some(strategyOf) && (await strategiesTo()) !== "pro" ? good.filter(strategyOf) : [];
     const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
-    const mail = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && now - a.at < EMAIL_MS);
+    const mail = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
     if (mail.length) await afterwards(mailGold(`gold-${mail.map((a) => a.id).join("_")}`, mail));
     return json(200, { saved: fresh.length - hidden.length });
   } catch (e) {

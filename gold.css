@@ -17,6 +17,8 @@
 .pick__note { color: var(--gold); }
 .pick > .pick__note { margin-top: 14px; }
 .pick .link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.pick__admin { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
+.pick__admin .mfield { flex: 1; min-width: min(220px, 100%); }
 .pick__save { display: flex; align-items: center; gap: 14px; }
 .pick__save p { margin: 0; }
 .gold__tfs { align-self: flex-start; max-width: 100%; }

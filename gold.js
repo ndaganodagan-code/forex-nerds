@@ -1,4 +1,4 @@
-/* Forex Nerds — the alerts page (alerts.html), gold only for now. The alerts come from MetaTrader 5 through /api/gold-alerts. */
+/* Forex Nerds — the alerts page (alerts.html): gold, and the named strategies on gold and forex. The alerts come from MetaTrader 5 through /api/gold-alerts. */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -114,14 +114,16 @@
     <span class="strat__win">Won ${whole(s.wins)}% of ${whole(s.trades)} trades</span>
     <span class="muted small">Made ${whole(s.total)}% in total, ${s.total / s.trades < 0.01 ? "less than 0.01" : `about ${(s.total / s.trades).toFixed(2)}`}% a trade. Worst drop ${whole(s.drop)}%</span>
     ${s.note ? `<span class="muted small">${esc(s.note)}</span>` : ""}${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label></li>`;
-  async function ask(changes) {
+  async function post(body) {
     const res = await fetch("/api/emails", {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await A.getToken()}` },
-      body: JSON.stringify({ action: "gold-choice", ...changes })
+      body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(`Alert choices: ${res.status}`);
-    paintPicker(await res.json());
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || `The alert settings answered ${res.status}`);
+    return out;
   }
+  const ask = async (changes) => paintPicker(await post({ action: "gold-choice", ...changes }));
   /* list: the strategies this person may see, already ranked by the server. Empty for members until the admin opens them */
   function paintPicker(c) {
     $("#pick").hidden = !!c.hidden;
@@ -130,6 +132,7 @@
     $("#pickStrats").hidden = !c.list.length;
     $("#pickList").innerHTML = [...new Set(c.list.map((s) => s.group))].map((group) =>
       `<fieldset><legend>${esc(group)}</legend><ol>${c.list.filter((s) => s.group === group).map(strategy).join("")}</ol></fieldset>`).join("");
+    $("#tfD1").hidden = !c.list.length;      // only the strategies use daily candles
     $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
     boxes().forEach((b) => (b.checked = c[b.name].includes(b.value)));
     const patterns = c.instruments.length && c.tfs.length ? c.kinds.length : 0;
@@ -147,6 +150,36 @@
   }
   pickForm.addEventListener("submit", (e) => { e.preventDefault(); save($("button", pickForm), Object.fromEntries(["instruments", "kinds", "tfs", "strategies"].map((n) => [n, ticked(n)]))); });
   $("#pickStart").addEventListener("click", (e) => save(e.currentTarget, { start: true }));
+
+  /* ---------- The admin's settings ---------- */
+  const adminMsg = (text, good) => { $("#adminMsg").textContent = text; $("#adminMsg").classList.toggle("is-ok", !!good); };
+  const SURE = {
+    gold: "Email every new H4 and H1 gold alert to all Nerd Pro members from now on? That is usually about 8 emails a day each, and up to 15 on a busy day. Members can choose fewer, or add M15.",
+    strategies: "Let all Nerd Pro members see the strategies and choose them? The strategies did well on past prices, but aren't proven."
+  };
+  async function startAdmin() {
+    const state = await post({ action: "status" });
+    if (!state.ready) return;
+    const selects = { gold: $("#goldTo"), strategies: $("#stratTo") }, test = $("#goldTest");
+    for (const [name, select] of Object.entries(selects)) {
+      select.value = state[name];
+      select.addEventListener("change", async () => {
+        const to = select.value;
+        if (to === "pro" && !confirm(SURE[name])) { select.value = state[name]; return; }
+        select.disabled = true; adminMsg("");
+        try { state[name] = (await post({ action: name, to }))[name]; adminMsg("Saved ✓", true); ask().catch(console.warn); }
+        catch (e) { console.warn(e); adminMsg("Couldn't save. Please try again."); }
+        finally { select.value = state[name]; select.disabled = false; }
+      });
+    }
+    test.addEventListener("click", async () => {
+      test.disabled = true; adminMsg("");
+      try { adminMsg(`Test sent to ${(await post({ action: "gold-test" })).email} ✓`, true); }
+      catch (e) { console.warn(e); adminMsg(e.message); }
+      finally { test.disabled = false; }
+    });
+    $("#admin").hidden = false;
+  }
 
   /* ---------- Sound: browsers allow it only after a tap ---------- */
   function beep() {
@@ -183,6 +216,7 @@
     if (!allowed()) return gate("free");
     step = "alerts";
     ask().catch((e) => console.warn("Alert choices unavailable", e));
+    if (profile.is_admin) startAdmin().catch((e) => console.warn("Alert settings unavailable", e));
     stop = await A.watchGold(onData, (e) => { console.warn("Alerts unavailable", e); gate("error"); });
     setInterval(() => { if (data && stop) allowed() ? paintState() : gate("free"); }, 30000);
   }).catch((e) => { console.warn("Alerts unavailable", e); gate("error"); });

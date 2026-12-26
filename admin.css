@@ -82,4 +82,3 @@
 .sig-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .mfield textarea { width: 100%; background: rgba(255,255,255,.04); border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text); font: 500 1rem var(--body); padding: 12px 14px; outline: none; resize: vertical; }
 .mfield textarea:focus { border-color: var(--green); }
-.goldto { flex: 1; min-width: 200px; }

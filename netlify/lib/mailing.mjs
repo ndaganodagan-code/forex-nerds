@@ -59,7 +59,7 @@ export const STRATEGIES_TO = ["me", "pro"];
 export const strategiesTo = async () => ((await settings()).strategies?.stringValue === "pro" ? "pro" : "me");
 export const setStrategiesTo = (to) => saveSetting("strategies", { stringValue: to });
 
-/* What members can choose from. Gold is the only instrument watched so far. Only these timeframes are emailed. M15 is off until a member ticks it */
+/* What members can choose from. Gold is the only instrument watched for chart patterns. Only these timeframes are emailed. M15 is off until a member ticks it */
 export const INSTRUMENTS = ["XAUUSD"], GOLD_KINDS = ["CRT", "CHOCH", "BOS", "SWEEP"], GOLD_TFS = ["H4", "H1", "M15"];
 const MAIN_TFS = ["H4", "H1"], isMain = (a) => MAIN_TFS.includes(a.tf) && !a.symbol;   // forex waits like M15 when the daily limit is close
 const texts = (f) => (f?.arrayValue?.values || []).map((v) => v.stringValue);

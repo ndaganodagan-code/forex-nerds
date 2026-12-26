@@ -10,10 +10,10 @@ const GOLD = "Gold (since January 2024)", FOREX = "Forex, nine pairs together (s
 const LIST = [
   { id: "XAUUSD-GAP-H4", group: GOLD, name: "Nerd Gap", rule: "H4 fair value gap in the direction of the trend", total: 26.2, trades: 163, wins: 40, drop: 13, live: true },
   { id: "XAUUSD-TREND-H4", group: GOLD, name: "Nerd Trend", rule: "H4 Supertrend (10, 3) changes direction", total: 19.7, trades: 59, wins: 41, drop: 8, live: true },
-  { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: 33.2, trades: 1179, wins: 36, drop: 63, live: false },
-  { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 20.2, trades: 204, wins: 40, drop: 15, live: false },
-  { id: "FX-GAP-H1", group: FOREX, name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: 12.8, trades: 4144, wins: 35, drop: 93, note: "The busiest one: about 19 alerts each weekday", live: false },
-  { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 7.4, trades: 394, wins: 37, drop: 43, live: false }
+  { id: "FX-GAP-H4", group: FOREX, name: "Nerd Gap FX", rule: "H4 fair value gap in the direction of the trend", total: 33.2, trades: 1179, wins: 36, drop: 63, live: true },
+  { id: "FX-PIN-D1", group: FOREX, name: "Nerd Pin", rule: "Daily pin bar", total: 20.2, trades: 204, wins: 40, drop: 15, live: true },
+  { id: "FX-GAP-H1", group: FOREX, name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: 12.8, trades: 4144, wins: 35, drop: 93, note: "The busiest one: about 19 alerts each weekday", live: true },
+  { id: "FX-BREAK-H4", group: FOREX, name: "Nerd Break", rule: "H4 break of structure", total: 7.4, trades: 394, wins: 37, drop: 43, live: true }
 ];
 const groups = [GOLD, FOREX];
 export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.total - a.total);
