@@ -157,6 +157,12 @@ For each instrument:
   table, and visitors can tap it to see it full size. Add `chartCaption` for a short line under it.
 - Remove `sample: true` once the analysis is your own.
 
+## 📲 The app (installed from the website)
+Visitors tap **Get the app** on the home page or in the phone menu. Android, Chrome and Edge open an install window; iPhones show the steps for **Add to Home Screen**. The app is the website itself, so anything you publish shows in it straight away.
+- `manifest.webmanifest` holds the app's name, colours and icons (`assets/app-icon-*.png`). `pwa.js` runs the buttons.
+- `sw.js` only shows `offline.html` when there is no internet. It never keeps pages, prices, alerts, logins or payments. Don't delete `sw.js` from the website: phones that already have it keep using their copy.
+- On iPhone the app has its own login, so members log in once more after adding it.
+
 ## 👤 Member accounts (Firebase)
 Members sign up and log in at `account.html`, with their name, email and a password, or with Google. Someone who uses an email address has to tap a link sent to it before they get in. That email and the "forgot password" one come from info@forexnerds.online, at most 50 a day together. Beyond that, or if our server can't send them, Firebase sends its own version from a firebaseapp.com address (wording under **Authentication → Templates**).
 - **Members** get a dashboard showing their plan (Free or Nerd Pro, with the end date) and their Academy progress. Progress is saved to their account, so it follows them to any device. Anything they ticked before signing up carries over the first time they log in.

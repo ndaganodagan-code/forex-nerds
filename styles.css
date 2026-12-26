@@ -1140,3 +1140,19 @@ iframe, embed, object, video { display: block; }
 @media (min-width: 1200px) and (max-width: 1260px) {
   .nav--guest .nav__links { gap: 19px; }
 }
+
+/* ---------- Get the app (pwa.js) ---------- */
+.get-app { padding: 0 0 72px; }
+.get-app[hidden] { display: none; }
+.get-app__card { display: flex; align-items: center; gap: 22px; padding: 24px 28px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--bg-2); }
+.get-app__card img { border-radius: 16px; border: 1px solid var(--line-2); flex: none; }
+.get-app__text { flex: 1; }
+.get-app__text h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.get-app__text p { margin: 0; }
+.install-steps { list-style: decimal; margin: 18px 0; padding-left: 1.4em; display: grid; gap: 12px; line-height: 1.55; }
+.nav__links a[data-install][hidden] { display: none; }
+@media (max-width: 640px) {
+  .get-app__card { flex-wrap: wrap; gap: 16px; padding: 20px; }
+  .get-app__text { flex: 1 1 180px; }
+  .get-app__card .btn { width: 100%; }
+}

@@ -10,6 +10,9 @@
   <meta property="og:image" content="assets/logo.jpg" />
   <meta name="theme-color" content="#050607" />
   <link rel="icon" href="assets/logo.jpg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/app-icon-apple.png" />
+  <meta name="apple-mobile-web-app-title" content="ForexNerds" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
@@ -570,6 +573,20 @@
       </div>
     </section>
 
+    <!-- ================= GET THE APP (pwa.js shows it, except inside the app) ================= -->
+    <section class="get-app" id="getApp" aria-labelledby="getAppTitle" hidden>
+      <div class="wrap">
+        <div class="get-app__card">
+          <img src="assets/app-icon-192.png" alt="" width="72" height="72" loading="lazy" />
+          <div class="get-app__text">
+            <h2 id="getAppTitle">Put ForexNerds on your phone</h2>
+            <p class="muted">Setups, charts and alerts, one tap from your home screen. Free, no app store needed.</p>
+          </div>
+          <button type="button" class="btn btn--primary" data-install>Get the app</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FINAL CTA ================= -->
     <section class="cta-band">
       <div class="cta-band__bg"><img src="assets/market-board.jpg" alt="" loading="lazy" /></div>
@@ -669,5 +686,6 @@
   <script src="auth.js"></script>
   <script src="signals.js"></script>
   <script src="pay.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>
