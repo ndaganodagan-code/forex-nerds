@@ -1,0 +1,28 @@
+# Makes ForexNerds.xcodeproj:  brew install xcodegen && cd ios && xcodegen
+name: ForexNerds
+options: { bundleIdPrefix: online.forexnerds, deploymentTarget: { iOS: "16.4" } }
+targets:
+  ForexNerds:
+    type: application
+    platform: iOS
+    sources: [ForexNerds, { path: ../shared/app-mode.js, buildPhase: resources }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: online.forexnerds.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: ForexNerds/Info.plist
+      properties:
+        CFBundleDisplayName: ForexNerds
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: Page }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Take a photo of a chart to analyse it.
+        NSPhotoLibraryAddUsageDescription: Save chart pictures to your photos.
