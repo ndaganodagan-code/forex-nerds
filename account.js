@@ -133,7 +133,7 @@
     // They were buying something on the home page: take them back to it
     let next = null;
     try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
-    if (next) return void location.replace(`index.html?pay=1&signal=${encodeURIComponent(next)}`);
+    if (next) return void location.replace("index.html?pay=1");
     // They came from a signal email, the alerts page or the chart analysis: take them back there
     const back = { setups: "index.html#setups", alerts: "alerts.html", gold: "alerts.html", analyse: "index.html?analyse=1" }[new URLSearchParams(location.search).get("next")];
     if (back) return void location.replace(back);
@@ -160,7 +160,7 @@
     const card = $("#planCard");
     card.classList.toggle("is-pro", pro);
     const tg = (C.signals && C.signals.telegram) || "https://t.me/forexnerdsbynotoriety";
-    const price = `UGX ${Number(C.nerdPro.amount).toLocaleString("en-US")} ${C.nerdPro.per}`;
+    const price = `$${Number(C.nerdPro.usd)} ${C.nerdPro.per}`;
     const btn = $("#planBtn");
 
     if (pro) {

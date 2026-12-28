@@ -1,4 +1,4 @@
-/* Forex Nerds — what can be bought (Nerd Pro or one signal), and what happens once it's paid */
+/* Forex Nerds — what can be bought (Nerd Pro), and what happens once it's paid */
 import { grantPro, privateSignals, recordSignal, serviceAccount, signalsBoughtBy } from "./members.mjs";
 
 export const PRODUCT = "nerd-pro-signals";
@@ -19,10 +19,6 @@ export async function postedSignal(id) {
   }
   return null;
 }
-async function liveSignal(id) {
-  const s = await postedSignal(id);
-  return s && s.access === "premium" ? { id, name: [s.instrument, s.direction, s.timeframe].filter(Boolean).join(" · ") } : null;
-}
 
 /* Prices come from content.js, the same file the page uses, so a visitor
    can't change the price in their browser. */
@@ -36,16 +32,13 @@ export async function forSale() {
   return pro.forSale !== false && Number(pro.amount) >= 500;
 }
 
-/* What is being bought: "pro" or "signal". Returns { amount, name, metadata } or null if it isn't on sale */
-export async function offer(item, signalId) {
-  if (!(await forSale())) return null;
-  const { nerdPro, signals = {} } = await content();
-  if (item === "pro") {
-    return { amount: Math.round(nerdPro.amount), name: "Nerd Pro", metadata: { item, days: String(Math.round(nerdPro.days)) } };
-  }
-  const amount = Math.round(Number(signals.amount)) || 0;
-  const live = item === "signal" && amount >= 500 && typeof signalId === "string" ? await liveSignal(signalId) : null;
-  return live && { amount, name: `Signal ${live.name}`, metadata: { item, signal: live.id, name: live.name } };
+/* What is being bought: { amount, name, metadata }, or null if it isn't on sale.
+   Single signals were sold until 28 Dec 2026. unlock() and boughtSignals() below
+   still serve those, so nobody loses what they paid for. */
+export async function offer(item) {
+  if (item !== "pro" || !(await forSale())) return null;
+  const { nerdPro } = await content();
+  return { amount: Math.round(nerdPro.amount), name: "Nerd Pro", metadata: { item, days: String(Math.round(nerdPro.days)) } };
 }
 
 /* Is this one of our signals payments, and has the money arrived? */

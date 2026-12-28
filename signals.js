@@ -7,7 +7,6 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = A.esc, SIG = (window.FN && window.FN.signals) || {};
-  const ugx = "UGX " + (Number(SIG.amount) || 10000).toLocaleString("en-US");
   let all = [], timer = null;
 
   const row = (label, v) => `<div><span>${label}</span><span>${esc(v)}</span></div>`;
@@ -22,7 +21,7 @@
       ${s.note ? `<p class="setup__note">${esc(s.note)}</p>` : ""}
       ${s.details ? `<p class="setup__note"><strong>Nerd Pro:</strong> ${esc(s.details)}</p>` : ""}
       <p class="setup__note">Valid until ${esc(ends)}</p>
-      ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access data-signal="${esc(s.id)}"><span>Get access · <span data-amount>${esc(ugx)}</span></span></button></div>` : ""}
+      ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get Nerd Pro</span></button></div>` : ""}
     </article>`;
   }
 
@@ -51,9 +50,8 @@
     if (live.length) timer = setTimeout(paint, Math.min(...live.map((s) => s.ends)) - Date.now() + 500);
   }
 
-  /* Used by pay.js: what can be bought, and showing the levels of a signal once it's bought */
+  /* Used by pay.js: shows the levels of single signals, which could be bought until 28 Dec 2026 */
   window.FNSignals = {
-    onSale: () => all.filter((s) => s.access === "premium" && !s.entry && s.ends > Date.now()),
     reveal(items) {
       all = all.map((s) => { const got = items.find((x) => x.id === s.id); return got ? { ...s, ...got } : s; });
       if (all.length) paint();

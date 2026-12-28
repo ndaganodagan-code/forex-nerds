@@ -2,7 +2,8 @@
    FOREX NERDS — PAY WITH MOBILE MONEY (Nylon Pay)
    ---------------------------------------------------------------------
    Runs the payment pop-up that every "Get access" button opens. Members
-   buy Nerd Pro for a month, or one live signal. Prices: content.js.
+   buy Nerd Pro for a month. The price is shown in dollars and Mobile
+   Money charges it in shillings. Both are in content.js.
    Keys: see README, "Mobile Money payments".
 
    • With practice (test) keys, only the admin can pay. Everyone else is
@@ -56,60 +57,47 @@
     return { code: res.status, body: await res.json().catch(() => ({})) };
   }
 
-  /* ---------- 1. Choose what to buy ---------- */
-  function paintChoices(wanted) {
-    const live = window.FNSignals ? window.FNSignals.onSale() : [];
-    const row = (value, title, text, price, per, off) => `<label class="plansel__opt"><input type="radio" name="item" value="${esc(value)}"${off ? " disabled" : ""}>
-      <strong>${esc(title)}</strong><small>${esc(text)}</small><b>${ugx(price)}<small>${esc(per)}</small></b></label>`;
-    const picked = wanted || (choice() || {}).value;
-    $("#planSel").querySelectorAll("label").forEach((l) => l.remove());
-    $("#planSel").insertAdjacentHTML("beforeend",
-      row("pro", "Nerd Pro", `All 3 signals every week${freeAlerts ? "" : ", live alerts on gold"} and the full Academy`, PRO.amount, PRO.per) +
-      (live.length
-        ? live.map((s) => row(s.id, `${s.instrument} signal`, `${s.direction}, ${s.timeframe}. Entry, invalidation and target`, SIG.amount, "one signal")).join("")
-        : row("", "Single signal", "None on sale right now", SIG.amount, "one signal", true)));
-    const inputs = [...$("#planSel").querySelectorAll("input:enabled")];
-    (inputs.find((i) => i.value === picked) || inputs[0]).checked = true;
+  /* ---------- 1. What they get and what it costs ---------- */
+  function paintSummary() {
+    $("#paySum").innerHTML = `<div><strong>Nerd Pro</strong><small class="muted">All 3 signals every week${freeAlerts ? "" : ", live alerts on gold"} and the full Academy</small></div>
+      <div><span class="paysum__amt">$${esc(PRO.usd)}</span><small class="muted">${esc(PRO.per)}</small></div>`;
     paintButton();
   }
-  const choice = () => $("#planSel").querySelector("input:checked");
-  const price = () => (choice().value === "pro" ? PRO.amount : SIG.amount);
 
   function paintButton() {
     const btn = $("#momoPay");
     $("#momoNumber").hidden = mode !== "ready";
     btn.disabled = mode === "loading";
-    btn.textContent = { loading: "Loading…", ready: `Pay ${ugx(price())}`, login: "Log in to continue", soon: "Message us to join" }[mode];
+    btn.textContent = { loading: "Loading…", ready: `Pay ${ugx(PRO.amount)}`, login: "Log in to continue", soon: "Message us to join" }[mode];
     $("#payTag").textContent = mode === "ready" && practice ? "Practice mode, no real money" : "Nerd Pro";
     $("#momoNote").textContent = mode === "soon" ? "Mobile Money payments open here soon. Send us a message and we'll tell you as soon as they do."
-      : "You approve with your PIN on your own phone. Never type your PIN on this website. Payments by Nylon Pay.";
+      : `Mobile Money charges in shillings: $${PRO.usd} is ${ugx(PRO.amount)}. You approve with your PIN on your own phone. Never type your PIN on this website. Payments by Nylon Pay.`;
   }
-  $("#planSel").addEventListener("change", paintButton);
 
   let practice = false;
-  function start(signal) {
+  function start() {
     if (payment) { wait(); return check(); }       // never send a second prompt while one is unfinished
-    hint(""); paintChoices(signal); show("momo");
+    hint(""); paintSummary(); show("momo");
   }
-  document.addEventListener("fn:pay-open", (e) => start(e.detail.signal));
+  document.addEventListener("fn:pay-open", start);
 
   /* ---------- 2. Send the prompt ---------- */
   $("#momoForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = $("#momoPay"), phone = $("#momoPhone").value, item = choice().value;
+    const btn = $("#momoPay"), phone = $("#momoPhone").value;
     if (btn.disabled) return;
     if (mode === "login") { rememberLogin(); return show("momo-login"); }
     if (mode === "soon") return void window.open(`${TG}?text=${encodeURIComponent("Hi Notoriety 👋\nI'd like to join Nerd Pro. Please tell me when Mobile Money payments open.")}`, "_blank", "noopener");
     if (phone.replace(/\D/g, "").length < 9) return hint("Enter your full number, like 772 123 456.");
     hint(""); btn.disabled = true;
-    payment = { ref: uuid(), at: Date.now(), amount: price() };
+    payment = { ref: uuid(), at: Date.now(), amount: PRO.amount };
     saved.set(payment);                              // saved first, so a lost reply can still be checked
     const mine = payment;
     sending = mine;
     // The PIN prompt can reach the phone long before the server answers, so don't keep them on the form
     const early = setTimeout(() => { if (payment === mine) wait(); }, 3000);
     try {
-      const r = await api("/api/pay", { method: "POST", body: JSON.stringify({ phone, reference: payment.ref, ...(item === "pro" ? { item } : { item: "signal", signal: item }) }) });
+      const r = await api("/api/pay", { method: "POST", body: JSON.stringify({ phone, reference: payment.ref, item: "pro", amount: payment.amount }) });
       if (payment !== mine) return;                  // already finished while we waited
       if (r.code >= 400 && r.body.error) {           // refused: no prompt was sent
         forget();
@@ -123,7 +111,7 @@
   });
 
   /* After logging in, account.js brings them back here to pay */
-  function rememberLogin() { try { sessionStorage.setItem("fn_pay_next", choice().value); } catch {} }
+  function rememberLogin() { try { sessionStorage.setItem("fn_pay_next", "pro"); } catch {} }
 
   /* ---------- 3. Wait for Nylon Pay to confirm ---------- */
   function wait() {
@@ -184,7 +172,7 @@
     modal.hidden = false; document.body.classList.add("modal-open");   // they may have closed the pop-up while waiting
   }
 
-  modal.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => { paintChoices(); show(b.dataset.back); }));
+  modal.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => { paintSummary(); show(b.dataset.back); }));
   $("#momoRetry").addEventListener("click", () => start());
   $("#momoDone").addEventListener("click", (e) => {
     const { reload } = e.currentTarget.dataset;
@@ -199,7 +187,7 @@
     freeAlerts = true;
     $("#alertsNote").textContent = "Free with your login. These are chart patterns for learning, not trade signals.";
     $("#freeList").append($("#proAlerts"));      // moves "Live alerts on gold" to the free plan
-    if (choice() && !modal.hidden) paintChoices();
+    if (!modal.hidden) paintSummary();
   });
 
   /* ---------- Switch on ---------- */
@@ -211,7 +199,7 @@
     practice = server.mode !== "live";
     mode = !server.ok || (practice && !query.has("paytest") && !profile.is_admin) ? "soon"
       : server.accounts && !user ? "login" : "ready";
-    if (choice()) paintButton();
+    paintButton();
     if (payment && server.ok) check();
 
     if (window.FNSignals) await window.FNSignals.ready;
@@ -219,7 +207,6 @@
       const { signals } = (await api("/api/pay/status?mine=1").catch(() => ({ body: {} }))).body;
       if (signals && signals.length && window.FNSignals) window.FNSignals.reveal(signals);
     }
-    if (choice() && !modal.hidden) paintChoices(query.get("signal"));   // opened before the signals had loaded
   })();
-  if (query.has("pay") || query.has("paytest")) window.FNPay.open(query.get("signal") || undefined);
+  if (query.has("pay") || query.has("paytest")) window.FNPay.open();
 })();

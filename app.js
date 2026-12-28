@@ -56,7 +56,7 @@
         <div class="setup__meta"><span class="pill ${dirPill}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
         <div class="setup__levels">${levels}</div>
         <p class="setup__note">${esc(s.note)}</p>
-        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get access · from <span data-amount>UGX 10,000</span></span></button></div>` : ""}
+        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get Nerd Pro</span></button></div>` : ""}
       </article>`);
   });
   const free = (C.setups || []).find((s) => s.access === "free");
@@ -79,9 +79,7 @@
     </article>`).join("");
 
   /* ---------- Nerd Pro price ---------- */
-  const ugx = (n) => "UGX " + Number(n).toLocaleString("en-US");
-  if (C.nerdPro) $("#proPrice").innerHTML = `${ugx(C.nerdPro.amount)} <small>${esc(C.nerdPro.per)}</small>` +
-    (C.signals && C.signals.amount ? `<small class="plan__or">or ${ugx(C.signals.amount)} for a single signal</small>` : "");
+  if (C.nerdPro) $("#proPrice").innerHTML = `$${Number(C.nerdPro.usd)} <small>${esc(C.nerdPro.per)}</small>`;
 
   /* ---------- Reveal on scroll ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
@@ -583,15 +581,13 @@
   const SIG = C.signals || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-  const amount = Number(SIG.amount) || 10000;
-  const ugx = "UGX " + amount.toLocaleString("en-US");
 
   const store = {
     get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
   };
 
-  $$("[data-amount]").forEach((el) => (el.textContent = ugx));
+  if (C.nerdPro) $$("[data-price]").forEach((el) => (el.textContent = `$${Number(C.nerdPro.usd)} ${C.nerdPro.per}`));
 
   /* ---------- Banner and bell ---------- */
   const announce = $("#announce"), bell = $("#bell");
@@ -613,10 +609,10 @@
   /* ---------- Pop-up: every [data-access] button opens it ---------- */
   const modal = $("#payModal");
   let lastFocus = null;
-  function open(signal) {           // signal: id of the signal whose button was tapped, if any
+  function open() {
     lastFocus = document.activeElement;
     modal.hidden = false; document.body.classList.add("modal-open");
-    document.dispatchEvent(new CustomEvent("fn:pay-open", { detail: { signal } }));
+    document.dispatchEvent(new CustomEvent("fn:pay-open"));
   }
   function close() {
     modal.hidden = true; document.body.classList.remove("modal-open");
@@ -625,7 +621,7 @@
   window.FNPay = { open, close };
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-access]");
-    if (t) { e.preventDefault(); open(t.dataset.signal); }
+    if (t) { e.preventDefault(); open(); }
   });
   $$("[data-close]", modal).forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });

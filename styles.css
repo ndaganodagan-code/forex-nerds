@@ -538,7 +538,6 @@ body.modal-open { overflow: hidden; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 92% { transform: rotate(10deg); } }
 .center-self { align-self: center; }
 .momo { display: grid; gap: 10px; }
-.plan__price .plan__or { display: block; margin-top: 4px; }
 .plansel { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .plansel legend { margin-bottom: 8px; padding: 0; }
 .plansel__opt { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line-2); cursor: pointer; }

@@ -27,7 +27,7 @@
     <div class="wrap announce__inner">
       <span class="announce__live"><span class="announce__ping"></span>LIVE</span>
       <p class="announce__text"><strong id="announceHead">New Nerd Pro signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
-      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · from <span data-amount>UGX 10,000</span></span></button>
+      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · <span data-price>$10 a month</span></span></button>
       <button class="announce__close" id="announceClose" aria-label="Dismiss">×</button>
     </div>
   </div>
@@ -371,7 +371,7 @@
         <div class="section__head reveal">
           <p class="eyebrow" id="weekLabel">This week</p>
           <h2>Weekly trade setups</h2>
-          <p class="muted">Three signals a week, one of them free. Nerd Pro includes all three, or you can buy a single signal.</p>
+          <p class="muted">Three signals a week, one of them free. Nerd Pro includes all three.</p>
         </div>
 
         <div class="setups" id="setupList"></div>
@@ -458,7 +458,7 @@
         <div class="plans">
           <div class="plan reveal">
             <h3>Free</h3>
-            <p class="plan__price">UGX 0</p>
+            <p class="plan__price">$0</p>
             <ul class="plan__list" id="freeList">
               <li>1 trade setup every week</li>
               <li>Weekly market outlook</li>
@@ -641,9 +641,9 @@
       <!-- Choose a plan and pay (pay.js) -->
       <section class="pstep" data-step="momo">
         <span class="pill pill--gold" id="payTag">Nerd Pro</span>
-        <h3 id="payTitle">Get access</h3>
+        <h3 id="payTitle">Get Nerd Pro</h3>
         <form class="momo" id="momoForm" novalidate>
-          <fieldset class="plansel" id="planSel"><legend class="muted small">Choose what you want</legend></fieldset>
+          <div class="paysum" id="paySum"></div>
           <div id="momoNumber">
             <label class="muted small" for="momoPhone">MTN or Airtel number to pay with</label>
             <span class="field" id="momoField">

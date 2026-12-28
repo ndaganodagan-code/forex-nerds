@@ -101,7 +101,7 @@
       if (card) return;
       m.classList.add("mod--locked");
       const C = window.FN || {};
-      const price = `UGX ${Number(C.nerdPro.amount).toLocaleString("en-US")} ${C.nerdPro.per}`;
+      const price = `$${Number(C.nerdPro.usd)} ${C.nerdPro.per}`;
       const first = $(".lesson", m);
       const html = `<div class="pro-lock">
           <span class="pro-lock__icon">🔒</span>

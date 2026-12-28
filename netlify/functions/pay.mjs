@@ -1,13 +1,14 @@
 /* =====================================================================
    FOREX NERDS — START A PAYMENT (Nylon Pay, Mobile Money)
    ---------------------------------------------------------------------
-   POST /api/pay { reference, phone, item: "pro" }
-   POST /api/pay { reference, phone, item: "signal", signal: "<id>" }
+   POST /api/pay { reference, phone, item: "pro", amount }
+   amount is the UGX price the visitor was shown. If it's no longer the
+   price, nothing is charged.
    Sends the Mobile Money PIN prompt to the visitor's phone.
    See README → "Mobile Money payments" for the keys it needs.
    ===================================================================== */
 import { collectPayment, nylonConfig } from "../lib/nylon.mjs";
-import { memberFromRequest, serviceAccount, signalsBoughtBy } from "../lib/members.mjs";
+import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { PRODUCT, json, offer } from "../lib/signals.mjs";
 
 export const config = {
@@ -55,15 +56,12 @@ export default async (req) => {
   if (!phoneNumber) return json(400, { error: "Enter a Ugandan MTN or Airtel number, like 0772 123 456.", field: "phone" });
 
   try {
-    const buying = await offer(body.item, body.signal);
-    if (!buying) return json(409, { error: body.item === "signal" ? "This signal has ended, so it can't be bought any more." : "Nerd Pro isn't on sale right now." });
+    const buying = await offer(body.item);
+    if (!buying) return json(409, { error: body.item === "signal" ? "Single signals aren't sold any more. Refresh the page to get Nerd Pro, which includes them all." : "Nerd Pro isn't on sale right now." });
+    if (Number(body.amount) !== buying.amount) return json(409, { error: "The price has changed. Refresh the page to see the new one. Nothing was charged." });
     const accounts = !!serviceAccount();
     const uid = accounts ? await memberFromRequest(req) : null;
     if (accounts && !uid) return json(401, { error: "Log in first, so we know who to give it to.", login: true });
-
-    if (uid && body.item === "signal" && (await signalsBoughtBy(uid)).includes(body.signal)) {
-      return json(409, { error: "You've already bought this signal. Refresh the page to see it." });
-    }
 
     const metadata = { product: PRODUCT, price: String(buying.amount), ...buying.metadata };
     if (uid) metadata.uid = uid;

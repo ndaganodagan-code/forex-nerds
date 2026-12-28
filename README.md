@@ -59,19 +59,20 @@ Members reach it from the home page, the phone bar and **My profile**. The alert
 
 ## Prices
 In `content.js`:
-- `nerdPro` → `amount` (UGX 30,000) and `days` (30): Nerd Pro, with every feature.
-- `signals` → `amount` (UGX 10,000): one signal without Nerd Pro. Only signals posted from `admin.html` can be bought one by one.
+- `nerdPro` → `usd` (10) and `days` (30): Nerd Pro, with every feature. This is the price shown on the website.
+- `nerdPro` → `amount` (UGX 43,000): what Mobile Money charges for it. It doesn't follow the exchange rate by itself, so check it now and then. On 28 Dec 2026, $1 was about UGX 4,320.
+- Single signals aren't sold any more. Members who bought one keep it.
 - `nerdPro` → `forSale: false` stops all buying.
 - `signals` → `available: false` hides the banner and bell. Until your first posted signal, `headline` and `detail` are the banner text.
 
 ## 📱 Mobile Money payments (Nylon Pay)
-Every "Get access" and "Get Nerd Pro" button opens the same pop-up. The member chooses Nerd Pro for a month or one signal, enters their MTN or Airtel number and approves with their PIN on their phone. The website confirms the payment with Nylon Pay. Then:
-- **With `FIREBASE_SERVICE_ACCOUNT` set:** the member must be logged in, and Nerd Pro or the signal opens for them automatically.
+Every "Get access" and "Get Nerd Pro" button opens the same pop-up. The member sees the price in dollars and in shillings, enters their MTN or Airtel number and approves with their PIN on their phone. The website confirms the payment with Nylon Pay. Then:
+- **With `FIREBASE_SERVICE_ACCOUNT` set:** the member must be logged in, and Nerd Pro opens for them automatically.
 - **Without it:** they get a Telegram button with their payment ID and receipt already typed. Check the ID in your Nylon Pay dashboard, then upgrade them from `admin.html`.
 
 Paying for Nerd Pro again early adds the days on top.
 
-**Cost:** Nylon Pay's price list (checked 23 Dec 2026) says 3% per Ugandan Mobile Money payment, so UGX 900 on UGX 30,000. Moving money out has its own fee.
+**Cost:** Nylon Pay's price list (checked 23 Dec 2026) says 3% per Ugandan Mobile Money payment, so UGX 1,290 on UGX 43,000. Moving money out has its own fee.
 
 ### Practice first (no real money, no ID needed)
 1. Sign up at nylonpay.com and verify your email. You start in sandbox (practice) mode.
