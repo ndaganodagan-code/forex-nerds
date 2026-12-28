@@ -31,18 +31,19 @@
     return day === 6 || (day === 5 && h >= 22) || (day === 0 && h < 22);
   }
   function afterOpenHours(t, hours) { while (hours > 0) { if (!closedAt(t)) hours--; t += HOUR; } return t; }
-  /* Until when a setup is worth reviewing. GAP waits 20 H4 candles for its entry and CRTENTRY 8 hours (ENDS in
+  /* Until when a setup is worth reviewing. GAP waits 20 H4 candles for its entry and CRTENTRY 8 hours and SCALP one (ENDS in
      netlify/lib/strategies.mjs). The others enter at once, so they stay a day */
-  const until = (a) => (a.kind === "GAP" ? afterOpenHours(a.at, 80) : a.kind === "CRTENTRY" ? a.at + 8 * HOUR : a.close || a.at + 24 * HOUR);
-  const DAYS = { CRTENTRY: "1", DAY: "1", TREND: "7" };      // how long the signal stays on the website. 5 days for the others
+  const WAITS = { CRTENTRY: 8, SCALP: 1 }, waits = (a) => a.kind === "GAP" || a.kind in WAITS;
+  const until = (a) => (a.kind === "GAP" ? afterOpenHours(a.at, 80) : waits(a) ? a.at + WAITS[a.kind] * HOUR : a.close || a.at + 24 * HOUR);
+  const DAYS = { CRTENTRY: "1", DAY: "1", SCALP: "1", TREND: "7" };      // how long the signal stays on the website. 5 days for the others
 
   function timing(a) {
-    if (a.kind === "GAP" || a.kind === "CRTENTRY") return `Entry good until ${a.kind === "GAP" ? "about " : ""}${when(until(a))}`;
+    if (waits(a)) return `Entry good until ${a.kind === "GAP" ? "about " : ""}${when(until(a))}`;
     return a.close ? `Close the trade by ${when(a.close)}` : "Entry was the price when the candle closed";
   }
   function details(a) {
     const side = a.dir > 0 ? "buy" : "sell";
-    if (a.kind === "GAP" || a.kind === "CRTENTRY") return `Wait for the entry with a ${side} limit order. If price hasn't reached it by ${a.kind === "GAP" ? "about " : ""}${when(until(a))}, Kampala time, the setup ends.`;
+    if (waits(a)) return `Wait for the entry with a ${side} limit order. If price hasn't reached it by ${a.kind === "GAP" ? "about " : ""}${when(until(a))}, Kampala time, the setup ends.${a.close ? ` Close the trade by ${when(a.close)}.` : ""}`;
     const start = `The entry is the price when the candle closed on ${when(a.at)}, Kampala time.`;
     return a.close ? `${start} Day trade: close it by ${when(a.close)}, Kampala time.` : a.kind === "TREND" ? `${start} There is no fixed target: exit when the Supertrend (10, 3) changes direction.` : start;
   }

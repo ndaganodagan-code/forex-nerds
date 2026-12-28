@@ -25,7 +25,7 @@ const goldName = (a) => (a.name ? `${a.name} ${a.dir > 0 ? "buy" : "sell"} setup
 function setupDetail(a) {
   const digits = !a.symbol ? 2 : a.symbol.endsWith("JPY") ? 3 : 5, p = (n) => price(n, digits);
   if (a.kind === "TREND") return `Entry ${p(a.entry)}, stop ${p(a.stop)}, no fixed target. The setup ends when the Supertrend turns.`;
-  return `Entry ${p(a.entry)}, stop ${p(a.stop)}, target ${p(a.target)}.${ENDS[a.kind] ? ` The setup ends if price doesn't reach the entry ${ENDS[a.kind]}.` : ""}${a.close ? ` Day trade: close it by ${clock(a.close)}, Kampala time.` : ""}`;
+  return `Entry ${p(a.entry)}, stop ${p(a.stop)}, target ${p(a.target)}.${ENDS[a.kind] ? ` The setup ends if price doesn't reach the entry ${ENDS[a.kind]}.` : ""}${a.close ? ` ${a.kind === "SCALP" ? "Close the trade" : "Day trade: close it"} by ${clock(a.close)}, Kampala time.` : ""}`;
 }
 const goldDetail = (a) => (a.name ? setupDetail(a)
   : a.kind === "SWEEP" ? `Reached ${price(a.sweep)}, then closed back ${a.dir > 0 ? "above" : "below"} ${price(a.level)}.`

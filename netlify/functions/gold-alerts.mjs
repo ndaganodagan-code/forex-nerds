@@ -5,7 +5,7 @@
      { quiet: seconds since gold's price last moved, alerts: [...] }
    An alert's "next" is when the candle after it began. After a market break that is later than "at", the
    moment its candle closed. Members are told only soon after "next".
-   A DAY setup also has "close", when to close the trade that day.
+   A DAY or SCALP setup also has "close", when to close the trade that day.
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
    GET /api/gold-alerts, by the website:
@@ -15,7 +15,7 @@
 
    New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
    to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
-   GAP, CRTENTRY, DAY, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
+   GAP, CRTENTRY, DAY, SCALP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
    members, they are only sent to the admin and not saved, because every Nerd Pro member can read signals/gold.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
@@ -25,7 +25,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { GOLD_TFS, goldTo, strategiesTo, tellGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
-import { STRATEGY_PRICES, strategyOf } from "../lib/strategies.mjs";
+import { SAME_DAY, STRATEGY_PRICES, strategyOf } from "../lib/strategies.mjs";
 
 export const config = { path: "/api/gold-alerts", method: ["GET", "POST"] };
 
@@ -48,9 +48,9 @@ function clean(a, now) {
   const strategy = strategyOf(a), pair = a.symbol ? { symbol: a.symbol } : {};
   if (Object.hasOwn(STRATEGY_PRICES, a.kind)) {   // the stop must be on the losing side and the target on the winning side
     if (!strategy || (a.entry - a.stop) * a.dir <= 0 || (names.includes("target") && (a.target - a.entry) * a.dir <= 0)) return null;
-    if (a.kind === "DAY" && !(Number.isInteger(a.close) && a.close * 1000 > at && a.close * 1000 <= at + 86400000)) return null;
+    if (SAME_DAY.includes(a.kind) && !(Number.isInteger(a.close) && a.close * 1000 > at && a.close * 1000 <= at + 86400000)) return null;
   } else if (!TIMEFRAMES.includes(a.tf) || a.symbol !== undefined) return null;
-  return { id: `${a.symbol ? `${a.symbol}-` : ""}${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...pair, ...Object.fromEntries(names.map((n) => [n, a[n]])), ...(a.kind === "DAY" && { close: a.close * 1000 }), ...(strategy && { name: strategy.name, strategy: strategy.id }) };
+  return { id: `${a.symbol ? `${a.symbol}-` : ""}${a.tf}-${a.kind}-${a.dir}-${at}`, tf: a.tf, kind: a.kind, dir: a.dir, at, ...pair, ...Object.fromEntries(names.map((n) => [n, a[n]])), ...(SAME_DAY.includes(a.kind) && { close: a.close * 1000 }), ...(strategy && { name: strategy.name, strategy: strategy.id }) };
 }
 
 /* When members could first act on it. Senders before version 1.30 don't send "next" */
