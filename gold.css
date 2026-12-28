@@ -28,6 +28,8 @@
 .pick .about summary { display: inline-flex; gap: 8px; padding: 9px 16px; border: 1px solid var(--line-2); border-radius: 999px; font-size: .88rem; font-weight: 600; }
 .pick .about summary::after { content: "▾"; color: var(--green); }
 .pick .about[open] summary::after { content: "▴"; }
+.strat .small { font-size: .85rem; }
+.strat .is-loss { color: var(--red); }
 .about__in { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; }
 .about__in > :last-child { margin-bottom: 0; }
 .about__in .small { font-size: .85rem; }

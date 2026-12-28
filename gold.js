@@ -117,26 +117,25 @@
   const ticked = (name) => boxes().filter((b) => b.name === name && b.checked).map((b) => b.value);
   const whole = (x) => Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
   /* A loss or a drop of 100% or more means the account would have been empty */
+  const made = (s) => `${s.total < 0 ? "Lost" : "Made"} ${s.total <= -100 ? "more than the whole account" : `${whole(Math.abs(s.total))}%`}`;
   const result = (s) => {
-    const each = Math.abs(s.total / s.trades), size = Math.abs(s.total);
-    return `${s.total < 0 ? "<strong>Lost</strong>" : "Made"} ${s.total <= -100 ? "more than the whole account" : `${whole(size)}% in total`}, ${each < 0.01 ? "less than 0.01" : `about ${each.toFixed(2)}`}% a trade.${
+    const each = Math.abs(s.total / s.trades);
+    return `${made(s)} in total, ${each < 0.01 ? "less than 0.01" : `about ${each.toFixed(2)}`}% a trade.${
       s.total <= -100 ? "" : s.drop >= 100 ? " Its worst drop was bigger than the whole account" : ` Worst drop ${whole(s.drop)}%`}`;
   };
-  /* "About this strategy". It sits outside the label, so opening it doesn't tick the box */
+  /* "About this strategy" holds everything except the name and the one line under it. It sits outside the label, so opening it doesn't tick the box */
   const about = (s, a) => `<details class="about"><summary aria-label="About ${esc(s.name)}">About this strategy</summary><div class="about__in">
     <p>${esc(a.how)}</p>
     <dl>${[["Market", a.market], ["Entry", a.entry], ["Stop", a.stop], ["Target", a.target], ["How often", a.often], ["How long a trade lasts", a.lasts]]
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    <h4>Test results by year</h4>
+    <h4>Test on past prices</h4>
+    <p>Since ${s.group.includes("March") ? "March" : "January"} 2024: won ${whole(s.wins)}% of ${whole(s.trades)} trades. ${result(s)}.</p>
     <ul class="about__years">${Object.entries(a.years).map(([y, r]) => `<li><span>${esc(y)}</span><strong class="${r <= -0.5 ? "is-loss" : ""}">${r <= -0.5 ? "−" : r >= 0.5 ? "+" : ""}${whole(Math.abs(r))}%</strong></li>`).join("")}</ul>
-    <p class="muted small">With 1% of the starting account at risk on each trade, one trade at a time in each market, after spreads. ${a.years[2023] === undefined ? "Our forex prices start in March 2024." : "2023 is not part of the total above."} Most losses in a row: ${whole(a.run)}.</p>
+    <p class="muted small">With 1% of the starting account at risk on each trade, one trade at a time in each market, after spreads. ${a.years[2023] === undefined ? "Our forex prices start in March 2024." : "2023 is not part of the total."} Most losses in a row: ${whole(a.run)}.</p>
     ${a.know ? `<p><strong>Good to know:</strong> ${esc(a.know)}</p>` : ""}
     <p class="muted small">Past results don't promise future ones. Try it on a practice account first.</p></div></details>`;
   const strategy = (s, i) => `<li><label class="check"><input type="checkbox" name="strategies" value="${esc(s.id)}"${s.live ? "" : " disabled"} />
-    <span class="strat"><strong>${i + 1}. ${esc(s.name)}</strong><span>${esc(s.rule)}</span>
-    <span class="strat__win">Won ${whole(s.wins)}% of ${whole(s.trades)} trades</span>
-    <span class="muted small">${result(s)}</span>
-    ${s.note ? `<span class="muted small">${esc(s.note)}</span>` : ""}${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label>${s.about ? about(s, s.about) : ""}</li>`;
+    <span class="strat"><strong>${i + 1}. ${esc(s.name)}</strong><span class="muted small">${esc(s.about.line)}.${s.total < 0 ? ' <span class="is-loss">Lost money in our test.</span>' : ""}</span>${s.live ? "" : '<span class="muted small">Alerts not ready yet</span>'}</span></label>${about(s, s.about)}</li>`;
   async function post(body) {
     const res = await fetch("/api/emails", {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await A.getToken()}` },

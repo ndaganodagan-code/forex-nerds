@@ -100,7 +100,6 @@
 .strats legend { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
 .strats .check { color: var(--text); font-size: .95rem; }
 .strat { display: grid; gap: 2px; }
-.strat__win { font-weight: 600; color: var(--green); }
 
 /* Login card: this is not the broker account */
 .login-note { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(var(--ink),.03); color: var(--muted); font-size: .92rem; line-height: 1.55; }
