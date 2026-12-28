@@ -30,10 +30,11 @@
   function status(m) {
     if (m.plan !== "pro") return "free";
     if (m.pro_until && new Date(m.pro_until) <= new Date()) return "ended";
+    if (A.isTrial(m)) return "trial";
     if (m.pro_until && new Date(m.pro_until) - new Date() < 7 * DAY) return "soon";
     return "pro";
   }
-  const isActivePro = (m) => ["pro", "soon"].includes(status(m));
+  const isActivePro = (m) => ["pro", "soon", "trial"].includes(status(m));
   function ago(d) {
     if (!d) return "—";
     const s = (Date.now() - new Date(d)) / 1000;
@@ -104,14 +105,15 @@
     const live = signals.filter((s) => s.ends > Date.now()).length;
     const s = {
       total: members.length,
-      pro: members.filter(isActivePro).length,
+      pro: members.filter((m) => isActivePro(m) && status(m) !== "trial").length,
+      trial: members.filter((m) => status(m) === "trial").length,
       free: members.filter((m) => !isActivePro(m)).length,
       soon: members.filter((m) => status(m) === "soon").length,
       newWeek: members.filter((m) => new Date(m.created_at) > week).length,
       avg: members.length ? Math.round(members.reduce((a, m) => a + m.modules_done, 0) / members.length / TOTAL * 100) : 0
     };
     $("#stats").innerHTML = [
-      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["Active in last 24 h", seen, "green"], ["Paid this month", Object.entries(income).map(([c, n]) => money(n, c)).join("<br>") || "0", "gold"],
+      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["On free trial", s.trial, ""], ["Active in last 24 h", seen, "green"], ["Paid this month", Object.entries(income).map(([c, n]) => money(n, c)).join("<br>") || "0", "gold"],
       ["Live signals", live, live ? "green" : "red"],
       ["Pro ending in 7 days", s.soon, s.soon ? "red" : ""], ["New this week", s.newWeek, "green"], ["Avg. Academy progress", s.avg + "%", ""]
     ].map(([l, v, c]) => `<div class="stat ${c ? "stat--" + c : ""}"><span class="stat__v">${v}</span><span class="stat__l">${l}</span></div>`).join("");
@@ -122,8 +124,9 @@
     const q = query.toLowerCase();
     const list = members.filter((m) => {
       const st = status(m);
-      if (filter === "pro" && !isActivePro(m)) return false;
+      if (filter === "pro" && (!isActivePro(m) || st === "trial")) return false;
       if (filter === "free" && st !== "free") return false;
+      if (filter === "trial" && st !== "trial") return false;
       if (filter === "soon" && st !== "soon") return false;
       if (filter === "ended" && st !== "ended") return false;
       if (q && !`${m.full_name || ""} ${m.email || ""} ${m.country || ""}`.toLowerCase().includes(q)) return false;
@@ -138,7 +141,8 @@
       list.map((m) => {
         const st = status(m);
         const pill = st === "free" ? '<span class="pill">Free</span>'
-          : st === "ended" ? '<span class="pill pill--red">Pro ended</span>'
+          : st === "ended" ? `<span class="pill pill--red">${m.trial_until && m.trial_until === m.pro_until ? "Trial" : "Pro"} ended</span>`
+          : st === "trial" ? '<span class="pill pill--gold">Free trial</span>'
           : `<span class="pill pill--gold">⭐ Nerd Pro</span>`;
         const until = m.plan !== "pro" ? "" : !m.pro_until ? "No end date"
           : st === "ended" ? "Ended " + A.fmtDate(m.pro_until) : `Until ${A.fmtDate(m.pro_until)} · ${daysLeft(m.pro_until)}d left`;

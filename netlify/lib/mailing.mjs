@@ -34,11 +34,12 @@ export async function person(uid) {
     pro: f.plan?.stringValue === "pro" && (!f.pro_until?.timestampValue || Date.parse(f.pro_until.timestampValue) > Date.now()) };
 }
 
-/* "pro": everyone with active Nerd Pro. "all": every member */
+/* "pro": everyone with active Nerd Pro, the free trial too. "all": every member. trial: their Nerd Pro is the free trial (trial.mjs) */
 async function members(who) {
   const docs = await query({ from: [{ collectionId: "profiles" }], ...(who === "pro" && { where: { fieldFilter: { field: { fieldPath: "plan" }, op: "EQUAL", value: { stringValue: "pro" } } } }) }, "Reading members");
   return docs.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", until: d.fields.pro_until?.timestampValue,
-    pro: d.fields.plan?.stringValue === "pro" && (!d.fields.pro_until?.timestampValue || Date.parse(d.fields.pro_until.timestampValue) > Date.now()) }))   // no end date = Pro for good
+    pro: d.fields.plan?.stringValue === "pro" && (!d.fields.pro_until?.timestampValue || Date.parse(d.fields.pro_until.timestampValue) > Date.now()),
+    trial: !!d.fields.pro_until?.timestampValue && d.fields.trial_until?.timestampValue === d.fields.pro_until.timestampValue }))   // no end date = Pro for good
     .filter((m) => who === "all" || m.pro);
 }
 const whoStopped = async (list) => new Set((await query({ from: [{ collectionId: list }] }, "Reading stopped emails")).map(idOf));
@@ -49,12 +50,13 @@ export async function audience(who) {
 }
 
 /* A new signal goes to every member as a notification, and by email while Resend's 100 free emails a day last.
-   Nerd Pro members' emails go first. Past the limit, free members get only the notification. */
+   Paying members' emails go first, then trials. Past the limit, the rest get only the notification. */
+const paid = (m) => m.pro && !m.trial;
 const SIGNAL_DAY = 90;     // leaves a little for receipts and login emails
 export async function signalAudience() {
   const [people, used] = await Promise.all([audience("all"), sentToday()]);
-  let room = SIGNAL_DAY - used.all - people.filter((m) => m.mail && m.pro).length;
-  return people.map((m) => ({ ...m, mail: m.mail && (m.pro || room-- > 0) }));
+  let room = SIGNAL_DAY - used.all - people.filter((m) => m.mail && paid(m)).length;
+  return [...people].sort((a, b) => b.pro - a.pro).map((m) => ({ ...m, mail: m.mail && (paid(m) || room-- > 0) }));
 }
 
 async function settings() {
@@ -98,7 +100,7 @@ export async function setGoldChoice(uid, lists) {
 }
 
 const GOLD_DAY = 350;      // Gmail allows 500 a day. The rest is kept for signals, receipts and reminders
-const MAIN_DAY = 15;       // the most H4 and H1 emails one person gets in a day. M15 and forex emails, and those to free members, never use up this room
+const MAIN_DAY = 15;       // the most H4 and H1 emails one person gets in a day. M15 and forex emails, and those to trials and free members, never use up this room
 /* Emails sent in the last 24 hours. main: those for H4 and H1 gold alerts to Nerd Pro members and the admin */
 async function sentToday() {
   const since = { timestampValue: new Date(Date.now() - 86400000).toISOString() };
@@ -143,13 +145,13 @@ async function pushGold(id, everyone) {
 async function mailGold(id, everyone) {
   try {
     const all = everyone.filter((m) => m.alerts.length), used = await sentToday();
-    const mainPeople = everyone.filter((m) => m.pro && m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length;   // how many of them get H4 or H1 emails
-    const first = (m) => m.pro && m.alerts.some(isMain), main = all.filter(first), rest = all.filter((m) => !first(m));
+    const mainPeople = everyone.filter((m) => paid(m) && m.choice.instruments.length && m.choice.kinds.length && MAIN_TFS.some((tf) => m.choice.tfs.includes(tf))).length;   // how many of them get H4 or H1 emails
+    const first = (m) => paid(m) && m.alerts.some(isMain), main = all.filter(first), rest = all.filter((m) => !first(m));
     if (main.length && used.all + main.length > GOLD_DAY) return console.warn(`Gold emails skipped: ${used.all} emails already sent in 24 hours, ${main.length} more needed`);
-    // M15 and forex emails, and those to free members, go out only while a full day of H4 and H1 emails to Nerd Pro members would still fit
+    // M15 and forex emails, and those to trials and free members, go out only while a full day of H4 and H1 emails to Nerd Pro members would still fit
     const room = Math.max(0, GOLD_DAY - used.all - Math.max(main.length, mainPeople * MAIN_DAY - used.main));
     const extra = [...rest.filter((m) => m.pro), ...rest.filter((m) => !m.pro)].slice(0, room), people = [...main, ...extra];
-    if (extra.length < rest.length) console.warn(`${rest.length - extra.length} M15, forex or free members' emails skipped: ${used.all} emails already sent in 24 hours, room is kept for H4 and H1 to Nerd Pro`);
+    if (extra.length < rest.length) console.warn(`${rest.length - extra.length} M15, forex, trial or free members' emails skipped: ${used.all} emails already sent in 24 hours, room is kept for H4 and H1 to Nerd Pro`);
     if (!people.length) return;
     if (!(await claim("emails_gold", id))) return;
     const res = await sendMail((p) => goldEmail(p.alerts), people);

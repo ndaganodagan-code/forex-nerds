@@ -7,6 +7,7 @@
    • Exposes window.FNAuth for the other scripts:
        FNAuth.ready      → Promise<{ configured, user, profile }>
        FNAuth.isPro(p)   → true if the profile has an active Nerd Pro plan
+       FNAuth.isTrial(p) → true if that plan is the free trial
        FNAuth.getToken() → Promise<Firebase ID token, or null if logged out>
        FNAuth.signUpEmail(), logInEmail(), sendConfirmation(), checkConfirmed(), resetPassword()
        FNAuth.signIn() (Google), signOut(), refresh(), saveProfile(), addModules(),
@@ -25,6 +26,8 @@
     if (!p || p.plan !== "pro") return false;
     return !p.pro_until || new Date(p.pro_until) > new Date();
   }
+  /* On the free trial until a payment or the admin moves pro_until on */
+  const isTrial = (p) => isPro(p) && !!p.trial_until && p.trial_until === p.pro_until;
   function fmtDate(d) {
     return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
@@ -62,7 +65,7 @@
   const iso = (t) => (t && t.toDate ? t.toDate().toISOString() : t || null);
   function toProfile(snap) {
     const d = snap.data();
-    return { ...d, id: snap.id, pro_until: iso(d.pro_until), created_at: iso(d.created_at), last_seen: iso(d.last_seen), modules: d.modules || [] };
+    return { ...d, id: snap.id, pro_until: iso(d.pro_until), trial_until: iso(d.trial_until), created_at: iso(d.created_at), last_seen: iso(d.last_seen), modules: d.modules || [] };
   }
   /* Someone who signed up with an email address counts as logged in only once they've confirmed it. */
   const isPending = (u) => !!u && !u.emailVerified && !u.providerData.some((p) => p.providerId === "google.com");
@@ -84,13 +87,32 @@
       snap = await FS.getDoc(profileRef(user.id));
     }
     if (!snap.exists()) return null;
-    const p = toProfile(snap);
+    let p = toProfile(snap);
+    if (await startTrial(p)) p = toProfile(await FS.getDoc(profileRef(user.id)));
     if (!p.email) {   // the payment server made this profile, so fill in who it belongs to
       const fill = { email: user.email, full_name: p.full_name || user.name.slice(0, 80), country: p.country || "", modules: p.modules };
       try { await FS.updateDoc(profileRef(user.id), { ...fill, last_seen: FS.serverTimestamp() }); Object.assign(p, fill); }
       catch (e) { console.warn("Profile not completed", e); }
     }
     return p;
+  }
+
+  /* Every member gets one free trial. The server decides and keeps the date. Asked once per browser session at most,
+     and never for longer than a few seconds, because the page waits for it. True if it has just started. */
+  let trialStarted = false;
+  async function startTrial(p) {
+    if (p.trial_until || p.is_admin || isPro(p)) return false;
+    const KEY = "fn_trial";
+    try { if (sessionStorage.getItem(KEY) === p.id) return false; } catch {}
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const res = await fetch("/api/trial", { method: "POST", headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { until, started } = await res.json();
+      try { sessionStorage.setItem(KEY, p.id); } catch {}
+      trialStarted = !!started;
+      return !!until;
+    } catch (e) { console.warn("Free trial not started", e); return false; }      // the next page asks again
   }
 
   /* The link in the email is opened elsewhere, so ask Firebase whether it has been tapped yet. */
@@ -216,7 +238,7 @@
   }
 
   window.FNAuth = {
-    ready, isPro, fmtDate, modules: MODULES, esc,
+    ready, isPro, isTrial, fmtDate, modules: MODULES, esc,
     get user() { return auth ? toUser(auth.currentUser) : null; },
     async getToken() { await ready; return auth && toUser(auth.currentUser) ? auth.currentUser.getIdToken() : null; },
     /* Opens Google's account chooser. Call it straight from a click, or the browser blocks the window. */
@@ -356,8 +378,8 @@
       const admin = state.profile && state.profile.is_admin;
       html = `<a href="account.html" class="acct-btn acct-btn--user${pro ? " is-pro" : ""}" title="My profile">
         <span class="acct-av">${esc(initials(state.profile, state.user))}</span>
-        <span class="acct-plan">${pro ? "PRO" : "FREE"}</span></a>`;
-      mobile = `<a href="account.html" class="acct-link">My profile${pro ? " · Nerd Pro" : ""}</a>` +
+        <span class="acct-plan">${isTrial(state.profile) ? "TRIAL" : pro ? "PRO" : "FREE"}</span></a>`;
+      mobile = `<a href="account.html" class="acct-link">My profile${isTrial(state.profile) ? " · Free trial" : pro ? " · Nerd Pro" : ""}</a>` +
         (admin ? `<a href="admin.html" class="acct-link">Admin</a>` : "");
     } else {
       html = `<a href="account.html" class="btn btn--sm btn--ghost acct-btn acct-btn--in">Log in</a>
@@ -375,8 +397,13 @@
 
   /* ---------- Home page: Nerd Pro members skip the payment prompt ---------- */
   function paintPro(state) {
+    if (state.user && $("#trialOffer")) $("#trialOffer").hidden = true;
     if (!isPro(state.profile)) return;
     const p = state.profile;
+    if (isTrial(p)) {      // they can still buy, so the buttons keep opening the payment pop-up
+      if ($("#proCta")) $("#proCta").textContent = `Keep Nerd Pro after ${fmtDate(p.pro_until)}`;
+      return;
+    }
     const tg = (window.FN && window.FN.signals && window.FN.signals.telegram) || "https://t.me/forexnerdsbynotoriety";
     const msg = `Hi Notoriety 👋\nI'm a Nerd Pro member (${state.user.email}). Please send me this week's signals. Thank you!`;
     const tgUrl = `${tg}?text=${encodeURIComponent(msg)}`;
@@ -400,6 +427,16 @@
     paint();
   }
 
+  /* Told once, on the page where the trial started */
+  function paintTrial(state) {
+    if (!trialStarted || !isTrial(state.profile)) return;
+    document.body.insertAdjacentHTML("beforeend", `<div class="trialbar" role="status">
+      <p><strong>Your free Nerd Pro trial has started.</strong> You have every Nerd Pro feature until ${esc(fmtDate(state.profile.pro_until))}. Nothing to pay.</p>
+      <a class="btn btn--sm btn--gold" href="alerts.html">Choose my alerts</a>
+      <button type="button" class="trialbar__x" aria-label="Close">×</button></div>`);
+    $(".trialbar__x").addEventListener("click", () => $(".trialbar").remove());
+  }
+
   /* Visitors see the login buttons at once, without waiting for Firebase. Someone who was logged in
      on this browser last time doesn't, so the buttons don't flash up before their profile does. */
   const SEEN = "fn_member";
@@ -411,6 +448,7 @@
     window.FNAuth.state = state;
     if (member || state.user) paintNav(state);
     paintPro(state);
+    paintTrial(state);
     document.dispatchEvent(new CustomEvent("fn:auth", { detail: state }));
   });
 })();

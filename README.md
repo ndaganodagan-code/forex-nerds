@@ -17,7 +17,7 @@ The **Activity** tab shows new members, visits by logged-in members, payments an
 - **New signal**, to every member, when you post one. Only about 90 emails a day go to signals, with Nerd Pro members first, so on a busy day some free members get only the notification. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
 - **Welcome**, when someone joins.
 - **Payment receipt**, when a Mobile Money payment arrives.
-- **Reminder**, 3 days before someone's Nerd Pro ends. Checked once a day.
+- **Reminder**, 3 days before someone's Nerd Pro ends, or the day before a free trial ends. Checked once a day.
 
 Under **Write to your members** you can send your own announcement to everyone or only Nerd Pro. This works even while automatic emails are off.
 
@@ -191,6 +191,13 @@ In Firebase, open **Authentication → Settings → Authorized domains** and add
 1. They log in once at `account.html`.
 2. In Firebase, open **Firestore Database → profiles**, find their record by email and change `is_admin` to `true`.
 3. They refresh the site, and an **Admin** button appears on their account page.
+
+### Free trial
+Every member gets all of Nerd Pro free for **5 trading days**, once. Weekends, 25 December and 1 January don't count. New members start when they join. Members from before the trial start on their next visit while logged in. Someone who is on paid Nerd Pro gets theirs after it ends. When it runs out they go back to Free, and nothing is charged. Paying during the trial adds the 30 days after it.
+- The server starts it (`/api/trial`, `netlify/lib/trial.mjs`) and saves `trial_until` in the member's profile, so nobody can restart it from the website. Someone who joins again with another email address does get another one.
+- In `admin.html` they show as **Free trial**. **Extend** adds time and makes them Nerd Pro.
+- Paying members' alert and signal emails go first when the daily email limit is close.
+- To change the length, edit `TRIAL_DAYS` in `trial.mjs` and the words "5 trading days" in `index.html`, `account.js`, `academy.js` and `email-texts.mjs`.
 
 ### Day-to-day: upgrading someone to Nerd Pro
 1. Normally you don't need to: paying on the website does it. Do it by hand for a member whose payment didn't open Nerd Pro. Their receipt message on Telegram includes their login email.

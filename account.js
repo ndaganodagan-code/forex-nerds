@@ -63,7 +63,7 @@
   function setMode(join) {   // the same form signs up (join) or logs in
     joining = join;
     $("#authTitle").textContent = emailBtn.textContent = join ? "Sign up free" : "Log in";
-    $("#authLead").textContent = join ? "Join to save your Academy progress and get Nerd Pro." : "Welcome back. Save your Academy progress and manage Nerd Pro.";
+    $("#authLead").textContent = join ? "Join free and get every Nerd Pro feature for 5 trading days. No payment needed." : "Welcome back. Save your Academy progress and manage Nerd Pro.";
     $("#nameField").hidden = !join; $("#forgotBtn").hidden = join;
     pw.autocomplete = join ? "new-password" : "current-password";
     pw.placeholder = join ? "At least 8 characters" : "";
@@ -163,7 +163,17 @@
     const price = `$${Number(C.nerdPro.usd)} ${C.nerdPro.per}`;
     const btn = $("#planBtn");
 
-    if (pro) {
+    const onTrial = A.isTrial(profile), trialOver = expired && profile.trial_until === profile.pro_until;
+    if ($("#planMore")) $("#planMore").remove();
+
+    if (onTrial) {
+      $("#planPill").textContent = "Free trial"; $("#planPill").className = "pill pill--gold";
+      $("#planTitle").textContent = "You're trying Nerd Pro";
+      $("#planText").textContent = `Free until ${A.fmtDate(profile.pro_until)}. That is 5 trading days: weekends don't count. Nothing is charged when it ends. You have:`;
+      $("#planList").innerHTML = proList();
+      btn.href = "index.html?pay=1"; btn.removeAttribute("target");
+      btn.className = "btn btn--gold btn--block"; btn.textContent = `Keep Nerd Pro · ${price}`;
+    } else if (pro) {
       const days = profile.pro_until ? Math.max(0, Math.ceil((new Date(profile.pro_until) - new Date()) / 86400000)) : null;
       $("#planPill").textContent = "⭐ Nerd Pro"; $("#planPill").className = "pill pill--gold";
       $("#planTitle").textContent = "You're Nerd Pro";
@@ -172,15 +182,15 @@
       const m = `Hi Notoriety 👋\nI'm a Nerd Pro member (${user.email}). Please send me this week's signals. Thank you!`;
       btn.href = `${tg}?text=${encodeURIComponent(m)}`; btn.target = "_blank"; btn.rel = "noopener";
       btn.className = "btn btn--gold btn--block"; btn.textContent = "Get my signals on Telegram";
-      if (profile.pro_until && !$("#planMore")) btn.insertAdjacentHTML("afterend", '<a class="btn btn--ghost btn--block" id="planMore" href="index.html?pay=1">Add more time</a>');
+      if (profile.pro_until) btn.insertAdjacentHTML("afterend", '<a class="btn btn--ghost btn--block" id="planMore" href="index.html?pay=1">Add more time</a>');
     } else {
-      $("#planPill").textContent = expired ? "Nerd Pro ended" : "Free member";
-      $("#planPill").className = expired ? "pill pill--red" : "pill";
-      $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
-      $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. You still get every signal. Renew for:` : `Upgrade to Nerd Pro for ${price} and unlock:`;
+      $("#planPill").textContent = trialOver ? "Free trial ended" : expired ? "Nerd Pro ended" : "Free member";
+      $("#planPill").className = expired && !trialOver ? "pill pill--red" : "pill";
+      $("#planTitle").textContent = trialOver ? "Your free trial has ended" : expired ? "Your Nerd Pro has ended" : "Free plan";
+      $("#planText").textContent = expired && !trialOver ? `It ended on ${A.fmtDate(profile.pro_until)}. You still get every signal. Renew for:` : `Upgrade to Nerd Pro for ${price} and unlock:`;
       $("#planList").innerHTML = proList();
       btn.href = "index.html?pay=1"; btn.removeAttribute("target");
-      btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";
+      btn.className = "btn btn--gold btn--block"; btn.textContent = expired && !trialOver ? "Renew Nerd Pro" : "Get Nerd Pro";
     }
   }
 

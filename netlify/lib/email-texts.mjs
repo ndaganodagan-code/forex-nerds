@@ -76,11 +76,12 @@ export const passwordEmail = (url) => ({
   why: "You get this email because someone asked for a new password for this address at forexnerds.online. If it wasn't you, ignore it. Your password stays the same."
 });
 
-/* everyone: free members get the alerts too */
-export const welcomeEmail = (everyone) => ({
+/* everyone: free members get the alerts too. trial: when their free trial ends, if they have one */
+export const welcomeEmail = (everyone, trial) => ({
   subject: "Welcome to Forex Nerds",
   title: "Your free membership is ready",
   lines: [
+    ...(trial ? [`Your free trial of Nerd Pro is on until ${day(trial)}. That is 5 trading days: weekends don't count. You have every Nerd Pro feature until then, and nothing is charged when it ends. Choose your alerts on the Alerts page.`] : []),
     "Start with the Academy. Your progress is saved, so you can carry on from any phone or computer.",
     `Every signal is free for you, with the entry, invalidation and target. So ${everyone ? "are the live alerts on gold and " : "is "}the AI analysis of your own chart screenshots. Nerd Pro adds ${everyone ? "" : "live alerts on gold and "}the full Academy. You can get it on the website whenever you like.`,
     "To make sure our emails reach you, add this address to your contacts."
@@ -107,6 +108,15 @@ export const endingEmail = (until, everyone) => ({
   short: `Tap to add more time and keep ${everyone ? "" : "the live alerts and "}the full Academy.`,
   lines: [`Add more time to keep ${everyone ? "" : "the live alerts and "}the full Academy. Signals stay free. If you renew early, the new days are added on top of the ones you have left.`],
   button: { text: "Add more time", url: `${SITE}/index.html?pay=1` }
+});
+
+export const trialEndingEmail = (until, everyone) => ({
+  optOut: true,
+  subject: `Your free trial ends on ${day(until)}`,
+  title: `Your free trial of Nerd Pro ends on ${day(until)}`,
+  short: `Tap to keep ${everyone ? "" : "the live alerts and "}the full Academy. If you do nothing, nothing is charged.`,
+  lines: [`To keep ${everyone ? "" : "the live alerts and "}the full Academy, get Nerd Pro on the website. If you pay early, the new days are added after your trial.`, "If you do nothing, you go back to the free plan. Nothing is charged, and signals stay free."],
+  button: { text: "Keep Nerd Pro", url: `${SITE}/index.html?pay=1` }
 });
 
 export const announcementEmail = ({ subject, message }) => ({

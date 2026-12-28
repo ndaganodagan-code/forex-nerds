@@ -106,7 +106,7 @@
       const html = `<div class="pro-lock">
           <span class="pro-lock__icon">🔒</span>
           <h3>This module is part of Nerd Pro</h3>
-          <p>The full CRT on Gold method — entry model, examples and checklist — is for Nerd Pro members.</p>
+          <p>The full CRT on Gold method — entry model, examples and checklist — is for Nerd Pro members.${state.user ? "" : " Sign up free and it opens for you for 5 trading days."}</p>
           <div class="pro-lock__btns">
             ${state.user ? "" : '<a class="btn btn--ghost" href="account.html">Member login</a>'}
             <a class="btn btn--gold" href="index.html?pay=1">Get Nerd Pro · ${esc(price)}</a>

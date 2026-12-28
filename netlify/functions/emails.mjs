@@ -28,6 +28,7 @@ import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, cl
 import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, toNotice, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 import { STRATEGIES } from "../lib/strategies.mjs";
+import { startTrial } from "../lib/trial.mjs";
 
 export const config = { path: "/api/emails", method: "POST" };
 
@@ -128,7 +129,10 @@ export default async (req) => {
     const uid = await memberFromRequest(req), me = uid && await person(uid), action = body?.action;
 
     if (action === "welcome") {      // only for someone who joined in the last hour
-      if (me && Date.now() - Date.parse(me.joined) < 3600000) await sendOnce(`welcome-${uid}`, welcomeEmail((await goldTo()) === "all"), me);
+      if (me && Date.now() - Date.parse(me.joined) < 3600000) {
+        const { until } = await startTrial(uid).catch((e) => { console.error("Trial failed:", e.message); return {}; });
+        await sendOnce(`welcome-${uid}`, welcomeEmail((await goldTo()) === "all", until), me);
+      }
       return json(200, { ok: true });
     }
     if (action === "gold-choice") return await choose(uid, me, body);
