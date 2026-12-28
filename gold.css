@@ -23,6 +23,23 @@
 .pick__push:not(:has(> :not([hidden]))), .pick .form-msg:empty { display: none; }
 .pick__save { display: flex; align-items: center; gap: 14px; }
 .pick__save p { margin: 0; }
+/* About this strategy, under each one in the list */
+.pick .about { margin: 8px 0 0 26px; }
+.pick .about summary { display: inline-flex; gap: 8px; padding: 9px 16px; border: 1px solid var(--line-2); border-radius: 999px; font-size: .88rem; font-weight: 600; }
+.pick .about summary::after { content: "▾"; color: var(--green); }
+.pick .about[open] summary::after { content: "▴"; }
+.about__in { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; }
+.about__in > :last-child { margin-bottom: 0; }
+.about__in .small { font-size: .85rem; }
+.about__in dl { display: grid; gap: 10px; margin: 14px 0; }
+.about__in dt { font-size: .82rem; font-weight: 700; color: var(--muted); }
+.about__in dd { margin: 0; }
+.about__in h4 { margin: 0 0 8px; font-size: .92rem; }
+.about__years { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+.about__years li { display: grid; gap: 2px; }
+.about__years span { font-size: .82rem; color: var(--muted); }
+.about__years strong { color: var(--green); }
+.about__years .is-loss { color: var(--red); }
 .gold__tfs { align-self: flex-start; max-width: 100%; }
 .gold__list { display: grid; }
 .gold__day { padding: 18px 0 8px; font-weight: 700; font-size: .85rem; color: var(--muted); }
