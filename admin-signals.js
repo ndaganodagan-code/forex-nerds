@@ -24,7 +24,7 @@
         <div class="srow__t"><strong>${esc(s.instrument)}</strong>
           <span class="pill ${s.direction === "Bearish" ? "pill--red" : "pill--green"}">${esc(s.direction)}</span>
           <span class="pill">${esc(s.timeframe)}</span>
-          <span class="pill ${s.access === "premium" ? "pill--gold" : "pill--green"}">${s.access === "premium" ? "Nerd Pro" : "Free"}</span>
+          <span class="pill pill--green">${s.access === "premium" ? "Members" : "Everyone"}</span>
           <small>${esc(levels || "No levels added")}</small>
           <small>${on ? "Ends" : "Ended"} ${esc(when(s.ends))}${mail.label(s.id) ? ` · ${esc(mail.label(s.id))}` : ""}</small></div>
         <div class="srow__act">

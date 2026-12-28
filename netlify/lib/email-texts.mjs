@@ -82,7 +82,7 @@ export const welcomeEmail = (everyone) => ({
   title: "Your free membership is ready",
   lines: [
     "Start with the Academy. Your progress is saved, so you can carry on from any phone or computer.",
-    `The AI analysis of your own chart screenshots ${everyone ? "and live alerts on gold are" : "is"} free too. Nerd Pro adds every signal${everyone ? "" : " and live alerts on gold"}. You can get it on the website whenever you like.`,
+    `Every signal is free for you, with the entry, invalidation and target. So ${everyone ? "are the live alerts on gold and " : "is "}the AI analysis of your own chart screenshots. Nerd Pro adds ${everyone ? "" : "live alerts on gold and "}the full Academy. You can get it on the website whenever you like.`,
     "To make sure our emails reach you, add this address to your contacts."
   ],
   button: { text: "Start the Academy", url: `${SITE}/academy.html` }
@@ -104,8 +104,8 @@ export const endingEmail = (until, everyone) => ({
   optOut: true,
   subject: `Your Nerd Pro ends on ${day(until)}`,
   title: `Your Nerd Pro ends on ${day(until)}`,
-  short: `Tap to add more time and keep every signal${everyone ? "" : " and alert"}.`,
-  lines: [`Add more time to keep every signal${everyone ? "" : " and the live alerts"}. If you renew early, the new days are added on top of the ones you have left.`],
+  short: `Tap to add more time and keep ${everyone ? "" : "the live alerts and "}the full Academy.`,
+  lines: [`Add more time to keep ${everyone ? "" : "the live alerts and "}the full Academy. Signals stay free. If you renew early, the new days are added on top of the ones you have left.`],
   button: { text: "Add more time", url: `${SITE}/index.html?pay=1` }
 });
 

@@ -103,7 +103,7 @@
             <button class="btn btn--sm btn--ghost" id="mailTest" hidden>Send me a test</button>
             <button class="btn btn--sm btn--primary" id="mailSwitch" hidden>Switch on</button>
           </div>
-          <p class="muted small">New signal (Nerd Pro members) · welcome · payment receipt · reminder 3 days before Nerd Pro ends</p>
+          <p class="muted small">New signal (all members) · welcome · payment receipt · reminder 3 days before Nerd Pro ends</p>
           <p class="muted small">Your alert settings, such as who gets them, are now on the <a href="alerts.html#admin">Alerts page</a>.</p>
           <h2>Write to your members</h2>
           <form class="mem-card mem-form" id="annForm" novalidate>
@@ -173,7 +173,7 @@
         <h3 id="sgTitle">New signal</h3>
         <div class="sig-setup" id="sgSetup" hidden></div>
         <label class="mfield"><span>Who can see it?</span>
-          <select name="access"><option value="premium">Nerd Pro members only</option><option value="free">Everyone (free)</option></select></label>
+          <select name="access"><option value="premium">All members (free login)</option><option value="free">Everyone, no login needed</option></select></label>
         <div class="sig-form__row">
           <label class="mfield"><span>Pair</span><input name="instrument" list="pairs" maxlength="20" placeholder="XAU/USD" autocomplete="off" /></label>
           <label class="mfield"><span>Timeframe</span>
@@ -188,7 +188,7 @@
         </div>
         <label class="mfield"><span>Target</span><input name="target" maxlength="60" placeholder="2,668" autocomplete="off" /></label>
         <label class="mfield"><span>Short note <em>(everyone sees this)</em></span><textarea name="note" rows="2" maxlength="300"></textarea></label>
-        <label class="mfield" id="sgPrivate"><span>Nerd Pro note <em>(optional, members only)</em></span><textarea name="details" rows="2" maxlength="600"></textarea></label>
+        <label class="mfield" id="sgPrivate"><span>Members' note <em>(optional, needs a login)</em></span><textarea name="details" rows="2" maxlength="600"></textarea></label>
         <label class="mfield"><span>Remove from the website after</span>
           <select name="days"><option value="keep" hidden>Keep the current end time</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="5" selected>5 days</option><option value="7">1 week</option></select></label>
         <p class="form-msg" role="alert"></p>

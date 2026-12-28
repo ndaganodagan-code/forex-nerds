@@ -143,7 +143,7 @@
   }
 
   let freeAlerts = false;      // free members get the alerts too, so they aren't something Nerd Pro adds
-  const proList = () => ["All 3 signals every week, at no extra cost", !freeAlerts && "Live alerts on gold", "Full CRT on Gold module in the Academy", "Setup updates when levels change"]
+  const proList = () => [!freeAlerts && "Live alerts on gold, with your choice of strategies", "Full CRT on Gold module in the Academy"]
     .filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("");
   A.alertsForEveryone().then((yes) => { freeAlerts = yes; if (yes && $("#planList").children.length) $("#planList").innerHTML = proList(); });
   function paintDashboard() {
@@ -177,7 +177,7 @@
       $("#planPill").textContent = expired ? "Nerd Pro ended" : "Free member";
       $("#planPill").className = expired ? "pill pill--red" : "pill";
       $("#planTitle").textContent = expired ? "Your Nerd Pro has ended" : "Free plan";
-      $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. Renew to keep getting every signal.` : `Upgrade to Nerd Pro for ${price} and unlock:`;
+      $("#planText").textContent = expired ? `It ended on ${A.fmtDate(profile.pro_until)}. You still get every signal. Renew for:` : `Upgrade to Nerd Pro for ${price} and unlock:`;
       $("#planList").innerHTML = proList();
       btn.href = "index.html?pay=1"; btn.removeAttribute("target");
       btn.className = "btn btn--gold btn--block"; btn.textContent = expired ? "Renew Nerd Pro" : "Get Nerd Pro";

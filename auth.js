@@ -154,19 +154,19 @@
 
   /* ---------- Signals ----------
      signals/public  { items: [...] }     what everyone sees
-     signals/pro     { items: { id: … } } entry, stop, target and private note of Nerd Pro signals
+     signals/pro     { items: { id: … } } entry, stop, target and members' note. Every logged-in member may read it
      Ended signals leave the website at once and are erased for good after KEEP_DAYS. */
   const KEEP_DAYS = 7;
   const sigRef = (which) => FS.doc(db, "signals", which);
   const SECRET = ["entry", "stop", "target", "details"];
 
-  async function readSignals(profile) {
+  async function readSignals(user) {
     const snap = await FS.getDoc(sigRef("public"));
     if (!snap.exists()) return null;                // nothing has ever been posted
     let pro = {};
-    if (profile && (profile.is_admin || isPro(profile))) {
-      const p = await FS.getDoc(sigRef("pro"));
-      pro = (p.exists() && p.data().items) || {};
+    if (user) {
+      const p = await FS.getDoc(sigRef("pro")).catch((e) => console.warn("Levels unavailable", e));
+      pro = (p && p.exists() && p.data().items) || {};
     }
     return (snap.data().items || []).map((s) => ({ ...s, ...(pro[s.id] || {}) }));
   }
@@ -255,7 +255,7 @@
     /* Every signal still on record, newest first, or null if none was ever posted. Check s.ends for live ones. */
     async getSignals() {
       const state = await ready;
-      return db ? readSignals(state.profile) : null;
+      return db ? readSignals(state.user) : null;
     },
     /* Live gold alerts, for Nerd Pro members and the admin. Calls onData({ items, seen, quiet }) now and after
        every change, or onError if this person may not read them. Returns a function that stops it.
@@ -377,7 +377,7 @@
     const msg = `Hi Notoriety 👋\nI'm a Nerd Pro member (${state.user.email}). Please send me this week's signals. Thank you!`;
     const tgUrl = `${tg}?text=${encodeURIComponent(msg)}`;
 
-    // Any "Get access" button goes straight to Telegram (runs before the payment pop-up)
+    // Any "Get Nerd Pro" button goes straight to Telegram (runs before the payment pop-up)
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-access]");
       if (!t) return;
@@ -387,23 +387,13 @@
 
     const until = p.pro_until ? `until ${fmtDate(p.pro_until)}` : "";
     const paint = () => {
-      $$(".setup--locked .setup__lock").forEach((box) => {
-        if (box.dataset.pro) return;
-        box.dataset.pro = "1";
-        box.innerHTML = `<span class="setup__lock-icon">⭐</span><strong>You're Nerd Pro</strong>
-          <a href="${esc(tgUrl)}" target="_blank" rel="noopener" class="btn btn--sm btn--gold">Get this setup on Telegram</a>`;
-      });
       $$("[data-access]").forEach((b) => {
-        if (b.dataset.proLabel || b.closest("#announce") || b.id === "bell") return;
+        if (b.dataset.proLabel) return;
         b.dataset.proLabel = "1";
         if (b.id === "proCta") b.textContent = `You're Nerd Pro ✓ ${until}`.trim();
       });
-      const announceBtn = $("#announce .announce__btn");
-      if (announceBtn && !announceBtn.dataset.pro) { announceBtn.dataset.pro = "1"; announceBtn.textContent = "Get my signals →"; }
     };
     paint();
-    // setup cards are drawn by app.js — repaint once they exist
-    setTimeout(paint, 300); setTimeout(paint, 1200);
   }
 
   /* Visitors see the login buttons at once, without waiting for Firebase. Someone who was logged in

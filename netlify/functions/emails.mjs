@@ -24,7 +24,7 @@
    ===================================================================== */
 import { accountLink, loginFromRequest, memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { MAX_PER_MAILING, SITE, mailConfig, sendMail } from "../lib/mail.mjs";
-import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, pushOnce, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, strategiesTo } from "../lib/mailing.mjs";
+import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, pushOnce, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, signalAudience, strategiesTo } from "../lib/mailing.mjs";
 import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, toNotice, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
 import { STRATEGIES } from "../lib/strategies.mjs";
@@ -40,7 +40,7 @@ const PROBLEM = {
 const samples = () => [
   signalEmail({ instrument: "XAU/USD", direction: "Bullish", timeframe: "H1" }),
   welcomeEmail(),
-  receiptEmail({ mode: "live", amount: 30000, operatorTid: "123456789", reference: "example", metadata: { item: "pro" } }, Date.now() + 30 * 86400000),
+  receiptEmail({ mode: "live", amount: 43000, operatorTid: "123456789", reference: "example", metadata: { item: "pro" } }, Date.now() + 30 * 86400000),
   endingEmail(Date.now() + 3 * 86400000)
 ].map((m) => ({ ...m, subject: `Test: ${m.subject}` }));
 
@@ -168,8 +168,8 @@ export default async (req) => {
       if (!(await isOn())) return json(200, { off: true });
       const signal = await postedSignal(String(body.signal));
       if (!signal) return json(404, { error: "That signal isn't live." });
-      // Nerd Pro members get the email, and everyone the notification. It says no more than the website shows visitors
-      return await mailing(signal.id, signalEmail(signal), (await audience("all")).map((m) => ({ ...m, mail: m.mail && m.pro })));
+      // It says no more than the website shows visitors: the levels need a login
+      return await mailing(signal.id, signalEmail(signal), await signalAudience());
     }
     return json(400, { error: "Bad request" });
   } catch (e) {

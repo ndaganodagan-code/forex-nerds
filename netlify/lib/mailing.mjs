@@ -48,6 +48,15 @@ export async function audience(who) {
   return people.map((m) => ({ ...m, mail: !!m.email && !stopped.has(m.uid) }));
 }
 
+/* A new signal goes to every member as a notification, and by email while Resend's 100 free emails a day last.
+   Nerd Pro members' emails go first. Past the limit, free members get only the notification. */
+const SIGNAL_DAY = 90;     // leaves a little for receipts and login emails
+export async function signalAudience() {
+  const [people, used] = await Promise.all([audience("all"), sentToday()]);
+  let room = SIGNAL_DAY - used.all - people.filter((m) => m.mail && m.pro).length;
+  return people.map((m) => ({ ...m, mail: m.mail && (m.pro || room-- > 0) }));
+}
+
 async function settings() {
   const res = await firestore(serviceAccount(), "/settings/email");
   return res.status === 404 ? {} : check(res, "Reading email settings").body.fields || {};

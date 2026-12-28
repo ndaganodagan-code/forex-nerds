@@ -59,7 +59,7 @@
 
   /* ---------- 1. What they get and what it costs ---------- */
   function paintSummary() {
-    $("#paySum").innerHTML = `<div><strong>Nerd Pro</strong><small class="muted">All 3 signals every week${freeAlerts ? "" : ", live alerts on gold"} and the full Academy</small></div>
+    $("#paySum").innerHTML = `<div><strong>Nerd Pro</strong><small class="muted">${freeAlerts ? "The" : "Live alerts on gold and the"} full Academy</small></div>
       <div><span class="paysum__amt">$${esc(PRO.usd)}</span><small class="muted">${esc(PRO.per)}</small></div>`;
     paintButton();
   }
@@ -150,7 +150,6 @@
     const test = r.mode !== "live";
     const until = r.proUntil ? new Date(r.proUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
     const what = r.item === "signal" ? `the ${r.name} signal` : "Nerd Pro";
-    if (r.signals && r.signals.length && window.FNSignals) window.FNSignals.reveal(r.signals);
     $("#momoPaid").textContent = (test ? "This was a practice payment. No money moved. " : "Thank you! ") + (
       !r.unlocked ? `Tap below to send us your receipt, and we'll open ${what} for you.`
       : r.item === "signal" ? "Your signal is open on this page now."
@@ -201,12 +200,6 @@
       : server.accounts && !user ? "login" : "ready";
     paintButton();
     if (payment && server.ok) check();
-
-    if (window.FNSignals) await window.FNSignals.ready;
-    if (server.accounts && user) {                 // signals bought before, on any device
-      const { signals } = (await api("/api/pay/status?mine=1").catch(() => ({ body: {} }))).body;
-      if (signals && signals.length && window.FNSignals) window.FNSignals.reveal(signals);
-    }
   })();
   if (query.has("pay") || query.has("paytest")) window.FNPay.open();
 })();

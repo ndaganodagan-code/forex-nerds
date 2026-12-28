@@ -4,17 +4,17 @@ Open `index.html` to view the site. All weekly edits happen in `content.js`.
 
 ## Posting signals (admin page)
 Log in and open `admin.html` → **Signals** → **+ New signal**. You can do it from your phone.
-- **Free** signals show in full to everyone. For **Nerd Pro** signals, visitors see only the pair, direction, timeframe and short note. Entry, invalidation, target and the Nerd Pro note go only to members with active Nerd Pro.
+- Every signal is free for every member. Visitors who aren't logged in see only the pair, direction, timeframe and short note. Entry, invalidation, target and the members' note need a free login. Choose **Everyone, no login needed** to show a signal in full to visitors too.
 - **Setups to review:** each new setup from the named strategies (Nerd Gap, Nerd CRT and the others) waits at the top of **Signals** while it can still be used. Tap **Review** to open it as a signal with the pair, direction, entry, stop, target and notes filled in. Check it on the chart, change what you like, then tap **Send signal**. Nothing is sent until you do. **Skip** hides it on that device. For every Nerd Gap and Nerd CRT setup you also get a "To review" app notification on each device where you turned notifications on, even if you haven't ticked them on the Alerts page (`REVIEW` in `netlify/lib/strategies.mjs`). For the other strategies you get it if you ticked them. Tapping it opens the filled-in form. It needs "who sees the strategies" to be Nerd Pro members or Everyone, because setups aren't saved while it is "Only me". Code: `admin-setups.js`.
 - Each signal leaves the website by itself at the end time you choose, and is erased 7 days later. You can also edit or delete it at any time.
-- The banner and bell follow your live Nerd Pro signals. Each live Nerd Pro signal can also be bought on its own. Nerd Pro can be bought at any time.
+- The banner and bell follow your live signals.
 - Once you post your first signal, the `setups` in `content.js` are no longer shown.
 
 The **Activity** tab shows new members, visits by logged-in members, payments and signals. It doesn't count visitors who aren't logged in.
 
 ## 📧 Emails to members
 `admin.html` → **Emails**. Once switched on, these go out by themselves:
-- **New signal**, to members with active Nerd Pro, when you post one. Free members who turned notifications on get only the notification. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
+- **New signal**, to every member, when you post one. Only about 90 emails a day go to signals, with Nerd Pro members first, so on a busy day some free members get only the notification. It shows the pair, direction and timeframe, never the levels. Editing a signal doesn't send another email.
 - **Welcome**, when someone joins.
 - **Payment receipt**, when a Mobile Money payment arrives.
 - **Reminder**, 3 days before someone's Nerd Pro ends. Checked once a day.
@@ -181,7 +181,7 @@ Members sign up and log in at `account.html`, with their name, email and a passw
 - Firebase project **Forex Nerds** (`forexnerds-ug`): https://console.firebase.google.com/project/forexnerds-ug
 - `firebase-config.js` connects the website to it. Those values are safe to be public.
 - The database rules are in the `firebase` folder next to `website` (`firestore.rules`). Changing that file does nothing until it is published to Firebase.
-- `signals` holds two records: `public` (what everyone sees) and `pro` (the locked details).
+- `signals` holds two records: `public` (what everyone sees) and `pro` (the levels, for logged-in members).
 - `profiles` holds one record per member: name, email, plan, Pro end date and Academy progress. `payments` holds Nylon Pay payments and only the website's server can write to it.
 
 ### If the website address changes

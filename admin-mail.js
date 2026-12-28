@@ -32,7 +32,7 @@
   test.addEventListener("click", () => run(test, async () => { const r = await ask({ action: "test" }); toast(`${r.sent} tests sent to ${r.email} ✓`); }));
   flip.addEventListener("click", () => {
     const on = !state.on;
-    if (on && !confirm("Switch on automatic emails? From now on, members get an email, and a notification if they turned those on, for new signals (Nerd Pro only), when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
+    if (on && !confirm("Switch on automatic emails? From now on, members get an email, and a notification if they turned those on, for new signals, when they join, when they pay, and 3 days before their Nerd Pro ends.")) return;
     run(flip, async () => { state.on = (await ask({ action: "switch", on })).on; paint(); });
   });
 
@@ -46,7 +46,7 @@
       try {
         const r = await ask({ action: "signal", signal: id });
         toast(r.already ? "Members were already emailed about this one." : r.off ? "Automatic emails are off."
-          : !r.sent && !r.pushed ? "No Nerd Pro members to email yet." : `Emailed ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}${devices(r)}`);
+          : !r.sent && !r.pushed ? "No members to email yet." : `Emailed ${r.sent} member${r.sent === 1 ? "" : "s"} ✓${r.failed ? ` ${r.failed} not sent.` : ""}${devices(r)}`);
       } catch (e) { toast("The signal is posted, but no email went out. " + e.message); }
       await load();
     }

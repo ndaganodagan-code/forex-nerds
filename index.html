@@ -26,8 +26,8 @@
   <div class="announce" id="announce" hidden>
     <div class="wrap announce__inner">
       <span class="announce__live"><span class="announce__ping"></span>LIVE</span>
-      <p class="announce__text"><strong id="announceHead">New Nerd Pro signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
-      <button class="announce__btn" data-access>Get access<span class="announce__amt"> · <span data-price>$10 a month</span></span></button>
+      <p class="announce__text"><strong id="announceHead">New signals are live</strong><span class="announce__detail" id="announceDetail"></span></p>
+      <button class="announce__btn" data-signals>See the signals</button>
       <button class="announce__close" id="announceClose" aria-label="Dismiss">×</button>
     </div>
   </div>
@@ -50,7 +50,7 @@
         <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary nav__cta-mobile">Open HFM broker account <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="nav__right">
-        <button class="bell" id="bell" data-access aria-label="Nerd Pro signals" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell__dot"></span></button>
+        <button class="bell" id="bell" data-signals aria-label="See the live signals" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell__dot"></span></button>
         <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--sm btn--primary hide-sm">Open HFM account <span aria-hidden="true">↗</span></a>
         <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
       </div>
@@ -74,7 +74,7 @@
             <a href="#" data-link="openAccount" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Open an HFM broker account <span aria-hidden="true">↗</span></a>
           </div>
           <ul class="hero__trust">
-            <li><strong>1</strong> free setup every week</li>
+            <li><strong>3</strong> free signals every week</li>
             <li><strong>9</strong> markets tracked live</li>
             <li><strong>CRT + SMC</strong> methodology</li>
           </ul>
@@ -90,8 +90,8 @@
             <span class="float-card__sub muted small" id="sessionTime"></span>
           </div>
           <div class="float-card float-card--bottom">
-            <span class="pill pill--green">Free setup</span>
-            <span class="float-card__title" id="heroSetup">This week's free setup is live</span>
+            <span class="pill pill--green">Free signals</span>
+            <span class="float-card__title" id="heroSetup">See this week's signals</span>
           </div>
         </div>
       </div>
@@ -371,7 +371,7 @@
         <div class="section__head reveal">
           <p class="eyebrow" id="weekLabel">This week</p>
           <h2>Weekly trade setups</h2>
-          <p class="muted">Three signals a week, one of them free. Nerd Pro includes all three.</p>
+          <p class="muted">Three signals a week, free for every member. Log in to see the entry, invalidation and target.</p>
         </div>
 
         <div class="setups" id="setupList"></div>
@@ -460,13 +460,13 @@
             <h3>Free</h3>
             <p class="plan__price">$0</p>
             <ul class="plan__list" id="freeList">
-              <li>1 trade setup every week</li>
+              <li>All 3 signals every week, with entry, invalidation and target</li>
               <li>Weekly market outlook</li>
               <li>Live charts &amp; market prices</li>
               <li>AI analysis of your own chart screenshots, 3 a day</li>
               <li>Beginner Academy lessons</li>
             </ul>
-            <a href="#setups" class="btn btn--ghost btn--block">View this week's setup</a>
+            <a href="#setups" class="btn btn--ghost btn--block">See this week's signals</a>
           </div>
           <div class="plan plan--pro reveal">
             <span class="plan__badge">Most value</span>
@@ -474,9 +474,7 @@
             <p class="plan__price" id="proPrice">Launching soon</p>
             <ul class="plan__list">
               <li>Everything in Free</li>
-              <li>All 3 signals every week, at no extra cost</li>
-              <li id="proAlerts">Live alerts on gold</li>
-              <li>Setup updates when levels change</li>
+              <li id="proAlerts">Live alerts on gold, with your choice of strategies</li>
               <li>Full CRT + SMC Academy</li>
               <li>Publication alerts</li>
             </ul>
@@ -495,7 +493,7 @@
         </div>
         <div class="faq">
           <details class="reveal"><summary>What is copy trading?</summary><p>Copy trading lets your HFM account automatically mirror the trades I place on my strategy. You stay in control — you choose how much to allocate and can stop copying at any time. Past results never guarantee future results.</p></details>
-          <details class="reveal"><summary>Do I need experience to start?</summary><p>No. Start with the free weekly setup and the beginner lessons. If you'd rather not trade manually yet, copy trading lets you take part while you learn.</p></details>
+          <details class="reveal"><summary>Do I need experience to start?</summary><p>No. Start with the free weekly signals and the beginner lessons. If you'd rather not trade manually yet, copy trading lets you take part while you learn.</p></details>
           <details class="reveal"><summary>Is my Forex Nerds login the same as an HFM account?</summary><p>No, they are separate. <strong>Member login</strong> is free and belongs to this website: it saves your Academy progress and holds your Nerd Pro membership. An <strong>HFM account</strong> is a trading account with the broker, where you deposit money and place or copy trades. You can use either one without the other.</p></details>
           <details class="reveal"><summary>Which broker do you use?</summary><p>I trade with HFM. You can open an account through any "Open HFM account" button on this page. Funding options, including mobile money, depend on what HFM offers in your country.</p></details>
           <details class="reveal"><summary>Are the setups financial advice?</summary><p>No. Everything on Forex Nerds is research and education. Always do your own analysis, use a stop loss and only risk money you can afford to lose.</p></details>
@@ -547,7 +545,7 @@
                 <span class="fb__label">Topic</span>
                 <select id="fbTopic">
                   <option>General feedback</option>
-                  <option>Nerd Pro signals</option>
+                  <option>Nerd Pro</option>
                   <option>Copy trading</option>
                   <option>Weekly setups</option>
                   <option>Website issue</option>

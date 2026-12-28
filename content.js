@@ -45,7 +45,7 @@ window.FN = {
   },
 
   /* ---------- Trade setups ----------
-     access: "free" or "premium"
+     access: "free" (everyone sees it) or "premium" (needs a free login)
      direction: "Bullish" or "Bearish"
      Set example:true to show the "Sample" badge (remove when real). */
   setups: [
@@ -65,14 +65,14 @@ window.FN = {
       instrument: "EUR/USD",
       direction: "Bearish",
       timeframe: "H4",
-      note: "Full entry, invalidation and targets available to Nerd Pro members."
+      note: "Entry, invalidation and target are free for members. Log in to see them."
     },
     {
       access: "premium",
       instrument: "GBP/USD",
       direction: "Bullish",
       timeframe: "H1",
-      note: "Full entry, invalidation and targets available to Nerd Pro members."
+      note: "Entry, invalidation and target are free for members. Log in to see them."
     }
   ],
 
@@ -173,8 +173,8 @@ window.FN = {
      ================================================================= */
   signals: {
     available: true,
-    headline: "New Nerd Pro signals are live",
-    detail: "2 premium setups · EUR/USD & GBP/USD",
+    headline: "New signals are live",
+    detail: "2 live · EUR/USD & GBP/USD",
     telegram: "https://t.me/forexnerdsbynotoriety"
   }
 };

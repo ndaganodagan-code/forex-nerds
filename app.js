@@ -45,7 +45,7 @@
   (C.setups || []).forEach((s) => {
     const locked = s.access === "premium";
     const dirPill = s.direction === "Bearish" ? "pill--red" : "pill--green";
-    const accessPill = locked ? `<span class="pill pill--gold">Nerd Pro</span>` : `<span class="pill pill--green">Free</span>`;
+    const accessPill = `<span class="pill pill--green">${locked ? "Free login" : "Free"}</span>`;
     const levels = locked
       ? `<div><span>Entry zone</span><span>1.0000 – 1.0000</span></div><div><span>Invalidation</span><span>1.0000</span></div><div><span>Target</span><span>1.0000</span></div>`
       : `<div><span>Entry zone</span><span>${esc(s.entry)}</span></div><div><span>Invalidation</span><span>${esc(s.stop)}</span></div><div><span>Target</span><span>${esc(s.target)}</span></div>`;
@@ -56,7 +56,7 @@
         <div class="setup__meta"><span class="pill ${dirPill}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
         <div class="setup__levels">${levels}</div>
         <p class="setup__note">${esc(s.note)}</p>
-        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Nerd Pro setup</strong><button class="btn btn--sm btn--gold" data-access><span>Get Nerd Pro</span></button></div>` : ""}
+        ${locked ? `<div class="setup__lock"><span class="setup__lock-icon">🔒</span><strong>Free for members</strong><a class="btn btn--sm btn--gold" href="account.html?next=setups">Log in or sign up free</a></div>` : ""}
       </article>`);
   });
   const free = (C.setups || []).find((s) => s.access === "free");
@@ -587,8 +587,6 @@
     set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
   };
 
-  if (C.nerdPro) $$("[data-price]").forEach((el) => (el.textContent = `$${Number(C.nerdPro.usd)} ${C.nerdPro.per}`));
-
   /* ---------- Banner and bell ---------- */
   const announce = $("#announce"), bell = $("#bell");
   if (SIG.available) {
@@ -598,12 +596,13 @@
     bell.hidden = false;
     const heroCard = $(".float-card--bottom");
     if (heroCard) {
-      heroCard.setAttribute("data-access", "");
+      heroCard.setAttribute("data-signals", "");
       const pill = heroCard.querySelector(".pill");
       pill.textContent = "Signals live"; pill.className = "pill pill--gold";
-      $("#heroSetup").textContent = "Tap to get Nerd Pro signals";
+      $("#heroSetup").textContent = "Tap to see the signals";
     }
   }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-signals]")) $("#setups").scrollIntoView({ behavior: "smooth" }); });
   $("#announceClose").addEventListener("click", () => { announce.hidden = true; store.set("fn_announce_closed", "1"); });
 
   /* ---------- Pop-up: every [data-access] button opens it ---------- */

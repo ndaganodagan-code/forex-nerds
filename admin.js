@@ -82,7 +82,7 @@
     });
     payments.forEach((p) => list.push({ at: p.created_at, icon: "💰", text: `${person(p.uid)} paid ${money(p.amount, p.currency)}`, sub: (p.mode === "live" ? "" : "Practice · ") + bought(p) }));
     signals.forEach((s) => {
-      list.push({ at: s.posted, icon: "📈", text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "Nerd Pro signal" : "Free signal" });
+      list.push({ at: s.posted, icon: "📈", text: `You posted ${s.instrument}`, sub: s.access === "premium" ? "For all members" : "For everyone" });
       if (s.ends <= Date.now()) list.push({ at: s.ends, icon: "⏱", text: `${s.instrument} ended`, sub: "Removed from the website" });
     });
     list.sort((a, b) => new Date(b.at) - new Date(a.at));

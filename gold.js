@@ -174,10 +174,10 @@
   function paintMail(stopped) {
     const pro = isPro(), alerts = allowed();
     mailOn = alerts ? !stopped : stopped !== "all";
-    $("#mailState").textContent = !mailOn && stopped === "gold" ? `Alert emails are off. ${pro ? "Signals, news and reminders still come" : "News still comes"} by email.`
-      : !mailOn ? `Off. ${pro ? "Alerts, signals, news and reminders come" : alerts ? "Alerts and news come" : "News comes"} only to devices where notifications are on. We still email your receipts and anything about your login.`
+    $("#mailState").textContent = !mailOn && stopped === "gold" ? `Alert emails are off. ${pro ? "Signals, news and reminders still come" : "Signals and news still come"} by email.`
+      : !mailOn ? `Off. ${pro ? "Alerts, signals, news and reminders come" : alerts ? "Alerts, signals and news come" : "Signals and news come"} only to devices where notifications are on. We still email your receipts and anything about your login.`
       : pro ? "On. The alerts you chose below, new signals, news and reminders also come by email."
-      : alerts ? "On. The alerts you chose below and our news also come by email. On busy days, alerts may come only as notifications." : "On. News from us also comes by email.";
+      : alerts ? "On. The alerts you chose below, new signals and our news also come by email. On busy days, alerts and signals may come only as notifications." : "On. New signals and our news also come by email. On busy days, signals may come only as notifications.";
     $("#mailSwitch").textContent = mailOn ? "Turn off emails" : "Turn emails back on";
   }
   $("#mailSwitch").addEventListener("click", async (e) => {
