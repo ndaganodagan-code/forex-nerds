@@ -9,6 +9,8 @@ android {
         targetSdk 36
         versionCode 1          // raise by 1 for every new APK
         versionName "1.0"
+        // Only the automatic test sets this, to read the pages: gradle -Pinspect=true
+        resValue "bool", "inspect", project.findProperty("inspect") ?: "false"
     }
     // The signing key is private and not in this repo. Point FN_KEYSTORE at it, with its password in FN_KEYSTORE_PASSWORD
     signingConfigs {

@@ -1,41 +1,56 @@
 """Opens the app on a virtual Android phone, walks through it, and fails if a price or a crash shows up. Pictures go to shots/."""
-import re, subprocess, sys, time
-bad = []
+import json, re, subprocess, sys, time, urllib.request
+import websocket
+APP, bad = "online.forexnerds.app", []
 def sh(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
 def shot(n): open(f"shots/android-{n}.png", "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
-def nodes():
-    for _ in range(4):
-        sh("shell", "uiautomator", "dump", "/sdcard/u.xml"); x = sh("shell", "cat", "/sdcard/u.xml")
-        if "<node" in x: break
-        time.sleep(3)
-    return [(m[1] or m[2], [int(v) for v in re.findall(r"\d+", m[3])]) for m in re.finditer(r'<node[^>]*? text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"', x)]
-def look(n):
-    ns = nodes(); words = [t for t, _ in ns if t]; shot(n)
-    print("==", n, len(words), words[:25], flush=True)
-    for t in words:
-        if re.search(r"UGX [\d]|Get access|Get Nerd Pro|Renew|Mobile Money", t) and "account, 1%" not in t: bad.append(f"{n}: {t}")
-    return ns
-def tap(ns, want):
-    for t, (a, b, c, d) in ns:
-        if re.search(want, t) and c > a and d > b: sh("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2)); return True
-    print("no button:", want); return False
-def swipe(): sh("shell", "input", "swipe", "500", "1700", "500", "500", "250"); time.sleep(1.2)
+def start(): sh("shell", "am", "force-stop", APP); sh("shell", "am", "start", "-W", "-n", APP + "/.MainActivity"); time.sleep(4)
+def js(code):
+    """Runs code in the page the app is showing"""
+    for _ in range(8):
+        try:
+            pid = sh("shell", "pidof", APP).strip()
+            sh("forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}")
+            page = next(p for p in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5)) if p["type"] == "page")
+            ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=20, suppress_origin=True)
+            ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": code, "awaitPromise": True, "returnByValue": True, "userGesture": True}}))
+            while (r := json.loads(ws.recv())).get("id") != 1: pass
+            ws.close(); return r["result"]["result"].get("value")
+        except Exception as e: err = e; time.sleep(2)
+    print("page not reachable:", err); return None
+def until(code, secs=40):
+    end = time.time() + secs
+    while time.time() < end:
+        if js(code): return True
+        time.sleep(2)
+    return False
+def check(n):
+    text = js("location.href + '\\n' + document.body.innerText") or ""; shot(n)
+    print("==", n, text[:160].replace("\n", " | "), flush=True)
+    bad.extend(f"{n}: {l}" for l in text.split("\n") if re.search(r"UGX \d|Get access|Get Nerd Pro|Renew|Mobile Money", l) and "account, 1%" not in l)
+    if js("!!window.FNApp") is not True: bad.append(n + ": app-mode.js didn't run")
+    return text
 
-sh("shell", "am", "start", "-W", "-n", "online.forexnerds.app/.MainActivity"); time.sleep(25)
-ns = look("home")
-if not any("Trade with clarity" in t for t, _ in ns): bad.append("home page didn't show")
-for i in range(9): swipe(); look(f"scroll{i}")
-sh("shell", "am", "force-stop", "online.forexnerds.app"); sh("shell", "am", "start", "-n", "online.forexnerds.app/.MainActivity"); time.sleep(12)
-ns = look("again")
-if tap(ns, r"^Log in$"):
-    time.sleep(10); ns = look("login")
-    if tap(ns, "Continue with Google"): time.sleep(12); look("google")
-    sh("shell", "input", "keyevent", "4"); time.sleep(3); look("google-closed")
-    sh("shell", "input", "keyevent", "4"); time.sleep(5); look("back")
-else: bad.append("no login button")
-sh("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(3)
-sh("shell", "am", "force-stop", "online.forexnerds.app"); sh("shell", "am", "start", "-n", "online.forexnerds.app/.MainActivity"); time.sleep(8); look("offline")
+for _ in range(20):                                   # the virtual phone needs a moment to get online
+    if "1 received" in sh("shell", "ping", "-c1", "-W2", "8.8.8.8") or "200" in sh("shell", "curl", "-sI", "https://forexnerds.online"): break
+    time.sleep(2)
+start()
+if not until("document.body?.innerText.includes('Trade with clarity') && document.readyState === 'complete'"): bad.append("home page didn't show")
+time.sleep(4); check("home")
+js("document.querySelector('.float-card--bottom')?.click()"); time.sleep(3); shot("signals")
+for page in ["index.html?pay=1", "academy.html", "alerts.html", "account.html"]:
+    js(f"location.href = '/{page}'"); time.sleep(3); until("document.readyState === 'complete'"); time.sleep(4)
+    check(re.sub(r"\W.*", "", page) + ("-pay" if "pay" in page else ""))
+print("google button:", js("(() => { const b = document.querySelector('#googleBtn'); b.click(); return b.offsetParent !== null })()")); time.sleep(12); shot("google")
+print("in front:", re.findall(r"mCurrentFocus=.*", sh("shell", "dumpsys", "window")))
+sh("shell", "input", "keyevent", "4"); time.sleep(4); shot("google-closed"); print("message:", js("document.querySelector('#authMsg').textContent"))
+sh("shell", "input", "keyevent", "4"); time.sleep(4); print("after Back:", js("location.href"))
+js("location.href = '/index.html'"); time.sleep(8)
+js("document.querySelector('[data-link=openAccount]').click()"); time.sleep(6); shot("broker"); print("broker link opens:", re.findall(r"mCurrentFocus=.*", sh("shell", "dumpsys", "window")))
+sh("shell", "cmd", "uimode", "night", "yes"); start(); time.sleep(12); shot("dark")
+sh("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(3); start(); time.sleep(4); shot("offline")
 sh("shell", "cmd", "connectivity", "airplane-mode", "disable")
+print("back online by itself:", until("document.body?.innerText.includes('Trade with clarity')", 60)); shot("online")
 crash = sh("logcat", "-d", "-b", "crash"); print(crash[-3000:])
-if "online.forexnerds.app" in crash: bad.append("the app crashed")
+if APP in crash: bad.append("the app crashed")
 print("PROBLEMS:", bad); sys.exit(bool(bad))
