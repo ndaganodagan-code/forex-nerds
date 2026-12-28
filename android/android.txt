@@ -1,0 +1,15 @@
+== home 0 []
+== scroll0 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll1 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll2 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll3 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll4 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll5 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll6 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll7 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== scroll8 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
+== again 0 []
+no button: ^Log in$
+== offline 0 []
+
+PROBLEMS: ["home page didn't show", 'no login button']
