@@ -4,9 +4,9 @@
 == alerts https://forexnerds.online/alerts.html | Forex Nerds | Log in | Sign up | Log in to see alerts |  | Live alerts are part of Nerd Pro. Members, log in the same way you joined
 == account https://forexnerds.online/account.html | Forex Nerds | Members | Log in |  | Welcome back. Your Academy progress is saved to your login. |  | Continue with Google |  | or use you
 google button: True
-in front: ['mCurrentFocus=Window{a90a705 u0 com.google.android.gms/com.google.android.gms.auth.uiflows.minutemaid.MinuteMaidActivity}']
+in front: ['mCurrentFocus=Window{3a78694 u0 com.google.android.gms/com.google.android.gms.auth.uiflows.minutemaid.MinuteMaidActivity}']
 message: Sign-in was closed before it finished. Tap the button to try again.
 after Back: https://forexnerds.online/alerts.html
-broker link opens: ['mCurrentFocus=Window{d63f620 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}']
+broker link opens: ['mCurrentFocus=Window{db52dd0 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}']
 
 PROBLEMS: []
