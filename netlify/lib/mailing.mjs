@@ -113,7 +113,7 @@ async function goldPeople(to, alerts) {
   const all = [...people, ...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", pro: true }))];
   return [...new Map(all.map((m) => [m.uid, m])).values()].map((m) => {
     const choice = toChoice(choices.get(m.uid));
-    return { ...m, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
+    return { ...m, admin: adminIds.has(m.uid), choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
   });
 }
 /* Tells members about new alerts, once, by app notification and by email. It never throws, because the alerts are already saved and on the page. */
@@ -126,8 +126,8 @@ export async function tellGold(id, alerts) {
   } catch (e) { console.error(`Gold alert ${id} failed:`, e.message); }
 }
 async function pushGold(id, everyone) {
-  const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m.alerts]));
-  await pushOnce(id, [...wanted.keys()], (uid) => goldNotice(wanted.get(uid)));
+  const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m]));
+  await pushOnce(id, [...wanted.keys()], (uid) => goldNotice(wanted.get(uid).alerts, wanted.get(uid).admin));
 }
 async function mailGold(id, everyone) {
   try {

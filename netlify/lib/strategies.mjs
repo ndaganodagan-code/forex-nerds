@@ -34,7 +34,7 @@ export const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF"
    TREND has no target: it ends when the Supertrend turns */
 export const STRATEGY_PRICES = { GAP: ["entry", "stop", "target"], CRTENTRY: ["entry", "stop", "target"], DAY: ["entry", "stop", "target"], TREND: ["entry", "stop"], PIN: ["entry", "stop", "target"], BREAK: ["entry", "stop", "target"] };
 
-/* When a setup that waits at its entry ends */
+/* When a setup that waits at its entry ends. admin-setups.js works out the time from the same rules */
 export const ENDS = { GAP: "within 20 candles", CRTENTRY: "within 8 hours" };
 
 /* The strategy an alert belongs to. Undefined for CRT, CHOCH, BOS and sweeps */

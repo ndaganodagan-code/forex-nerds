@@ -6,7 +6,7 @@
   const A = window.FNAuth, esc = A.esc, DAY = 86400000;
   const mail = window.FNMail;
   const form = $("#sigForm"), modal = $("#sigModal"), F = form.elements;
-  let signals = [], editing = null;
+  let signals = [], editing = null, setup = null;   // setup: the strategy setup being reviewed (admin-setups.js)
 
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("is-on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("is-on"), 2600); }
   const when = (t) => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -40,18 +40,24 @@
   /* ---------- Add / edit ---------- */
   function privateNote() { $("#sgPrivate").hidden = F.access.value !== "premium"; }
   F.access.addEventListener("change", privateNote);
-  function open(s) {
+  function open(s, from = null) {
+    setup = from;
     editing = s && isLive(s) ? s : null;     // posting an ended one again makes a fresh signal
     form.reset(); $(".form-msg", form).textContent = "";
     if (s) ["access", "instrument", "timeframe", "direction", "entry", "stop", "target", "note", "details"].forEach((k) => (F[k].value = s[k] || ""));
     $('option[value="keep"]', F.days).hidden = !editing;
-    F.days.value = editing ? "keep" : "5";
-    $("#sgTitle").textContent = editing ? "Edit signal" : "New signal";
-    $("button[type=submit]", form).textContent = editing ? "Save changes" : "Post signal";
+    F.days.value = editing ? "keep" : setup ? setup.days : "5";
+    $("#sgSetup").hidden = !setup; $("#sgSetup").innerHTML = setup ? setup.html : "";
+    $("#sgTitle").textContent = editing ? "Edit signal" : setup ? "Review and send" : "New signal";
+    $("button[type=submit]", form).textContent = editing ? "Save changes" : setup ? "Send signal" : "Post signal";
     privateNote();
-    modal.hidden = false; document.body.classList.add("modal-open"); F.instrument.focus({ preventScroll: true }); $(".modal__panel", modal).scrollTop = 0;
+    modal.hidden = false; document.body.classList.add("modal-open");
+    if (!setup) F.instrument.focus({ preventScroll: true });      // a filled-in form is for reading first, without the phone's keyboard
+    $(".modal__panel", modal).scrollTop = 0;
   }
-  function close() { modal.hidden = true; document.body.classList.remove("modal-open"); editing = null; }
+  function close() { modal.hidden = true; document.body.classList.remove("modal-open"); editing = setup = null; }
+  /* Opens the form filled in from a strategy setup. Nothing is posted until the admin taps Send signal */
+  window.FNSignalForm = { review: (values, from) => { if (modal.hidden) open(values, from); } };
   $("#btnNewSig").addEventListener("click", () => open(null));
   $$("[data-close]", modal).forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
@@ -70,6 +76,8 @@
       entry: v("entry"), stop: v("stop"), target: v("target"), note: v("note"),
       details: v("access") === "premium" ? v("details") : ""
     };
+    const from = (editing || {}).setup || (setup && setup.id);
+    if (from) sig.setup = from;             // so the setup shows as sent
     const isNew = !editing;
     btn.disabled = true; msg.textContent = "";
     try { await A.saveSignal(sig); toast(isNew ? "Signal posted ✓" : "Signal updated ✓"); close(); reload(); if (isNew) mail.send(sig.id); }

@@ -44,13 +44,13 @@ export const goldEmail = (alerts) => {
   };
 };
 
-/* The same alerts as one app notification */
-export function goldNotice(alerts) {
-  const name = (a) => `${a.symbol ? pairName(a) : "Gold "}${a.tf}: ${goldName(a)}`, one = alerts.length === 1;
+/* The same alerts as one app notification. For the admin, a strategy setup opens as a signal that is ready to review */
+export function goldNotice(alerts, admin = false) {
+  const name = (a) => `${a.symbol ? pairName(a) : "Gold "}${a.tf}: ${goldName(a)}`, one = alerts.length === 1, setups = admin ? alerts.filter((a) => a.name) : [];
   return {
     title: one ? name(alerts[0]) : `${alerts.length} new alerts`,
     body: one ? goldDetail(alerts[0]) : alerts.map(name).join("\n").slice(0, 1500),
-    tag: alerts[0].id, at: alerts[0].at, url: "/alerts.html"
+    tag: alerts[0].id, at: alerts[0].at, url: setups.length ? `/admin.html?setup=${setups.length === 1 ? encodeURIComponent(setups[0].id) : ""}#signals` : "/alerts.html"
   };
 }
 
