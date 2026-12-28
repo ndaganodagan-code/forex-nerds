@@ -1,5 +1,5 @@
 name: Phone apps
-on: { push: { branches: [phone-apps] } }
+on: { push: { branches: [phone-apps], paths-ignore: ['**.md'] } }
 permissions: { contents: write }     # only to save the pictures on the branch phone-apps-results
 jobs:
   android:
@@ -28,6 +28,8 @@ jobs:
       - if: always()
         run: bash ci/save.sh android
   iphone:
+    # Mac minutes are scarce on a private repository, so this runs only when the commit message contains [iphone]
+    if: contains(github.event.head_commit.message, '[iphone]')
     runs-on: macos-26
     timeout-minutes: 40
     steps:
