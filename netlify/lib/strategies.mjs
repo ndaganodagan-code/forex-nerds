@@ -26,6 +26,9 @@ const LIST = [
 const groups = [GOLD, FOREX];
 export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.total - a.total);
 
+/* The admin is always notified about these, ticked or not, to review them on admin.html and send them as signals */
+export const REVIEW = ["XAUUSD-GAP-H4", "XAUUSD-CRTENTRY-H1"];
+
 /* The nine forex pairs. An alert without a symbol is gold */
 export const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "GBPJPY", "EURJPY"];
 

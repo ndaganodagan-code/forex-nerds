@@ -17,7 +17,7 @@ import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail, goldNotice, toNotice } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
 import { devicesFor, sendPush } from "./push.mjs";
-import { strategyOf } from "./strategies.mjs";
+import { REVIEW, strategyOf } from "./strategies.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
 const query = async (structuredQuery, what) =>
@@ -99,6 +99,7 @@ async function sentToday() {
   return { all: count(lists.flat(), "sent"), main: count(lists[1], "main") };
 }
 /* Everyone who may get alerts, with the ones they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to members. pro: Nerd Pro or the admin.
+   notices: the alerts for the notification. For the admin these include every setup in REVIEW, ticked or not. reviews: true for the admin, unless the setups aren't saved.
    mail: false if they stopped these emails. That doesn't stop notifications, which each device turns off by itself */
 async function goldPeople(to, alerts) {
   const [open, admins, people, out, outAll, chosen] = await Promise.all([
@@ -112,8 +113,9 @@ async function goldPeople(to, alerts) {
   const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || open === "all" || (open === "pro" && m.pro) || adminIds.has(m.uid);
   const all = [...people, ...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", pro: true }))];
   return [...new Map(all.map((m) => [m.uid, m])).values()].map((m) => {
-    const choice = toChoice(choices.get(m.uid));
-    return { ...m, admin: adminIds.has(m.uid), choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
+    const choice = toChoice(choices.get(m.uid)), reviews = adminIds.has(m.uid) && open !== "me";
+    const notices = alerts.filter((a) => may(m, a) && (wants(choice, a) || (reviews && REVIEW.includes(strategyOf(a)?.id))));
+    return { ...m, reviews, notices, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
   });
 }
 /* Tells members about new alerts, once, by app notification and by email. It never throws, because the alerts are already saved and on the page. */
@@ -126,8 +128,8 @@ export async function tellGold(id, alerts) {
   } catch (e) { console.error(`Gold alert ${id} failed:`, e.message); }
 }
 async function pushGold(id, everyone) {
-  const wanted = new Map(everyone.filter((m) => m.alerts.length).map((m) => [m.uid, m]));
-  await pushOnce(id, [...wanted.keys()], (uid) => goldNotice(wanted.get(uid).alerts, wanted.get(uid).admin));
+  const wanted = new Map(everyone.filter((m) => m.notices.length).map((m) => [m.uid, m]));
+  await pushOnce(id, [...wanted.keys()], (uid) => goldNotice(wanted.get(uid).notices, wanted.get(uid).reviews));
 }
 async function mailGold(id, everyone) {
   try {
