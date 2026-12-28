@@ -1,7 +1,7 @@
 /* =====================================================================
    FOREX NERDS — PAYMENT STATUS
    ---------------------------------------------------------------------
-   GET /api/pay/status             is Mobile Money switched on?
+   GET /api/pay/status             is Mobile Money switched on, and which country is the visitor in?
    GET /api/pay/status?ref=<id>    has this payment gone through?
    GET /api/pay/status?mine=1      signals this member has bought
    The answer always comes from Nylon Pay itself, never from the browser.
@@ -40,7 +40,7 @@ export default async (req) => {
   if (!ref) {
     let accounts = false;
     try { accounts = !!serviceAccount(); } catch (e) { console.error(e.message); return json(200, { ok: false }); }
-    return json(200, { ok: !!cfg && await forSale(), mode: cfg ? cfg.mode : "none", accounts });
+    return json(200, { ok: !!cfg && await forSale(), mode: cfg ? cfg.mode : "none", accounts, country: req.headers.get("x-vercel-ip-country") || "" });
   }
   if (!cfg) return json(503, { error: "not_configured" });
 
@@ -76,7 +76,7 @@ export default async (req) => {
     pro = { failed: true };
   }
   return json(200, {
-    status: "paid", mode: tx.mode, amount: Number(tx.amount),
+    status: "paid", mode: tx.mode, amount: Number(tx.amount), currency: tx.currency,
     receipt: tx.operatorTid || "", proUntil: pro.proUntil || null, unlocked: "proUntil" in pro || "signals" in pro,
     item: tx.metadata.item || "pro", name: tx.metadata.name || "", signals: pro.signals || []
   });

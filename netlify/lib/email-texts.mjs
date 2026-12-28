@@ -89,11 +89,11 @@ export const welcomeEmail = (everyone) => ({
 });
 
 export const receiptEmail = (tx, proUntil) => ({
-  subject: `${tx.mode === "live" ? "" : "Practice payment: "}Receipt for UGX ${Number(tx.amount).toLocaleString("en-US")}`,
+  subject: `${tx.mode === "live" ? "" : "Practice payment: "}Receipt for ${tx.currency} ${Number(tx.amount).toLocaleString("en-US")}`,
   title: "We've received your payment",
   short: `${tx.metadata.item === "signal" ? `Signal: ${tx.metadata.name}` : "Nerd Pro"}${proUntil ? `, active until ${day(proUntil)}` : ""}. Thank you!`,
   lines: [
-    [tx.metadata.item === "signal" ? `Signal: ${tx.metadata.name}` : "Nerd Pro", `Amount: UGX ${Number(tx.amount).toLocaleString("en-US")}`,
+    [tx.metadata.item === "signal" ? `Signal: ${tx.metadata.name}` : "Nerd Pro", `Amount: ${tx.currency} ${Number(tx.amount).toLocaleString("en-US")}`,
       proUntil && `Active until: ${day(proUntil)}`, tx.operatorTid && `Mobile Money ID: ${tx.operatorTid}`, `Payment ID: ${tx.reference}`].filter(Boolean).join("\n"),
     ...(tx.mode === "live" ? [] : ["This was a practice payment. No real money moved."])
   ],

@@ -642,10 +642,14 @@
         <h3 id="payTitle">Get Nerd Pro</h3>
         <form class="momo" id="momoForm" novalidate>
           <div class="paysum" id="paySum"></div>
-          <div id="momoNumber">
-            <label class="muted small" for="momoPhone">MTN or Airtel number to pay with</label>
+          <div id="momoPlace" hidden>
+            <label class="muted small" for="momoCountry">Country of your Mobile Money number</label>
+            <span class="field"><select id="momoCountry"></select></span>
+          </div>
+          <div id="momoNumber" hidden>
+            <label class="muted small" for="momoPhone"><span id="momoNetworks">MTN or Airtel</span> number to pay with</label>
             <span class="field" id="momoField">
-              <span class="field__prefix">+256</span>
+              <span class="field__prefix" id="momoDial">+256</span>
               <input id="momoPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456" maxlength="18" aria-describedby="momoHint" />
             </span>
           </div>

@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Runs the payment pop-up that every "Get access" button opens. Members
    buy Nerd Pro for a month. The price is shown in dollars and Mobile
-   Money charges it in shillings. Both are in content.js.
+   Money charges it in the money of the visitor's country, picked from
+   where they are. The prices are in content.js.
    Keys: see README, "Mobile Money payments".
 
    • With practice (test) keys, only the admin can pay. Everyone else is
@@ -18,7 +19,9 @@
   const SIG = (window.FN && window.FN.signals) || {}, PRO = (window.FN && window.FN.nerdPro) || {};
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TG = SIG.telegram || "https://t.me/forexnerdsbynotoriety";
-  const ugx = (n) => "UGX " + Number(n).toLocaleString("en-US");
+  const money = (n, currency) => `${currency || "UGX"} ${Number(n).toLocaleString("en-US")}`;
+  const PLACES = PRO.countries || {}, picker = $("#momoCountry");
+  const place = () => PLACES[picker.value];        // undefined for "Another country"
   const query = new URLSearchParams(location.search);
   const KEY = "fn_payment", KEEP = 24 * 3600000;   // remember an unfinished payment for a day
 
@@ -28,7 +31,7 @@
     set(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} },
     clear() { try { localStorage.removeItem(KEY); } catch {} }
   };
-  let payment = saved.get();      // { ref, at, amount }
+  let payment = saved.get();      // { ref, at, amount, currency }
   let mode = "loading";           // loading → ready, login or soon
   let freeAlerts = false;         // free members get the alerts too, so they aren't something Nerd Pro adds
   let timer = null, checking = false, sending = null;   // sending: the payment whose request is still open
@@ -65,14 +68,25 @@
   }
 
   function paintButton() {
-    const btn = $("#momoPay");
-    $("#momoNumber").hidden = mode !== "ready";
+    const btn = $("#momoPay"), at = place(), away = !at && (mode === "ready" || mode === "login");
+    $("#momoPlace").hidden = mode !== "ready" && mode !== "login";
+    $("#momoNumber").hidden = mode !== "ready" || away;
+    if (at) {
+      $("#momoDial").textContent = `+${at.dial}`;
+      $("#momoNetworks").textContent = at.networks;
+      $("#momoPhone").placeholder = at.example;
+    }
     btn.disabled = mode === "loading";
-    btn.textContent = { loading: "Loading…", ready: `Pay ${ugx(PRO.amount)}`, login: "Log in to continue", soon: "Message us to join" }[mode];
+    btn.textContent = away ? "Message us" : { loading: "Loading…", ready: at && `Pay ${money(at.amount, at.currency)}`, login: "Log in to continue", soon: "Message us to join" }[mode];
     $("#payTag").textContent = mode === "ready" && practice ? "Practice mode, no real money" : "Nerd Pro";
     $("#momoNote").textContent = mode === "soon" ? "Mobile Money payments open here soon. Send us a message and we'll tell you as soon as they do."
-      : `Mobile Money charges in shillings: $${PRO.usd} is ${ugx(PRO.amount)}. You approve with your PIN on your own phone. Never type your PIN on this website. Payments by Nylon Pay.`;
+      : away ? `We can't take payments from your country yet. If you have a Mobile Money number from ${Object.values(PLACES).map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " or $1")}, choose that country above.`
+      : !at ? "" : `Mobile Money charges in your own currency: $${PRO.usd} is ${money(at.amount, at.currency)}. You approve with your PIN on your own phone. Never type your PIN on this website. Payments by Nylon Pay.`;
   }
+
+  picker.innerHTML = Object.entries(PLACES).map(([code, p]) => `<option value="${esc(code)}">${esc(p.name)}</option>`).join("") + '<option value="">Another country</option>';
+  let chosen = false;             // they picked a country themselves, so don't change it for them
+  picker.addEventListener("change", () => { chosen = true; hint(""); paintButton(); });
 
   let practice = false;
   function start() {
@@ -84,20 +98,21 @@
   /* ---------- 2. Send the prompt ---------- */
   $("#momoForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = $("#momoPay"), phone = $("#momoPhone").value;
+    const btn = $("#momoPay"), phone = $("#momoPhone").value, at = place(), country = picker.value;
     if (btn.disabled) return;
+    if (!at && mode !== "soon") return void window.open(`${TG}?text=${encodeURIComponent("Hi Notoriety 👋\nI'd like to join Nerd Pro, but I can't pay from my country yet. My country is: ")}`, "_blank", "noopener");
     if (mode === "login") { rememberLogin(); return show("momo-login"); }
     if (mode === "soon") return void window.open(`${TG}?text=${encodeURIComponent("Hi Notoriety 👋\nI'd like to join Nerd Pro. Please tell me when Mobile Money payments open.")}`, "_blank", "noopener");
-    if (phone.replace(/\D/g, "").length < 9) return hint("Enter your full number, like 772 123 456.");
+    if (phone.replace(/\D/g, "").length < 9) return hint(`Enter your full number, like ${at.example}.`);
     hint(""); btn.disabled = true;
-    payment = { ref: uuid(), at: Date.now(), amount: PRO.amount };
+    payment = { ref: uuid(), at: Date.now(), amount: at.amount, currency: at.currency };
     saved.set(payment);                              // saved first, so a lost reply can still be checked
     const mine = payment;
     sending = mine;
     // The PIN prompt can reach the phone long before the server answers, so don't keep them on the form
     const early = setTimeout(() => { if (payment === mine) wait(); }, 3000);
     try {
-      const r = await api("/api/pay", { method: "POST", body: JSON.stringify({ phone, reference: payment.ref, item: "pro", amount: payment.amount }) });
+      const r = await api("/api/pay", { method: "POST", body: JSON.stringify({ phone, country, reference: payment.ref, item: "pro", amount: payment.amount }) });
       if (payment !== mine) return;                  // already finished while we waited
       if (r.code >= 400 && r.body.error) {           // refused: no prompt was sent
         forget();
@@ -115,7 +130,7 @@
 
   /* ---------- 3. Wait for Nylon Pay to confirm ---------- */
   function wait() {
-    $("#momoWait").innerHTML = `Enter your Mobile Money PIN on your phone to approve${payment.amount ? ` <strong>${ugx(payment.amount)}</strong>` : " the payment"}.`;
+    $("#momoWait").innerHTML = `Enter your Mobile Money PIN on your phone to approve${payment.amount ? ` <strong>${money(payment.amount, payment.currency)}</strong>` : " the payment"}.`;
     show("momo-wait"); schedule(3000);
   }
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(check, ms); }
@@ -160,7 +175,7 @@
     const msg = [
       test ? "⚠️ PRACTICE PAYMENT, no money received" : null,
       "Hi Notoriety 👋",
-      `I've paid ${ugx(r.amount)} for ${what} with Mobile Money.`,
+      `I've paid ${money(r.amount, r.currency)} for ${what} with Mobile Money.`,
       user ? `Forex Nerds login: ${user.email}` : null,
       `Payment ID: ${r.ref}`,
       r.receipt ? `Receipt: ${r.receipt}` : null,
@@ -196,6 +211,7 @@
     const { user } = await member();
     const profile = (window.FNAuth && window.FNAuth.state && window.FNAuth.state.profile) || {};
     practice = server.mode !== "live";
+    if (server.country && !chosen) picker.value = PLACES[server.country] ? server.country : "";
     mode = !server.ok || (practice && !query.has("paytest") && !profile.is_admin) ? "soon"
       : server.accounts && !user ? "login" : "ready";
     paintButton();

@@ -29,22 +29,38 @@ async function content() {
 }
 export async function forSale() {
   const pro = (await content()).nerdPro || {};
-  return pro.forSale !== false && Number(pro.amount) >= 500;
+  return pro.forSale !== false && Object.keys(pro.countries || {}).length > 0;
 }
 
-/* What is being bought: { amount, name, metadata }, or null if it isn't on sale.
+/* The country being paid from, as listed in content.js, or null */
+export async function payCountry(code) {
+  const all = (await content()).nerdPro?.countries || {};
+  return Object.hasOwn(all, code) ? all[code] : null;
+}
+
+/* 0772 123 456, 772123456, +256772123456 → 256772123456, or null if it isn't a number from there */
+export function phoneIn(country, input) {
+  let n = String(input || "").replace(/[\s()+.-]/g, "").replace(/^00/, "");
+  if (n.startsWith(country.dial) && n.length > 10) n = n.slice(country.dial.length);
+  if (!country.number.test(n)) n = n.replace(/^0/, "");
+  return country.number.test(n) ? country.dial + n : null;
+}
+
+/* What is being bought: { amount, currency, name, metadata }, or null if it isn't on sale.
+   country comes from payCountry().
    Single signals were sold until 28 Dec 2026. unlock() and boughtSignals() below
    still serve those, so nobody loses what they paid for. */
-export async function offer(item) {
+export async function offer(item, country) {
   if (item !== "pro" || !(await forSale())) return null;
   const { nerdPro } = await content();
-  return { amount: Math.round(nerdPro.amount), name: "Nerd Pro", metadata: { item, days: String(Math.round(nerdPro.days)) } };
+  return { amount: Math.round(country.amount), currency: country.currency, name: "Nerd Pro", metadata: { item, days: String(Math.round(nerdPro.days)) } };
 }
 
 /* Is this one of our signals payments, and has the money arrived? */
 export const isSignalsPayment = (tx) => !!tx && tx.type === "collection" && !!tx.metadata && tx.metadata.product === PRODUCT;
+/* Payments started before 28 Dec 2026 were all in shillings and don't name their currency */
 export const isPaid = (tx) =>
-  isSignalsPayment(tx) && tx.status === "successful" && tx.currency === "UGX" && Number(tx.amount) >= Number(tx.metadata.price);
+  isSignalsPayment(tx) && tx.status === "successful" && tx.currency === (tx.metadata.currency || "UGX") && Number(tx.amount) >= Number(tx.metadata.price);
 
 /* Gives the member what they paid for. Safe to call again for the same payment.
    Guests (while member accounts are off) have nothing to unlock. */

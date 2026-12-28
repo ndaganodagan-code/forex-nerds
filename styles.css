@@ -487,6 +487,8 @@ h3 { font-size: 1.35rem; font-weight: 600; }
 .field.is-bad { border-color: var(--red); }
 .field__prefix { padding: 0 12px 0 16px; color: var(--muted); font-weight: 700; font-size: .92rem; border-right: 1px solid var(--line); white-space: nowrap; }
 .field input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font-family: var(--mono); font-size: 1.05rem; padding: 15px 16px; letter-spacing: .04em; }
+.field select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font-family: var(--body); font-size: 1rem; padding: 15px 12px; cursor: pointer; }
+.field select option { background: var(--card-2); color: var(--text); }
 .field--plain input { font-family: var(--body); font-size: .98rem; letter-spacing: 0; }
 .field__hint { min-height: 1.2em; font-size: .82rem; color: var(--muted); }
 .field__hint.is-warn { color: var(--gold); }

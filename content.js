@@ -153,16 +153,27 @@ window.FN = {
 
   /* ---------- Nerd Pro membership ----------
      usd: the price shown everywhere, in US dollars.
-     amount: what Mobile Money charges, in UGX. It doesn't follow the
-     exchange rate by itself: set on 28 Dec 2026, when $1 was about UGX 4,320.
+     countries: where Mobile Money works, and what it charges in each country's
+     own money. The amounts don't follow the exchange rate by themselves. They
+     were set on 28 Dec 2026, when $1 was about UGX 4,320, KES 130, TZS 2,794,
+     RWF 1,475, CDF 2,263 and XAF 614. To close a country, delete its line.
+     Leave dial and number as they are: they check the phone number.
      days: how long one payment lasts. forSale: false stops all buying.
      The website and the payment server both read the prices from here. */
   nerdPro: {
     forSale: true,
     usd: 10,
-    amount: 43000,
     days: 30,
-    per: "a month"
+    per: "a month",
+    countries: {
+      UG: { name: "Uganda", currency: "UGX", amount: 43000, networks: "MTN or Airtel", example: "772 123 456", dial: "256", number: /^[37]\d{8}$/ },
+      KE: { name: "Kenya", currency: "KES", amount: 1300, networks: "M-Pesa or Airtel", example: "712 345 678", dial: "254", number: /^[17]\d{8}$/ },
+      TZ: { name: "Tanzania", currency: "TZS", amount: 28000, networks: "Vodacom, Tigo, Airtel or HaloPesa", example: "754 123 456", dial: "255", number: /^[67]\d{8}$/ },
+      RW: { name: "Rwanda", currency: "RWF", amount: 14700, networks: "MTN or Airtel", example: "788 123 456", dial: "250", number: /^7\d{8}$/ },
+      CD: { name: "DR Congo", currency: "CDF", amount: 22600, networks: "Vodacom, Airtel or Orange", example: "812 345 678", dial: "243", number: /^[89]\d{8}$/ },
+      // Numbers here keep their first 0 after +242
+      CG: { name: "Congo (Brazzaville)", currency: "XAF", amount: 6100, networks: "MTN or Airtel", example: "06 123 4567", dial: "242", number: /^0[456]\d{7}$/ }
+    }
   },
 
   /* =================================================================

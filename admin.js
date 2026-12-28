@@ -98,7 +98,8 @@
   function renderStats() {
     const week = Date.now() - 7 * DAY, now = new Date();
     const thisMonth = (d) => { const x = new Date(d); return x.getMonth() === now.getMonth() && x.getFullYear() === now.getFullYear(); };
-    const income = payments.filter((p) => p.mode === "live" && thisMonth(p.created_at)).reduce((a, p) => a + Number(p.amount || 0), 0);
+    const income = {};      // one total for each currency
+    payments.filter((p) => p.mode === "live" && thisMonth(p.created_at)).forEach((p) => { const c = p.currency || "UGX"; income[c] = (income[c] || 0) + Number(p.amount || 0); });
     const seen = members.filter((m) => m.last_seen && Date.now() - new Date(m.last_seen) < DAY).length;
     const live = signals.filter((s) => s.ends > Date.now()).length;
     const s = {
@@ -110,7 +111,7 @@
       avg: members.length ? Math.round(members.reduce((a, m) => a + m.modules_done, 0) / members.length / TOTAL * 100) : 0
     };
     $("#stats").innerHTML = [
-      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["Active in last 24 h", seen, "green"], ["Paid this month (UGX)", income.toLocaleString("en-US"), "gold"],
+      ["Members", s.total, ""], ["Nerd Pro", s.pro, "gold"], ["Active in last 24 h", seen, "green"], ["Paid this month", Object.entries(income).map(([c, n]) => money(n, c)).join("<br>") || "0", "gold"],
       ["Live signals", live, live ? "green" : "red"],
       ["Pro ending in 7 days", s.soon, s.soon ? "red" : ""], ["New this week", s.newWeek, "green"], ["Avg. Academy progress", s.avg + "%", ""]
     ].map(([l, v, c]) => `<div class="stat ${c ? "stat--" + c : ""}"><span class="stat__v">${v}</span><span class="stat__l">${l}</span></div>`).join("");

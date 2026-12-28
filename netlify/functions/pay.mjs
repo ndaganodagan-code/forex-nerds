@@ -1,15 +1,16 @@
 /* =====================================================================
    FOREX NERDS — START A PAYMENT (Nylon Pay, Mobile Money)
    ---------------------------------------------------------------------
-   POST /api/pay { reference, phone, item: "pro", amount }
-   amount is the UGX price the visitor was shown. If it's no longer the
+   POST /api/pay { reference, phone, country, item: "pro", amount }
+   country is a code from content.js, like "KE". amount is the price the
+   visitor was shown, in that country's money. If it's no longer the
    price, nothing is charged.
    Sends the Mobile Money PIN prompt to the visitor's phone.
    See README → "Mobile Money payments" for the keys it needs.
    ===================================================================== */
 import { collectPayment, nylonConfig } from "../lib/nylon.mjs";
 import { memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { PRODUCT, json, offer } from "../lib/signals.mjs";
+import { PRODUCT, json, offer, payCountry, phoneIn } from "../lib/signals.mjs";
 
 export const config = {
   path: "/api/pay",
@@ -19,14 +20,6 @@ export const config = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/* 0772 123 456, 772123456, +256772123456 → 256772123456 */
-export function ugandaNumber(input) {
-  let n = String(input || "").replace(/[\s()+-]/g, "");
-  if (/^0\d{9}$/.test(n)) n = "256" + n.slice(1);
-  else if (/^\d{9}$/.test(n)) n = "256" + n;
-  return /^256[37]\d{8}$/.test(n) ? n : null;
-}
 
 /* The same limit for hosts that ignore the rule above, such as Vercel. It is
    counted per running copy of this function, so it slows abuse down rather
@@ -52,23 +45,25 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
   if (!body || !UUID.test(body.reference || "")) return json(400, { error: "Bad request" });
-  const phoneNumber = ugandaNumber(body.phone);
-  if (!phoneNumber) return json(400, { error: "Enter a Ugandan MTN or Airtel number, like 0772 123 456.", field: "phone" });
+  const country = await payCountry(String(body.country || "UG"));    // pages opened before 28 Dec 2026 don't send it
+  if (!country) return json(400, { error: "We can't take payments from that country yet. Nothing was charged." });
+  const phoneNumber = phoneIn(country, body.phone);
+  if (!phoneNumber) return json(400, { error: `Enter a number from ${country.name}, like ${country.example}.`, field: "phone" });
 
   try {
-    const buying = await offer(body.item);
+    const buying = await offer(body.item, country);
     if (!buying) return json(409, { error: body.item === "signal" ? "Single signals aren't sold any more. Refresh the page to get Nerd Pro, which includes them all." : "Nerd Pro isn't on sale right now." });
     if (Number(body.amount) !== buying.amount) return json(409, { error: "The price has changed. Refresh the page to see the new one. Nothing was charged." });
     const accounts = !!serviceAccount();
     const uid = accounts ? await memberFromRequest(req) : null;
     if (accounts && !uid) return json(401, { error: "Log in first, so we know who to give it to.", login: true });
 
-    const metadata = { product: PRODUCT, price: String(buying.amount), ...buying.metadata };
+    const metadata = { product: PRODUCT, price: String(buying.amount), currency: buying.currency, ...buying.metadata };
     if (uid) metadata.uid = uid;
     await collectPayment({
       reference: body.reference,
       amount: buying.amount,
-      currency: "UGX",
+      currency: buying.currency,
       method: "mobileMoney",
       customer: { name: "Forex Nerds member", phoneNumber },
       description: `Forex Nerds: ${buying.name}`.slice(0, 80),
@@ -80,6 +75,8 @@ export default async (req) => {
     // No answer doesn't mean no prompt: the page keeps checking this reference
     if (e.type === "unreachable" || e.type === "unverified") return json(202, { status: "unknown" });
     if (e.type === "validation" || e.type === "provider") return json(400, { error: "That number couldn't be charged. Check it and try again.", field: "phone" });
+    // Nylon Pay hasn't opened that currency for us
+    if (e.type === "account" && country.currency !== "UGX") return json(502, { error: `Payments from ${country.name} aren't open yet. Nothing was charged. Please message us on Telegram.` });
     if (e.type === "rate_limit") return json(429, { error: "Too many payments right now. Please try again in a minute." });
     return json(502, { error: "Mobile Money isn't working right now. Nothing was charged. Please try again later." });
   }
