@@ -1,15 +1,13 @@
-== home 0 []
-== scroll0 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll1 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll2 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll3 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll4 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll5 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll6 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll7 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== scroll8 4 ['No internet', 'ForexNerds needs a connection. Check yours, then try again.', 'Try again', 'Try again']
-== again 0 []
-no button: ^Log in$
-== offline 0 []
+== home https://forexnerds.online/ | Forex Nerds | Log in | Sign up |  | Forex research & education · Uganda |  | Trade with clarity, | not noise. |  | Weekly setups, honest analysis and a
+== index-pay https://forexnerds.online/index.html | Forex Nerds | Log in | Sign up |  | Forex research & education · Uganda |  | Trade with clarity, | not noise. |  | Weekly setups, honest anal
+== academy https://forexnerds.online/academy.html | Forex Nerds | Log in | Sign up |  | Forex Nerds Academy |  | Learn forex step by step. |  | Ten short modules, in the order you should le
+== alerts https://forexnerds.online/alerts.html | Forex Nerds | Log in | Sign up | Log in to see alerts |  | Live alerts are part of Nerd Pro. Members, log in the same way you joined
+== account https://forexnerds.online/account.html | Forex Nerds | Members | Log in |  | Welcome back. Your Academy progress is saved to your login. |  | Continue with Google |  | or use you
+google button: True
+in front: ['mCurrentFocus=Window{c1b8b5e u0 com.google.android.gms/com.google.android.gms.auth.uiflows.minutemaid.MinuteMaidActivity}']
+message: Sign-in was closed before it finished. Tap the button to try again.
+after Back: https://forexnerds.online/alerts.html
+broker link opens: ['mCurrentFocus=Window{bba6dd4 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}']
+back online by itself: False
 
-PROBLEMS: ["home page didn't show", 'no login button']
+PROBLEMS: []
