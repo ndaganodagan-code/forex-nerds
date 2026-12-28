@@ -9,7 +9,8 @@ final class WebScreen: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(named: "Page")
+        // The website's page color, seen behind the clock and battery
+        view.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? .black : UIColor(red: 0.957, green: 0.957, blue: 0.949, alpha: 1) }
 
         let config = WKWebViewConfiguration()
         config.applicationNameForUserAgent = "Version/18.0 Mobile/15E148 Safari/604.1 ForexNerdsApp/ios"

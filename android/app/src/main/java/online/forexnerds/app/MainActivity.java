@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
                 + "<style>body{font:17px/1.5 sans-serif;background:#f4f4f2;color:#111;display:grid;place-content:center;min-height:90vh;padding:0 28px;text-align:center}"
                 + "a{display:block;background:#1e8e4e;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:600}"
                 + "@media(prefers-color-scheme:dark){body{background:#000;color:#eee}}</style>"
-                + "<h2>" + title + "</h2><p>" + text + "</p>" + (retry == null ? "" : "<a href='" + retry + "'>Try again</a><script>addEventListener('online',()=>{location=document.querySelector('a').href})</script>");
+                + "<h2>" + title + "</h2><p>" + text + "</p>" + (retry == null ? "" : "<a href='" + retry + "'>Try again</a><script>setInterval(()=>{const u=document.querySelector('a').href;fetch(u,{method:'HEAD',cache:'no-store'}).then(()=>{location=u}).catch(()=>{})},4000)</script>");
     }
 
     private class Pages extends WebViewClient {

@@ -24,7 +24,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: adb install android/app/build/outputs/apk/release/app-release.apk && python3 ci/android.py 2>&1 | tee shots/android.txt; test ${PIPESTATUS[0]} -eq 0
+          script: adb install android/app/build/outputs/apk/release/app-release.apk && python3 ci/android.py 2>&1 | tee shots/android.txt; grep -q "PROBLEMS. ..$" shots/android.txt
       - if: always()
         run: bash ci/save.sh android
   iphone:

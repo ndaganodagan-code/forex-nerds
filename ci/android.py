@@ -50,7 +50,7 @@ js("document.querySelector('[data-link=openAccount]').click()"); time.sleep(6); 
 sh("shell", "cmd", "uimode", "night", "yes"); start(); time.sleep(12); shot("dark")
 sh("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(3); start(); time.sleep(4); shot("offline")
 sh("shell", "cmd", "connectivity", "airplane-mode", "disable")
-print("back online by itself:", until("document.body?.innerText.includes('Trade with clarity')", 60)); shot("online")
+if not until("document.body?.innerText.includes('Trade with clarity')", 60): bad.append("didn't reopen once back online"); shot("online")
 crash = sh("logcat", "-d", "-b", "crash"); print(crash[-3000:])
 if APP in crash: bad.append("the app crashed")
 print("PROBLEMS:", bad); sys.exit(bool(bad))
