@@ -16,7 +16,7 @@
     const ends = new Date(s.ends).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     return `<article class="setup ${locked ? "setup--locked" : "setup--free"}">
       <div class="setup__top"><span class="setup__sym">${esc(s.instrument)}</span><span class="pill pill--green">${locked ? "Free login" : "Live"}</span></div>
-      <div class="setup__meta"><span class="pill ${s.direction === "Bearish" ? "pill--red" : "pill--green"}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
+      <div class="setup__meta"><span class="pill ${s.direction === "Sell" ? "pill--red" : "pill--green"}">${esc(s.direction)}</span><span class="pill">${esc(s.timeframe)}</span></div>
       <div class="setup__levels">${row("Entry zone", levels[0])}${row("Invalidation", levels[1])}${row("Target", levels[2])}</div>
       ${s.note ? `<p class="setup__note">${esc(s.note)}</p>` : ""}
       ${s.details ? `<p class="setup__note">${esc(s.details)}</p>` : ""}

@@ -22,7 +22,7 @@
       const levels = [["Entry", s.entry], ["Invalidation", s.stop], ["Target", s.target]].filter((x) => x[1]).map((x) => `${x[0]} ${x[1]}`).join(" · ");
       return `<div class="srow${on ? "" : " is-ended"}">
         <div class="srow__t"><strong>${esc(s.instrument)}</strong>
-          <span class="pill ${s.direction === "Bearish" ? "pill--red" : "pill--green"}">${esc(s.direction)}</span>
+          <span class="pill ${s.direction === "Sell" ? "pill--red" : "pill--green"}">${esc(s.direction)}</span>
           <span class="pill">${esc(s.timeframe)}</span>
           <span class="pill pill--green">${s.access === "premium" ? "Members" : "Everyone"}</span>
           <small>${esc(levels || "No levels added")}</small>

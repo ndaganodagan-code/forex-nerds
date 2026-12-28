@@ -46,14 +46,14 @@ window.FN = {
 
   /* ---------- Trade setups ----------
      access: "free" (everyone sees it) or "premium" (needs a free login)
-     direction: "Bullish" or "Bearish"
+     direction: "Buy" or "Sell"
      Set example:true to show the "Sample" badge (remove when real). */
   setups: [
     {
       access: "free",
       example: true,
       instrument: "XAU/USD",
-      direction: "Bullish",
+      direction: "Buy",
       timeframe: "H1",
       entry: "Published Monday",
       stop: "Published Monday",
@@ -63,14 +63,14 @@ window.FN = {
     {
       access: "premium",
       instrument: "EUR/USD",
-      direction: "Bearish",
+      direction: "Sell",
       timeframe: "H4",
       note: "Entry, invalidation and target are free for members. Log in to see them."
     },
     {
       access: "premium",
       instrument: "GBP/USD",
-      direction: "Bullish",
+      direction: "Buy",
       timeframe: "H1",
       note: "Entry, invalidation and target are free for members. Log in to see them."
     }

@@ -48,7 +48,7 @@
     return a.close ? `${start} Day trade: close it by ${when(a.close)}, Kampala time.` : a.kind === "TREND" ? `${start} There is no fixed target: exit when the Supertrend (10, 3) changes direction.` : start;
   }
   const values = (a) => ({
-    access: "premium", instrument: pair(a), timeframe: a.tf, direction: a.dir > 0 ? "Bullish" : "Bearish",
+    access: "premium", instrument: pair(a), timeframe: a.tf, direction: a.dir > 0 ? "Buy" : "Sell",
     entry: price(a, a.entry), stop: price(a, a.stop), target: a.kind === "TREND" ? "When the Supertrend turns" : price(a, a.target),
     note: `${[a.name, (about.get(a.strategy) || {}).rule].filter(Boolean).join(": ")}.`.slice(0, 300), details: details(a)
   });

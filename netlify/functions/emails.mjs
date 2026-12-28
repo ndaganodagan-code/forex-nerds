@@ -38,7 +38,7 @@ const PROBLEM = {
 };
 
 const samples = () => [
-  signalEmail({ instrument: "XAU/USD", direction: "Bullish", timeframe: "H1" }),
+  signalEmail({ instrument: "XAU/USD", direction: "Buy", timeframe: "H1" }),
   welcomeEmail(),
   receiptEmail({ mode: "live", amount: 43000, operatorTid: "123456789", reference: "example", metadata: { item: "pro" } }, Date.now() + 30 * 86400000),
   endingEmail(Date.now() + 3 * 86400000)

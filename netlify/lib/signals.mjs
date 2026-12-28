@@ -6,6 +6,8 @@ export const PRODUCT = "nerd-pro-signals";
 /* Signals posted on admin.html: pair, direction and end time only, never the levels.
    Anyone may read this document, so no key is needed. */
 const POSTED = "https://firestore.googleapis.com/v1/projects/forexnerds-ug/databases/(default)/documents/signals/public";
+/* Older signals were saved as Bullish or Bearish */
+const SIDES = { Bullish: "Buy", Bearish: "Sell" };
 /* One live signal by its id: { id, access, instrument, direction, timeframe }, or null */
 export async function postedSignal(id) {
   const res = await fetch(POSTED, { signal: AbortSignal.timeout(4000) });
@@ -14,7 +16,7 @@ export async function postedSignal(id) {
   for (const { mapValue } of (await res.json()).fields?.items?.arrayValue?.values || []) {
     const f = mapValue?.fields || {}, text = (k) => f[k]?.stringValue || "";
     if (text("id") === id && Number(f.ends?.integerValue ?? f.ends?.doubleValue) > Date.now()) {
-      return { id, access: text("access"), instrument: text("instrument"), direction: text("direction"), timeframe: text("timeframe") };
+      return { id, access: text("access"), instrument: text("instrument"), direction: SIDES[text("direction")] || text("direction"), timeframe: text("timeframe") };
     }
   }
   return null;

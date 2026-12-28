@@ -44,7 +44,7 @@
   const setupList = $("#setupList");
   (C.setups || []).forEach((s) => {
     const locked = s.access === "premium";
-    const dirPill = s.direction === "Bearish" ? "pill--red" : "pill--green";
+    const dirPill = s.direction === "Sell" ? "pill--red" : "pill--green";
     const accessPill = `<span class="pill pill--green">${locked ? "Free login" : "Free"}</span>`;
     const levels = locked
       ? `<div><span>Entry zone</span><span>1.0000 – 1.0000</span></div><div><span>Invalidation</span><span>1.0000</span></div><div><span>Target</span><span>1.0000</span></div>`

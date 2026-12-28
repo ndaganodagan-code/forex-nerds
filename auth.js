@@ -160,6 +160,10 @@
   const sigRef = (which) => FS.doc(db, "signals", which);
   const SECRET = ["entry", "stop", "target", "details"];
 
+  /* Signals say Buy or Sell. Those posted before 28 December 2026 were saved as Bullish or Bearish */
+  const SIDES = { Bullish: "Buy", Bearish: "Sell" };
+  const whole = (s, pro) => ({ ...s, ...(pro[s.id] || {}), direction: SIDES[s.direction] || s.direction });
+
   async function readSignals(user) {
     const snap = await FS.getDoc(sigRef("public"));
     if (!snap.exists()) return null;                // nothing has ever been posted
@@ -168,14 +172,14 @@
       const p = await FS.getDoc(sigRef("pro")).catch((e) => console.warn("Levels unavailable", e));
       pro = (p && p.exists() && p.data().items) || {};
     }
-    return (snap.data().items || []).map((s) => ({ ...s, ...(pro[s.id] || {}) }));
+    return (snap.data().items || []).map((s) => whole(s, pro));
   }
   /* change(items) gets every signal in full and returns the new list. Both records are saved together. */
   function changeSignals(change) {
     return FS.runTransaction(db, async (tx) => {
       const a = await tx.get(sigRef("public")), b = await tx.get(sigRef("pro"));
       const pro = (b.exists() && b.data().items) || {};
-      const full = ((a.exists() && a.data().items) || []).map((s) => ({ ...s, ...(pro[s.id] || {}) }));
+      const full = ((a.exists() && a.data().items) || []).map((s) => whole(s, pro));
       const next = change(full).filter((s) => s.ends > Date.now() - KEEP_DAYS * 86400000);
       const secrets = {};
       const open = next.map((s) => {
