@@ -60,7 +60,7 @@ Members reach it from the home page, the phone bar and **My profile**. The alert
 ## 🤖 Nerd Scalper robot for members (robot.html)
 - Members download the robot and run it in their own MetaTrader 5, on a **practice account only**. We never hold their passwords.
 - It is closed to members until you open it: log in as admin, open `robot.html`, and choose who can use it.
-- The code of the robot is not in this folder. To publish a new version, compile it in MetaEditor and pack it into `netlify/lib/robot-file.mjs`.
+- The code of the robot is not in this folder. To publish a new version, compile it in MetaEditor, then add the `.ex5` file on `robot.html`. Never put it in this folder, because every file here is public.
 
 ## Prices
 In `content.js`:

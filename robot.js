@@ -76,6 +76,21 @@
       catch (e) { console.warn(e); msg.textContent = "Couldn't save. Please try again."; }
       finally { select.value = state.to; select.disabled = false; }
     });
+    const input = $("#fileIn"), fileMsg = $("#fileMsg");
+    const paintFile = () => { $("#fileState").textContent = state.at ? `Added ${A.fmtDate(state.at)}. Choose a newer one to replace it.` : "Not added yet. Choose NerdScalperMembers.ex5."; };
+    paintFile();
+    $("#fileBtn").addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      if (!file) return;
+      $("#fileBtn").disabled = true; fileMsg.textContent = ""; fileMsg.classList.remove("is-ok");
+      try {
+        state.at = (await (await api("?file=1", { method: "POST", body: file })).json()).at;
+        paintFile(); $("#get").disabled = false; $("#getMsg").textContent = "";
+        fileMsg.textContent = "Saved ✓"; fileMsg.classList.add("is-ok");
+      } catch (e) { console.warn(e); fileMsg.textContent = e.message; }
+      finally { input.value = ""; $("#fileBtn").disabled = false; }
+    });
     $("#admin").hidden = false;
   }
 

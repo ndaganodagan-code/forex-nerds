@@ -68,6 +68,11 @@
           <div class="pick__admin"><label class="mfield"><span>Open this page and the download to</span>
             <select id="robotTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone with a login</option></select></label></div>
           <p class="form-msg" id="adminMsg" role="status"></p>
+          <h2>The robot file</h2>
+          <p class="small" id="fileState"></p>
+          <input type="file" id="fileIn" accept=".ex5" hidden />
+          <div class="pick__push"><button class="btn btn--ghost" id="fileBtn" type="button">Choose the file</button></div>
+          <p class="form-msg" id="fileMsg" role="status"></p>
         </section>
 
         <section class="mem-card pick">
