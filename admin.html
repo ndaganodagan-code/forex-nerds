@@ -63,6 +63,7 @@
         <div class="seg adm__tabs" id="tabs" role="tablist">
           <button class="seg__btn is-on" data-tab="activity" role="tab">Activity</button>
           <button class="seg__btn" data-tab="signals" role="tab">Signals</button>
+          <button class="seg__btn" data-tab="results" role="tab">Results</button>
           <button class="seg__btn" data-tab="members" role="tab">Members</button>
           <button class="seg__btn" data-tab="payments" role="tab">Payments</button>
           <button class="seg__btn" data-tab="emails" role="tab">Emails</button>
@@ -85,9 +86,31 @@
             <h2>Setups to review</h2>
             <p class="muted small" id="setupHint"></p>
             <div class="mtable" id="setupRows"></div>
+            <button class="btn btn--sm btn--ghost res-link" id="toResults">See which past setups won or lost</button>
             <h2>Your signals</h2>
           </div>
           <div class="mtable" id="sigList"></div>
+        </section>
+
+        <!-- Results of past setups -->
+        <section class="adm__pane" data-pane="results" hidden>
+          <p class="muted small" id="resHint">Loading results…</p>
+          <div id="resBox" class="adm__pane" hidden>
+            <div class="adm__bar">
+              <div class="seg" id="resDays"><button class="seg__btn" data-d="7">7 days</button><button class="seg__btn" data-d="30">30 days</button><button class="seg__btn is-on" data-d="92">3 months</button></div>
+            </div>
+            <div class="stats" id="resStats"></div>
+            <h2>By strategy</h2>
+            <div class="mtable" id="resBy"></div>
+            <h2>Every setup</h2>
+            <div class="adm__bar">
+              <div class="seg" id="resState"><button class="seg__btn is-on" data-s="">All</button><button class="seg__btn" data-s="won">Won</button><button class="seg__btn" data-s="lost">Lost</button><button class="seg__btn" data-s="open">Not ended</button><button class="seg__btn" data-s="missed">No trade</button></div>
+              <label class="mfield res-pick"><select id="resStrategy" aria-label="Strategy"></select></label>
+            </div>
+            <div class="mtable" id="resRows"></div>
+            <button class="btn btn--sm btn--ghost res-link" id="resMore" hidden>Show more</button>
+            <p class="muted small">Won and lost are worked out from MetaTrader's prices, as if you had taken every setup exactly as it came, risking 1% each time. The spread is included, overnight fees aren't. If one minute's price touched both the stop and the target, it counts as lost.</p>
+          </div>
         </section>
 
         <!-- Payments -->
@@ -207,6 +230,7 @@
   <script src="admin-mail.js"></script>
   <script src="admin-signals.js"></script>
   <script src="admin-setups.js"></script>
+  <script src="admin-results.js"></script>
   <script src="notify.js"></script>
   <script src="pwa.js"></script>
 </body>

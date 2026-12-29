@@ -89,3 +89,13 @@
 .setups-box h2:last-child { margin-top: 14px; }
 .sig-setup { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(var(--ink),.03); font-size: .88rem; display: flex; flex-direction: column; gap: 6px; }
 .sig-setup a { text-decoration: underline; font-weight: 600; }
+
+/* how past setups ended */
+.res-link { align-self: flex-start; }
+.res-pick { min-width: 180px; }
+.srow:has(.srow__r) { flex-wrap: nowrap; align-items: flex-start; }
+.srow:has(.srow__r) .srow__t { min-width: 0; }
+.srow__r { flex: none; max-width: 40%; text-align: right; }
+.srow__r small { margin-top: 3px; }
+.srow__r strong { font-family: var(--head); font-size: 1.1rem; }
+.is-up { color: var(--green); } .is-down { color: var(--red); }

@@ -8,11 +8,14 @@
    A DAY or SCALP setup also has "close", when to close the trade that day.
    It calls every 5 minutes even without alerts, so the page can tell
    members whether the watcher is running.
+   POST /api/gold-alerts?results=1, also only by the sender: { results: [...] }, how setups went. The answer is the list of
+   setups that haven't ended, for it to look at next (netlify/lib/results.mjs).
    GET /api/gold-alerts, by the website:
      not logged in   { everyone } true if free members get alerts too
      logged in       the same, and if true also the alerts: { items, seen, quiet }. Nerd Pro members read them
                      from the database, which refuses free members, so this is how those see them
      ?setups=1       the admin only: { items }, the setups members can't see, for "Setups to review" (admin-setups.js)
+     ?history=1      the admin only: { items }, every setup of the last three months and how it ended (admin-results.js)
 
    New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
    to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
@@ -26,6 +29,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { GOLD_TFS, goldTo, person, strategiesTo, tellGold } from "../lib/mailing.mjs";
+import { history, track } from "../lib/results.mjs";
 import { json } from "../lib/signals.mjs";
 import { SAME_DAY, STRATEGY_PRICES, adminOnly, strategyOf } from "../lib/strategies.mjs";
 
@@ -33,7 +37,7 @@ export const config = { path: "/api/gold-alerts", method: ["GET", "POST"] };
 
 /* A fingerprint of the sender's key. The key itself is only in MetaTrader and can't be worked out from this. */
 const KEY_SHA256 = "ebfea528bfe93ff513cdc16fc42625c611be04f6d631e65b81cd9ac03736ecf0";
-const KEEP = 400, MAX_SENT = 100, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
+const KEEP = 400, MAX_SENT = 100, MAX_RESULTS = 300, KEEP_MS = 7 * 86400000, NEWEST_MS = 5 * 60000, OLDEST_MS = 5 * 86400000;
 const TELL_MS = 15 * 60000;   // older ones are catch-up after a break, so nobody is told
 const TIMEFRAMES = ["M1", "M5", "M15", "H1", "H4"];
 const PRICES = { CHOCH: ["level"], BOS: ["level"], SWEEP: ["level", "sweep"], CRT: ["low", "high", "sweep"], ...STRATEGY_PRICES };
@@ -99,9 +103,10 @@ async function afterwards(work) {
 
 const itemsOf = (doc) => (doc.body?.fields?.items?.arrayValue?.values || []).map((i) => Object.fromEntries(Object.keys(i.mapValue.fields).map((k) => [k, field(i, k)])));
 
-async function forAdmin(req) {
+async function forAdmin(req, past) {
   const uid = await memberFromRequest(req);
   if (!uid || !(await person(uid))?.admin) return json(403, { error: "Admins only" });
+  if (past) return json(200, { items: await history() });
   const doc = await firestore(serviceAccount(), `/${ADMIN}`);
   if (!doc.ok && doc.status !== 404) throw new Error(`Reading setups: ${doc.message || doc.status}`);
   return json(200, { items: itemsOf(doc) });
@@ -110,7 +115,8 @@ async function forAdmin(req) {
 async function forWebsite(req) {
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
-    if (new URL(req.url).searchParams.has("setups")) return await forAdmin(req);
+    const asked = new URL(req.url).searchParams;
+    if (asked.has("setups") || asked.has("history")) return await forAdmin(req, asked.has("history"));
     const everyone = (await goldTo()) === "all";
     if (!everyone || !(await memberFromRequest(req))) return json(200, { everyone });
     const [doc, strategies] = await Promise.all([firestore(serviceAccount(), "/signals/gold"), strategiesTo()]);
@@ -123,12 +129,25 @@ async function forWebsite(req) {
   }
 }
 
+/* How the setups went. Kept apart from the alerts, so a problem here never stops those */
+async function results(body) {
+  if (!Array.isArray(body?.results) || body.results.length > MAX_RESULTS) return json(400, { error: "Bad request" });
+  try {
+    if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
+    return new Response((await track(body.results)).join("\n"), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  } catch (e) {
+    console.error("Setup results failed:", e.message);
+    return json(502, { error: "Not saved. Try again." });
+  }
+}
+
 export default async (req) => {
   if (req.method === "GET") return forWebsite(req);
   if (req.method !== "POST") return json(405, { error: "Use GET or POST" });
   if (!allowed(req)) return json(401, { error: "Wrong key" });
   let body;
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
+  if (new URL(req.url).searchParams.has("results")) return results(body);
   if (!Array.isArray(body?.alerts) || body.alerts.length > MAX_SENT) return json(400, { error: "Bad request" });
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
