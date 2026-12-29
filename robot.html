@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nerd Scalper robot — Forex Nerds by Notoriety</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/app-icon-apple.png" />
+  <meta name="apple-mobile-web-app-title" content="ForexNerds" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="members.css" />
+  <link rel="stylesheet" href="gold.css" />
+  <link rel="stylesheet" href="look.css" />
+</head>
+<body class="mem-body">
+
+  <header class="nav" id="top">
+    <div class="wrap nav__inner">
+      <a href="index.html" class="brand" aria-label="Forex Nerds home">
+        <img src="assets/logo.jpg" alt="Notoriety logo" />
+        <span class="brand__text">Forex Nerds<small>Members</small></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html#markets">Markets</a>
+        <a href="index.html#setups">Setups</a>
+        <a href="academy.html">Academy</a>
+        <a href="index.html#membership">Membership</a>
+      </nav>
+      <div class="nav__right">
+        <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mem">
+    <div class="wrap mem__wrap">
+
+      <!-- Loading -->
+      <div class="mem-loading" id="vLoading"><span class="spin"></span><p class="muted small" id="slow" hidden>Still loading. A slow connection can take a little longer.</p></div>
+
+      <!-- Not logged in, not open to them, or no connection -->
+      <section class="mem-card mem-card--narrow mem-center" id="vGate" hidden>
+        <h1 id="gateTitle"></h1>
+        <p class="muted" id="gateText"></p>
+        <a class="btn btn--gold btn--block" id="gateBtn"></a>
+      </section>
+
+      <section class="dash" id="vRobot" hidden>
+        <div class="dash__top">
+          <div>
+            <p class="eyebrow">Practice accounts only</p>
+            <h1>Nerd Scalper robot</h1>
+            <p class="muted">It trades gold by itself in your own MetaTrader 5, with practice money. You never give us your trading password.</p>
+          </div>
+        </div>
+
+        <!-- Only the admin sees this -->
+        <section class="mem-card pick" id="admin" hidden>
+          <h2>Who can use the robot</h2>
+          <p class="muted small">Only you see this box.</p>
+          <div class="pick__admin"><label class="mfield"><span>Open this page and the download to</span>
+            <select id="robotTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone with a login</option></select></label></div>
+          <p class="form-msg" id="adminMsg" role="status"></p>
+        </section>
+
+        <section class="mem-card pick">
+          <h2>Before you start</h2>
+          <ul class="robot__list">
+            <li><strong>You need a Windows computer.</strong> The MetaTrader phone app can't run robots. You can still watch the trades on your phone.</li>
+            <li><strong>The computer must stay on and online</strong> while the robot looks for trades, from <span id="hours">10 to 11 AM New York time</span>, and until its trade has closed. That is <span id="flat">4 PM New York time</span> at the latest.</li>
+            <li><strong>It only works on a practice (demo) account.</strong> On a real account it sends nothing.</li>
+            <li><strong>Don't expect a profit.</strong> On past prices from 2023 to 2026 it was about break-even after costs. It won about 4 trades in 10 and once lost 9 in a row. It isn't proven on live prices.</li>
+            <li><strong>Many days have no trade.</strong> Expect about 2 a week.</li>
+          </ul>
+          <div class="pick__push"><button class="btn btn--primary" id="get" type="button">Download the robot</button></div>
+          <p class="form-msg" id="getMsg" role="status"></p>
+        </section>
+
+        <section class="mem-card pick">
+          <h2>Set it up</h2>
+          <ol class="robot__list">
+            <li>Install <strong>MetaTrader 5</strong> on the computer, from your broker's website.</li>
+            <li>Open a practice account: <strong>File → Open an Account</strong>, find your broker and choose <strong>demo</strong>. Choose a <strong>hedging</strong> account if it asks, with about 10,000 dollars. With a very small balance the robot skips its trades.</li>
+            <li>Press <strong>Download the robot</strong> above.</li>
+            <li>In MetaTrader, press <strong>File → Open Data Folder</strong>. Open <strong>MQL5</strong>, then <strong>Experts</strong>, and copy the downloaded file there.</li>
+            <li>In the <strong>Navigator</strong> list on the left, right-click <strong>Expert Advisors</strong> and press <strong>Refresh</strong>. <strong>NerdScalperMembers</strong> appears.</li>
+            <li>Open a gold chart. Gold is called <strong>XAUUSD</strong> or <strong>GOLD</strong>, depending on the broker.</li>
+            <li>Drag <strong>NerdScalperMembers</strong> onto the chart. Under <strong>Common</strong>, tick <strong>Allow Algo Trading</strong>, then press <strong>OK</strong>.</li>
+            <li>Press <strong>Algo Trading</strong> at the top of MetaTrader, so that it turns green.</li>
+          </ol>
+        </section>
+
+        <section class="mem-card pick">
+          <h2>Check that it works</h2>
+          <ul class="robot__list">
+            <li>The top left of the chart says <strong>ON</strong>. If it says OFF or WAITING, the words next to it tell you what to fix.</li>
+            <li>The <strong>New York time</strong> on the chart is right. It is <strong id="ny"></strong> there now. If the chart shows another time, set your computer's clock and time zone to automatic.</li>
+          </ul>
+          <h2>Change or stop it</h2>
+          <ul class="robot__list">
+            <li>It risks 0.5% of the practice account on each trade. To change that, click the chart, press <strong>F7</strong>, and change <strong>Risk on each trade</strong>. The most it accepts is 2%.</li>
+            <li>To stop it, right-click the chart, then <strong>Expert List → Remove</strong>. The robot no longer looks after a trade that is still open, so close that trade yourself.</li>
+          </ul>
+        </section>
+
+        <p class="muted small">For learning, not financial advice. Past results don't promise future ones. Never put money into trading that you can't afford to lose.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="robot.js"></script>
+  <script src="notify.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

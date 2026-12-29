@@ -233,6 +233,12 @@
     $("#admin").hidden = false;
   }
 
+  /* The link to robot.html, only for those who can download the robot */
+  async function linkRobot() {
+    const res = await fetch("/api/robot", { headers: { authorization: `Bearer ${await A.getToken()}` } });
+    if (res.ok) $("#robotLink").hidden = !(await res.json()).can;
+  }
+
   /* ---------- Sound: on unless turned off, and remembered. Browsers allow it only after a tap, so the first tap on the page starts it ---------- */
   const QUIET = "fn_sound_off";
   let loud = true; try { loud = localStorage.getItem(QUIET) !== "1"; } catch {}
@@ -281,6 +287,7 @@
     if (s.error) return gate("error");
     if (!s.user) return gate("login");
     profile = s.profile;
+    linkRobot().catch((e) => console.warn("Robot link unavailable", e));
     if (!isPro()) {
       step = "settings";
       await ask().catch((e) => console.warn("Notification settings unavailable", e));

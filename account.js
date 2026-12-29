@@ -135,7 +135,7 @@
     try { next = sessionStorage.getItem("fn_pay_next"); sessionStorage.removeItem("fn_pay_next"); } catch {}
     if (next) return void location.replace("index.html?pay=1");
     // They came from a signal email, the alerts page or the chart analysis: take them back there
-    const back = { setups: "index.html#setups", alerts: "alerts.html", gold: "alerts.html", analyse: "index.html?analyse=1" }[new URLSearchParams(location.search).get("next")];
+    const back = { setups: "index.html#setups", alerts: "alerts.html", gold: "alerts.html", robot: "robot.html", analyse: "index.html?analyse=1" }[new URLSearchParams(location.search).get("next")];
     if (back) return void location.replace(back);
     paintDashboard();
     show("vDash");
