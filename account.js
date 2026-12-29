@@ -140,6 +140,7 @@
     paintDashboard();
     show("vDash");
     syncProgress();
+    window.FNNotify?.check();
   }
 
   let freeAlerts = false;      // free members get the alerts too, so they aren't something Nerd Pro adds

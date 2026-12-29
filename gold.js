@@ -233,9 +233,17 @@
     $("#admin").hidden = false;
   }
 
-  /* ---------- Sound: browsers allow it only after a tap ---------- */
+  /* ---------- Sound: on unless turned off, and remembered. Browsers allow it only after a tap, so the first tap on the page starts it ---------- */
+  const QUIET = "fn_sound_off";
+  let loud = true; try { loud = localStorage.getItem(QUIET) !== "1"; } catch {}
+  function wake() {
+    if (!loud) return;
+    sound ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (sound.state !== "running") sound.resume().catch(() => {});      // phones pause it in the background
+  }
+  for (const type of ["click", "keydown"]) document.addEventListener(type, wake, true);
   function beep() {
-    if (!sound) return;
+    if (!loud || sound?.state !== "running") return;      // a paused one would play every missed beep at once later
     [0, 0.18].forEach((wait, i) => {
       const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + wait;
       o.frequency.value = i ? 1175 : 880;
@@ -243,12 +251,18 @@
       o.connect(g).connect(sound.destination); o.start(t); o.stop(t + 0.36);
     });
   }
-  $("#goldSound").addEventListener("click", (e) => {
-    if (sound) { sound.close(); sound = null; }
-    else { sound = new (window.AudioContext || window.webkitAudioContext)(); beep(); }
-    e.currentTarget.textContent = sound ? "Turn sound off" : "Turn sound on";
-    e.currentTarget.setAttribute("aria-pressed", !!sound);
+  function paintSound() {
+    $("#goldSound").textContent = loud ? "Turn sound off" : "Turn sound on";
+    $("#goldSound").setAttribute("aria-pressed", loud);
+  }
+  $("#goldSound").addEventListener("click", async () => {
+    loud = !loud; paintSound();
+    try { loud ? localStorage.removeItem(QUIET) : localStorage.setItem(QUIET, "1"); } catch {}
+    if (!loud) return;
+    wake();
+    try { await sound.resume(); beep(); } catch (e) { console.warn(e); }
   });
+  paintSound();
 
   /* ---------- Start ---------- */
   let profile = null;

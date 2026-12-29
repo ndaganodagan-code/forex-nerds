@@ -144,10 +144,18 @@
   }
   const sendConfirm = () => sendLink({ action: "confirm", next: new URLSearchParams(location.search).get("next") }, () => AU.sendEmailVerification(auth.currentUser, confirmBack()));
 
-  /* After logging out, this device gets no more alert notifications */
+  /* After logging out, this device gets no more notifications. The server forgets it, but the phone keeps its side, because
+     iPhones don't always give a new one. Logging in again puts them back (notify.js) */
   async function stopPush() {
-    try { await (await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription())?.unsubscribe(); }
-    catch (e) { console.warn("Notifications not turned off", e); }
+    try {
+      const device = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+      if (!device) return;
+      const forgotten = await fetch("/api/push", {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+        body: JSON.stringify({ action: "off", endpoint: device.endpoint }), signal: AbortSignal.timeout(4000)
+      }).then((res) => res.ok, () => false);
+      if (!forgotten) await device.unsubscribe();
+    } catch (e) { console.warn("Notifications not turned off", e); }
   }
 
   async function load() {
@@ -270,7 +278,7 @@
     },
     async signOut() {
       try { sessionStorage.removeItem("fn_seen"); } catch {}
-      await Promise.race([stopPush(), new Promise((r) => setTimeout(r, 2000))]);
+      await Promise.race([stopPush(), new Promise((r) => setTimeout(r, 6000))]);
       if (auth) await AU.signOut(auth);
       location.href = "index.html";
     },

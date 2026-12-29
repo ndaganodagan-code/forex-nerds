@@ -62,7 +62,7 @@
             <p class="gold__state" id="goldState" role="status"></p>
           </div>
           <div class="dash__actions">
-            <button class="btn btn--sm btn--ghost" id="goldSound" type="button" aria-pressed="false">Turn sound on</button>
+            <button class="btn btn--sm btn--ghost" id="goldSound" type="button" aria-pressed="true">Turn sound off</button>
             <a class="btn btn--sm btn--ghost" href="index.html?chart=XAUUSD&amp;tf=H1">Open gold chart</a>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <button class="btn btn--ghost" id="goldTest" type="button">Send me a test email</button>
           </div>
           <p class="form-msg" id="adminMsg" role="status"></p>
-          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they turn those on. They can turn emails off.</p>
+          <p class="muted small">Members choose their own below. They get them by email, and as notifications on each device where they allow them. Both stay on until they turn them off.</p>
           <p class="muted small"><strong>Everyone</strong> means every member with a login, free ones too. Free members see the strategies only if both choices are on Everyone.</p>
           <p class="muted small">Notifications have no limit, but emails do. Alert emails pause when all our emails reach about 350 in 24 hours. Only the first 100 a day come from info@forexnerds.online, and the rest from your Gmail. Nerd Pro members' H4 and H1 emails go first, so on busy days free members may get only the notification.</p>
         </section>
@@ -164,6 +164,7 @@
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="gold.js"></script>
+  <script src="notify.js"></script>
   <script src="push.js"></script>
   <script src="pwa.js"></script>
 </body>
