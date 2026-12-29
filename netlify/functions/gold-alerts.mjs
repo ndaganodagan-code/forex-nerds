@@ -18,6 +18,7 @@
    GAP, CRTENTRY, DAY, SCALP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
    members, they are only sent to the admin and not saved, because every Nerd Pro member can read signals/gold.
+   Those for the admin alone (ADMIN_ONLY there) are never saved.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
    directly (firestore.rules). alerts.html shows it live.
    ===================================================================== */
@@ -25,7 +26,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, memberFromRequest, serviceAccount } from "../lib/members.mjs";
 import { GOLD_TFS, goldTo, strategiesTo, tellGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
-import { SAME_DAY, STRATEGY_PRICES, strategyOf } from "../lib/strategies.mjs";
+import { SAME_DAY, STRATEGY_PRICES, adminOnly, strategyOf } from "../lib/strategies.mjs";
 
 export const config = { path: "/api/gold-alerts", method: ["GET", "POST"] };
 
@@ -122,7 +123,7 @@ export default async (req) => {
     const recent = new Set(pairs.filter(([, sent]) => now - began(sent, now) < TELL_MS).map(([a]) => a.id));
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
-    const hidden = good.some(strategyOf) && (await strategiesTo()) === "me" ? good.filter(strategyOf) : [];
+    const hidden = good.some(strategyOf) ? good.filter((await strategiesTo()) === "me" ? strategyOf : adminOnly) : [];
     const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
     const news = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
     if (news.length) await afterwards(tellGold(`gold-${news.map((a) => a.id).join("_")}`, news));

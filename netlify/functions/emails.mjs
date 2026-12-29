@@ -27,7 +27,7 @@ import { MAX_PER_MAILING, SITE, mailConfig, sendMail } from "../lib/mail.mjs";
 import { GOLD_KINDS, GOLD_TFS, INSTRUMENTS, GOLD_TO, STRATEGIES_TO, audience, claim, countLink, goldChoice, goldTo, isOn, mailings, person, pushOnce, record, release, sendOnce, setGoldChoice, setGoldTo, setOn, setStopped, setStrategiesTo, signalAudience, strategiesTo } from "../lib/mailing.mjs";
 import { announcementEmail, confirmEmail, endingEmail, goldEmail, passwordEmail, receiptEmail, signalEmail, toNotice, welcomeEmail } from "../lib/email-texts.mjs";
 import { json, postedSignal } from "../lib/signals.mjs";
-import { STRATEGIES } from "../lib/strategies.mjs";
+import { ADMIN_ONLY, STRATEGIES } from "../lib/strategies.mjs";
 import { startTrial } from "../lib/trial.mjs";
 
 export const config = { path: "/api/emails", method: "POST" };
@@ -92,10 +92,10 @@ async function choose(uid, me, body) {
     const instruments = Array.isArray(body.instruments) ? body.instruments : INSTRUMENTS;
     Object.assign(lists, { instruments: INSTRUMENTS.filter((i) => instruments.includes(i)), kinds: GOLD_KINDS.filter((k) => body.kinds.includes(k)), tfs: GOLD_TFS.filter((t) => body.tfs.includes(t)) });
   }
-  if (strategies.length && Array.isArray(body.strategies)) lists.strategies = strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id);
+  if (strategies.length && !me.admin && Array.isArray(body.strategies)) lists.strategies = strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id);
   if (Object.keys(lists).length) await setGoldChoice(uid, lists);
-  const choice = await goldChoice(uid);
-  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, open: strategiesFor !== "me", everyone });
+  const choice = await goldChoice(uid, me.admin);
+  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, ...(me.admin && { all: true, extra: ADMIN_ONLY.map((s) => s.name) }), open: strategiesFor !== "me", everyone });
 }
 
 /* The confirmation and password emails. The answer never says whether an address has a membership. */

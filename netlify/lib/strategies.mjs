@@ -7,7 +7,7 @@
    Corrected 27 December 2026: the first test knew in advance which waiting orders would fill, and skipped trades that reversed.
    Source: website-six.py, one trade at a time in each market. The website ranks each group from the highest total to the lowest by itself.
    Removed 27 December 2026: Nerd Fast Gap (FX-GAP-H1, H1 fair value gap), which lost more than the whole account in the test.
-   MetaTrader still sends its setups, and gold-alerts.mjs refuses them because it isn't on this list.
+   Since 29 December 2026 the admin is notified about it again (ADMIN_ONLY). Members never see it.
    Added 27 December 2026: Nerd CRT, at the admin's request. Same engine (run_causal in causal.py), files in gold-alerts/crt-strategy.
    Added 27 December 2026: Nerd Day, at the admin's request. Tested on every price change with $0.10 slippage, files in day-trading-test.
    Added 28 December 2026: Nerd Scalper, at the admin's request. Tested like Nerd Day, files in scalping-test and scalping-robot.
@@ -107,8 +107,9 @@ LIST.forEach((s) => { s.about = ABOUT[s.id]; });
 const groups = [GOLD, FOREX];
 export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.total - a.total);
 
-/* The admin is always notified about these, ticked or not, to review them on admin.html and send them as signals */
-export const REVIEW = ["XAUUSD-GAP-H4", "XAUUSD-CRTENTRY-H1"];
+/* The admin gets a notification for every strategy, new ones too, with nothing to tick: asked by the admin on 29 December 2026.
+   These are for the admin alone. They are never listed or saved, because Nerd Pro members can read the saved alerts */
+export const ADMIN_ONLY = [{ id: "FX-GAP-H1", name: "Nerd Fast Gap", live: true, adminOnly: true }];
 
 /* The nine forex pairs. An alert without a symbol is gold */
 export const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "GBPJPY", "EURJPY"];
@@ -124,4 +125,5 @@ export const ENDS = { GAP: "within 20 candles", CRTENTRY: "within 8 hours", SCAL
 
 /* The strategy an alert belongs to. Undefined for CRT, CHOCH, BOS and sweeps */
 export const strategyOf = (a) => (Object.hasOwn(STRATEGY_PRICES, a.kind) && (a.symbol === undefined || PAIRS.includes(a.symbol))
-  ? STRATEGIES.find((s) => s.live && s.id === `${a.symbol ? "FX" : "XAUUSD"}-${a.kind}-${a.tf}`) : undefined);
+  ? [...STRATEGIES, ...ADMIN_ONLY].find((s) => s.live && s.id === `${a.symbol ? "FX" : "XAUUSD"}-${a.kind}-${a.tf}`) : undefined);
+export const adminOnly = (a) => strategyOf(a)?.adminOnly === true;

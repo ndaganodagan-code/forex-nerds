@@ -1,7 +1,7 @@
 /* Forex Nerds — the words of every automatic email.
    optOut: true adds the "Stop these emails" link. Welcome emails and receipts are
    about something the member just did, so they don't have one. */
-import { ENDS } from "./strategies.mjs";
+import { ENDS, adminOnly } from "./strategies.mjs";
 import { SITE } from "./mail.mjs";
 
 const day = (t) => new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Kampala" });
@@ -44,9 +44,9 @@ export const goldEmail = (alerts) => {
   };
 };
 
-/* The same alerts as one app notification. For the admin, a strategy setup opens as a signal that is ready to review */
+/* The same alerts as one app notification. For the admin, a strategy setup opens as a signal that is ready to review, unless it is one that isn't saved */
 export function goldNotice(alerts, admin = false) {
-  const name = (a) => `${a.symbol ? pairName(a) : "Gold "}${a.tf}: ${goldName(a)}`, one = alerts.length === 1, setups = admin ? alerts.filter((a) => a.name) : [];
+  const name = (a) => `${a.symbol ? pairName(a) : "Gold "}${a.tf}: ${goldName(a)}`, one = alerts.length === 1, setups = admin ? alerts.filter((a) => a.name && !adminOnly(a)) : [];
   return {
     title: setups.length ? `To review: ${setups.length === 1 ? name(setups[0]) : `${setups.length} setups`}` : one ? name(alerts[0]) : `${alerts.length} new alerts`,
     body: (setups.length ? "Tap to open it in Admin → Signals, then send it to members or skip it.\n" : "") + (one ? goldDetail(alerts[0]) : alerts.map(name).join("\n").slice(0, 1500)),

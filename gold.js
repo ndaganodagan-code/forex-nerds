@@ -163,8 +163,12 @@
     $("#tfD1").hidden = !c.list.length;      // only the strategies use daily candles
     $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
     boxes().forEach((b) => { if (!only || only.includes(b.name)) b.checked = c[b.name].includes(b.value); });
+    /* The admin always has every strategy, so there is nothing to tick or save */
+    $("#pickAll").hidden = !c.all; $("#pickExtra").textContent = c.extra?.length ? ` You also get notifications for ${c.extra.join(", ")}, which members never see.` : ""; if (c.all) $("#pickHow").hidden = true;
+    $("#fStrats .pick__save").hidden = !!c.all;
+    if (c.all) boxes().forEach((b) => { if (b.name === "strategies") b.disabled = true; });
     const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet");
-    $("#stratCount").textContent = count(chosen.size, c.list.length);
+    $("#stratCount").textContent = c.all ? "All of them are on for you" : count(chosen.size, c.list.length);
     $("#patternCount").textContent = count(c.instruments.length && c.tfs.length ? c.kinds.length : 0, $$('[name="kinds"]').length);
     if (data) paintList(new Set());
   }

@@ -10,14 +10,14 @@
      email_optout/{uid}    members who turned emails off on the Alerts page, or pressed "Stop these emails". They still get notifications
      gold_optout/{uid}     the same, for gold alerts only
      gold_choice/{uid}     instruments, kinds and tfs: the alerts a member chose. Without one: every kind, on H4 and H1
-                           strategies: the named strategies they ticked. None unless they did
+                           strategies: the named strategies they ticked. None unless they did. The admin has them all, whatever is saved
    Only the server can read or write these. */
 import { createHash } from "node:crypto";
 import { firestore, serviceAccount } from "./members.mjs";
 import { goldEmail, goldNotice, toNotice } from "./email-texts.mjs";
 import { mailConfig, sendMail } from "./mail.mjs";
 import { devicesFor, sendPush } from "./push.mjs";
-import { REVIEW, strategyOf } from "./strategies.mjs";
+import { STRATEGIES, adminOnly, strategyOf } from "./strategies.mjs";
 
 const check = (res, what) => { if (!res.ok) throw new Error(`${what}: ${res.message || res.status}`); return res; };
 const query = async (structuredQuery, what) =>
@@ -87,10 +87,11 @@ const toChoice = (fields) => Object.fromEntries(Object.entries(DEFAULTS).map(([n
 /* A strategy has its own instrument and timeframe, so only its own tick counts */
 const wants = (choice, a) => (strategyOf(a) ? choice.strategies.includes(strategyOf(a).id) : choice.instruments.includes("XAUUSD") && choice.kinds.includes(a.kind) && choice.tfs.includes(a.tf));
 const read = async (path) => { const res = await firestore(serviceAccount(), path); return res.status === 404 ? null : check(res, "Reading the member's email choice").body.fields || {}; };
+const EVERY = STRATEGIES.filter((s) => s.live).map((s) => s.id);      // what the admin always has
 /* stopped: "all" if they stopped every email, "gold" if only these */
-export async function goldChoice(uid) {
+export async function goldChoice(uid, admin = false) {
   const [choice, all, gold] = await Promise.all([read(`/gold_choice/${uid}`), read(`/email_optout/${uid}`), read(`/gold_optout/${uid}`)]);
-  return { ...toChoice(choice), stopped: all ? "all" : gold ? "gold" : "" };
+  return { ...toChoice(choice), ...(admin && { strategies: EVERY }), stopped: all ? "all" : gold ? "gold" : "" };
 }
 /* Saves only the lists it is given, and leaves the others as they were */
 export async function setGoldChoice(uid, lists) {
@@ -110,7 +111,7 @@ async function sentToday() {
   return { all: count(lists.flat(), "sent"), main: count(lists[1], "main") };
 }
 /* Everyone who may get alerts, with the ones they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to members. pro: Nerd Pro or the admin.
-   notices: the alerts for the notification. For the admin these include every setup in REVIEW, ticked or not. reviews: true for the admin, unless the setups aren't saved.
+   notices: the alerts for the notification. For the admin these include every strategy, ticked or not, and the ones in ADMIN_ONLY, which are not emailed. reviews: true for the admin, unless the setups aren't saved.
    mail: false if they stopped these emails. That doesn't stop notifications, which each device turns off by itself */
 async function goldPeople(to, alerts) {
   const [open, admins, people, out, outAll, chosen] = await Promise.all([
@@ -121,11 +122,11 @@ async function goldPeople(to, alerts) {
     query({ from: [{ collectionId: "gold_choice" }] }, "Reading gold choices")
   ]);
   const choices = new Map(chosen.map((d) => [idOf(d), d.fields]));
-  const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || open === "all" || (open === "pro" && m.pro) || adminIds.has(m.uid);
+  const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || (!adminOnly(a) && (open === "all" || (open === "pro" && m.pro))) || adminIds.has(m.uid);
   const all = [...people, ...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", pro: true }))];
   return [...new Map(all.map((m) => [m.uid, m])).values()].map((m) => {
-    const choice = toChoice(choices.get(m.uid)), reviews = adminIds.has(m.uid) && open !== "me";
-    const notices = alerts.filter((a) => may(m, a) && (wants(choice, a) || (reviews && REVIEW.includes(strategyOf(a)?.id))));
+    const admin = adminIds.has(m.uid), choice = { ...toChoice(choices.get(m.uid)), ...(admin && { strategies: EVERY }) }, reviews = admin && open !== "me";
+    const notices = alerts.filter((a) => may(m, a) && (wants(choice, a) || (admin && strategyOf(a))));
     return { ...m, reviews, notices, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
   });
 }
