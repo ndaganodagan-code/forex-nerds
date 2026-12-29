@@ -233,7 +233,7 @@
     $("#admin").hidden = false;
   }
 
-  /* The link to robot.html, only for those who can download the robot */
+  /* The link to robot.html, only for those who can download a robot */
   async function linkRobot() {
     const res = await fetch("/api/robot", { headers: { authorization: `Bearer ${await A.getToken()}` } });
     if (res.ok) $("#robotLink").hidden = !(await res.json()).can;

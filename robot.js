@@ -1,4 +1,4 @@
-/* ForexNerds — Nerd Scalper for members (robot.html). The server decides who may download it: /api/robot */
+/* ForexNerds — the robots for members (robot.html): Nerd Scalper and Nerd Duo. The server decides who may download each one: /api/robot */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -20,11 +20,11 @@
   /* ---------- What the visitor sees ---------- */
   function show(id) { ["vLoading", "vGate", "vRobot"].forEach((v) => ($("#" + v).hidden = v !== id)); }
   const GATES = {
-    login: ["Log in to see the robot", "Nerd Scalper is for ForexNerds members. Log in the same way you joined.", "Log in or sign up", "account.html?next=robot"],
-    soon: ["Coming soon", "Nerd Scalper isn't open to members yet.", "Go to my profile", "account.html"],
-    pro: ["Nerd Scalper is for Nerd Pro", "Nerd Pro members can run it on their own practice account.", "Get Nerd Pro", "index.html?pay=1"],
+    login: ["Log in to see the robots", "The trading robots are for ForexNerds members. Log in the same way you joined.", "Log in or sign up", "account.html?next=robot"],
+    soon: ["Coming soon", "The trading robots aren't open to members yet.", "Go to my profile", "account.html"],
+    pro: ["The robots are for Nerd Pro", "Nerd Pro members can run them on their own practice account.", "Get Nerd Pro", "index.html?pay=1"],
     error: ["Couldn't load this page", "Check your internet, then try again.", "Try again", "robot.html"],
-    off: ["Member accounts are coming soon", "The robot will open here for members.", "Back to the site", "index.html"]
+    off: ["Member accounts are coming soon", "The robots will open here for members.", "Back to the site", "index.html"]
   };
   function gate(why) {
     const [title, text, label, href] = GATES[why];
@@ -51,47 +51,49 @@
     $("#ny").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: NY });
   }
 
-  $("#get").addEventListener("click", async (e) => {
-    const btn = e.currentTarget, msg = $("#getMsg");
-    btn.disabled = true; msg.textContent = ""; msg.classList.remove("is-ok");
-    try {
-      const url = URL.createObjectURL(await (await api("?file=1")).blob());
-      const a = Object.assign(document.createElement("a"), { href: url, download: "NerdScalperMembers.ex5" });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      msg.textContent = "Downloaded ✓ Now follow the steps below."; msg.classList.add("is-ok");
-    } catch (err) { console.warn(err); msg.textContent = err.message; }
-    finally { btn.disabled = false; }
-  });
+  /* ---------- One card for each robot ---------- */
+  const say = (el, text, good) => { el.textContent = text; el.classList.toggle("is-ok", !!good); };
+  function startRobot(card, state, admin) {
+    const { robot, file, name } = card.dataset, path = `?robot=${robot}`, get = $("[data-get]", card), getMsg = $("[data-get-msg]", card);
+    const paint = () => { get.disabled = !state.at; say(getMsg, state.at ? "" : "The robot file isn't ready yet."); };
+    paint();
+    get.addEventListener("click", async () => {
+      get.disabled = true; say(getMsg, "");
+      try {
+        const url = URL.createObjectURL(await (await api(`${path}&file=1`)).blob());
+        const a = Object.assign(document.createElement("a"), { href: url, download: `${file}.ex5` });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        say(getMsg, "Downloaded ✓ Now follow the steps below.", true);
+      } catch (e) { console.warn(e); say(getMsg, e.message); }
+      finally { get.disabled = false; }
+    });
+    card.hidden = false;
+    if (!admin) return;
 
-  const SURE = { pro: "Let all Nerd Pro members download the robot? It trades on practice accounts only.", all: "Let every member with a login download the robot, free ones too? It trades on practice accounts only." };
-  function startAdmin(state) {
-    const select = $("#robotTo"), msg = $("#adminMsg");
-    select.value = state.to;
+    const select = $("[data-to]", card), msg = $("[data-admin-msg]", card), input = $("[data-in]", card), choose = $("[data-choose]", card);
+    const SURE = { pro: `Let all Nerd Pro members download ${name}? It trades on practice accounts only.`, all: `Let every member with a login download ${name}, free ones too? It trades on practice accounts only.` };
+    const paintFile = () => { $("[data-file-state]", card).textContent = state.at ? `File added ${A.fmtDate(state.at)}. Choose a newer one to replace it.` : `No file yet. Choose ${file}.ex5.`; };
+    select.value = state.to; paintFile();
     select.addEventListener("change", async () => {
       const to = select.value;
       if (SURE[to] && !confirm(SURE[to])) { select.value = state.to; return; }
-      select.disabled = true; msg.textContent = ""; msg.classList.remove("is-ok");
-      try { state.to = (await (await api("", { method: "POST", body: JSON.stringify({ to }) })).json()).to; msg.textContent = "Saved ✓"; msg.classList.add("is-ok"); }
-      catch (e) { console.warn(e); msg.textContent = "Couldn't save. Please try again."; }
+      select.disabled = true; say(msg, "");
+      try { state.to = (await (await api(path, { method: "POST", body: JSON.stringify({ to }) })).json()).to; say(msg, "Saved ✓", true); }
+      catch (e) { console.warn(e); say(msg, "Couldn't save. Please try again."); }
       finally { select.value = state.to; select.disabled = false; }
     });
-    const input = $("#fileIn"), fileMsg = $("#fileMsg");
-    const paintFile = () => { $("#fileState").textContent = state.at ? `Added ${A.fmtDate(state.at)}. Choose a newer one to replace it.` : "Not added yet. Choose NerdScalperMembers.ex5."; };
-    paintFile();
-    $("#fileBtn").addEventListener("click", () => input.click());
+    choose.addEventListener("click", () => input.click());
     input.addEventListener("change", async () => {
-      const file = input.files[0];
-      if (!file) return;
-      $("#fileBtn").disabled = true; fileMsg.textContent = ""; fileMsg.classList.remove("is-ok");
-      try {
-        state.at = (await (await api("?file=1", { method: "POST", body: file })).json()).at;
-        paintFile(); $("#get").disabled = false; $("#getMsg").textContent = "";
-        fileMsg.textContent = "Saved ✓"; fileMsg.classList.add("is-ok");
-      } catch (e) { console.warn(e); fileMsg.textContent = e.message; }
-      finally { input.value = ""; $("#fileBtn").disabled = false; }
+      const picked = input.files[0];
+      if (!picked) return;
+      if (!picked.name.startsWith(file)) { input.value = ""; return say(msg, `That is ${picked.name}. Choose ${file}.ex5.`); }      // not the other robot's file
+      choose.disabled = true; say(msg, "");
+      try { state.at = (await (await api(`${path}&file=1`, { method: "POST", body: picked })).json()).at; paint(); paintFile(); say(msg, "Saved ✓", true); }
+      catch (e) { console.warn(e); say(msg, e.message); }
+      finally { input.value = ""; choose.disabled = false; }
     });
-    $("#admin").hidden = false;
+    $("[data-admin]", card).hidden = false;
   }
 
   /* ---------- Start ---------- */
@@ -101,9 +103,11 @@
     if (s.error) return gate("error");
     if (!s.user) return gate("login");
     const state = await (await api()).json();
-    if (!state.can) return gate(state.to === "me" ? "soon" : "pro");
-    if (state.admin) startAdmin(state);
-    if (!state.ready) { $("#get").disabled = true; $("#getMsg").textContent = "The robot file isn't ready yet."; }
+    if (!state.can) return gate(Object.values(state.robots).every((r) => r.to === "me") ? "soon" : "pro");
+    const open = [...document.querySelectorAll("[data-robot]")].filter((card) => state.robots[card.dataset.robot]?.can);
+    open.forEach((card) => startRobot(card, state.robots[card.dataset.robot], state.admin));
+    $("[data-names]").textContent = open.map((card) => card.dataset.file).join(" or ");
+    document.querySelectorAll("[data-only]").forEach((el) => { el.hidden = !open.some((card) => card.dataset.robot === el.dataset.only); });
     paintTimes(); setInterval(paintTimes, 15000);
     show("vRobot");
   }).catch((e) => { console.warn("Robot page unavailable", e); gate("error"); });

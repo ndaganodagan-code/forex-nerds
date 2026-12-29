@@ -57,10 +57,10 @@ The words are in `netlify/lib/email-texts.mjs`. The daily check is under `schedu
 
 Members reach it from the home page, the phone bar and **My profile**. The alerts are in the database under `signals/gold`: the latest 400, for up to 7 days.
 
-## 🤖 Nerd Scalper robot for members (robot.html)
-- Members download the robot and run it in their own MetaTrader 5, on a **practice account only**. We never hold their passwords.
-- It is closed to members until you open it: log in as admin, open `robot.html`, and choose who can use it.
-- The code of the robot is not in this folder. To publish a new version, compile it in MetaEditor, then add the `.ex5` file on `robot.html`. Never put it in this folder, because every file here is public.
+## 🤖 Trading robots for members (robot.html)
+- There are two: **Nerd Scalper** and **Nerd Duo** (Nerd Gap and Nerd Trend together). Members download them and run them in their own MetaTrader 5, on a **practice account only**. We never hold their passwords.
+- Each one is closed to members until you open it: log in as admin, open `robot.html`, and choose who can see and download it.
+- The code of the robots is not in this folder. To publish a new version, compile it in MetaEditor, then add the `.ex5` file on `robot.html`. Never put it in this folder, because every file here is public.
 
 ## Prices
 In `content.js`:

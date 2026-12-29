@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nerd Scalper robot — Forex Nerds by Notoriety</title>
+  <title>Trading robots — Forex Nerds by Notoriety</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f2" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
@@ -56,48 +56,78 @@
         <div class="dash__top">
           <div>
             <p class="eyebrow">Practice accounts only</p>
-            <h1>Nerd Scalper robot</h1>
-            <p class="muted">It trades gold by itself in your own MetaTrader 5, with practice money. You never give us your trading password.</p>
+            <h1>Trading robots</h1>
+            <p class="muted">They trade gold by themselves in your own MetaTrader 5, with practice money. You never give us your trading password.</p>
           </div>
         </div>
-
-        <!-- Only the admin sees this -->
-        <section class="mem-card pick" id="admin" hidden>
-          <h2>Who can use the robot</h2>
-          <p class="muted small">Only you see this box.</p>
-          <div class="pick__admin"><label class="mfield"><span>Open this page and the download to</span>
-            <select id="robotTo"><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone with a login</option></select></label></div>
-          <p class="form-msg" id="adminMsg" role="status"></p>
-          <h2>The robot file</h2>
-          <p class="small" id="fileState"></p>
-          <input type="file" id="fileIn" accept=".ex5" hidden />
-          <div class="pick__push"><button class="btn btn--ghost" id="fileBtn" type="button">Choose the file</button></div>
-          <p class="form-msg" id="fileMsg" role="status"></p>
-        </section>
 
         <section class="mem-card pick">
           <h2>Before you start</h2>
           <ul class="robot__list">
             <li><strong>You need a Windows computer.</strong> The MetaTrader phone app can't run robots. You can still watch the trades on your phone.</li>
-            <li><strong>The computer must stay on and online</strong> while the robot looks for trades, from <span id="hours">10 to 11 AM New York time</span>, and until its trade has closed. That is <span id="flat">4 PM New York time</span> at the latest.</li>
-            <li><strong>It only works on a practice (demo) account.</strong> On a real account it sends nothing.</li>
-            <li><strong>Don't expect a profit.</strong> On past prices from 2023 to 2026 it was about break-even after costs. It won about 4 trades in 10 and once lost 9 in a row. It isn't proven on live prices.</li>
-            <li><strong>Many days have no trade.</strong> Expect about 2 a week.</li>
+            <li><strong>The computer must stay on and online</strong> while a robot works. Each robot below says when.</li>
+            <li><strong>They only work on a practice (demo) account.</strong> On a real account they send nothing.</li>
+            <li><strong>Don't expect a profit.</strong> Neither robot is proven on live prices.</li>
           </ul>
-          <div class="pick__push"><button class="btn btn--primary" id="get" type="button">Download the robot</button></div>
-          <p class="form-msg" id="getMsg" role="status"></p>
+        </section>
+
+        <section class="mem-card pick" data-robot="scalper" data-file="NerdScalperMembers" data-name="Nerd Scalper" hidden>
+          <h2>Nerd Scalper</h2>
+          <p>Quick gold trades on the 5-minute chart.</p>
+          <ul class="robot__list">
+            <li><strong>When it works:</strong> it looks for trades from <span id="hours">10 to 11 AM New York time</span>, and closes them by <span id="flat">4 PM New York time</span>. Keep the computer on until its trade has closed.</li>
+            <li><strong>How often:</strong> about 2 trades a week. Many days have none.</li>
+            <li><strong>Past prices, 2023 to 2026:</strong> about break-even after costs. It won about 4 trades in 10 and once lost 9 in a row.</li>
+            <li><strong>Risk:</strong> 0.5% of the practice account on each trade, and 2% at most if you change it.</li>
+          </ul>
+          <div class="pick__push"><button class="btn btn--primary" data-get type="button">Download Nerd Scalper</button></div>
+          <p class="form-msg" data-get-msg role="status"></p>
+          <!-- Only the admin sees this -->
+          <div class="robot__admin" data-admin hidden>
+            <p class="muted small">Only you see this part.</p>
+            <div class="pick__admin"><label class="mfield"><span>Who can see and download Nerd Scalper</span>
+              <select data-to><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone with a login</option></select></label>
+              <button class="btn btn--ghost" data-choose type="button">Choose the file</button></div>
+            <input type="file" data-in accept=".ex5" hidden />
+            <p class="small" data-file-state></p>
+            <p class="form-msg" data-admin-msg role="status"></p>
+          </div>
+        </section>
+
+        <section class="mem-card pick" data-robot="duo" data-file="NerdDuoMembers" data-name="Nerd Duo" hidden>
+          <h2>Nerd Duo</h2>
+          <p>Two strategies on the 4-hour gold chart in one robot: <strong>Nerd Gap</strong> waits for price to come back to a gap, and <strong>Nerd Trend</strong> follows big moves.</p>
+          <ul class="robot__list">
+            <li><strong>When it works:</strong> day and night while the gold market is open. Keep the computer on all week, or it misses trades.</li>
+            <li><strong>How often:</strong> about 90 trades a year. A trade can last from a few hours to more than two weeks.</li>
+            <li><strong>Past prices, 2024 to 2026:</strong> Nerd Trend made money, all of it from buys while gold was rising. Nerd Gap lost a little. Together they once lost 12 trades in a row.</li>
+            <li><strong>Risk:</strong> 1% of the practice account on each trade, and 5% at most if you change it. Both strategies can be in a trade at the same time.</li>
+            <li><strong>Your results can differ from ours,</strong> because brokers start their 4-hour candles at different times.</li>
+          </ul>
+          <div class="pick__push"><button class="btn btn--primary" data-get type="button">Download Nerd Duo</button></div>
+          <p class="form-msg" data-get-msg role="status"></p>
+          <!-- Only the admin sees this -->
+          <div class="robot__admin" data-admin hidden>
+            <p class="muted small">Only you see this part.</p>
+            <div class="pick__admin"><label class="mfield"><span>Who can see and download Nerd Duo</span>
+              <select data-to><option value="me">Only me</option><option value="pro">Nerd Pro members</option><option value="all">Everyone with a login</option></select></label>
+              <button class="btn btn--ghost" data-choose type="button">Choose the file</button></div>
+            <input type="file" data-in accept=".ex5" hidden />
+            <p class="small" data-file-state></p>
+            <p class="form-msg" data-admin-msg role="status"></p>
+          </div>
         </section>
 
         <section class="mem-card pick">
           <h2>Set it up</h2>
           <ol class="robot__list">
             <li>Install <strong>MetaTrader 5</strong> on the computer, from your broker's website.</li>
-            <li>Open a practice account: <strong>File → Open an Account</strong>, find your broker and choose <strong>demo</strong>. Choose a <strong>hedging</strong> account if it asks, with about 10,000 dollars. With a very small balance the robot skips its trades.</li>
-            <li>Press <strong>Download the robot</strong> above.</li>
+            <li>Open a practice account: <strong>File → Open an Account</strong>, find your broker and choose <strong>demo</strong>. Choose a <strong>hedging</strong> account if it asks, with about 10,000 dollars. With a small balance a robot skips its trades.</li>
+            <li>Download the robot you want, above.</li>
             <li>In MetaTrader, press <strong>File → Open Data Folder</strong>. Open <strong>MQL5</strong>, then <strong>Experts</strong>, and copy the downloaded file there.</li>
-            <li>In the <strong>Navigator</strong> list on the left, right-click <strong>Expert Advisors</strong> and press <strong>Refresh</strong>. <strong>NerdScalperMembers</strong> appears.</li>
-            <li>Open a gold chart. Gold is called <strong>XAUUSD</strong> or <strong>GOLD</strong>, depending on the broker.</li>
-            <li>Drag <strong>NerdScalperMembers</strong> onto the chart. Under <strong>Common</strong>, tick <strong>Allow Algo Trading</strong>, then press <strong>OK</strong>.</li>
+            <li>In the <strong>Navigator</strong> list on the left, right-click <strong>Expert Advisors</strong> and press <strong>Refresh</strong>. <strong><span data-names>NerdScalperMembers</span></strong> appears.</li>
+            <li>Open a new gold chart. Each robot needs its own. Gold is called <strong>XAUUSD</strong> or <strong>GOLD</strong>, depending on the broker.</li>
+            <li>Drag the robot from that list onto the chart. Under <strong>Common</strong>, tick <strong>Allow Algo Trading</strong>, then press <strong>OK</strong>.</li>
             <li>Press <strong>Algo Trading</strong> at the top of MetaTrader, so that it turns green.</li>
           </ol>
         </section>
@@ -106,12 +136,12 @@
           <h2>Check that it works</h2>
           <ul class="robot__list">
             <li>The top left of the chart says <strong>ON</strong>. If it says OFF or WAITING, the words next to it tell you what to fix.</li>
-            <li>The <strong>New York time</strong> on the chart is right. It is <strong id="ny"></strong> there now. If the chart shows another time, set your computer's clock and time zone to automatic.</li>
+            <li data-only="scalper">The <strong>New York time</strong> on Nerd Scalper's chart is right. It is <strong id="ny"></strong> there now. If the chart shows another time, set your computer's clock and time zone to automatic.</li>
           </ul>
           <h2>Change or stop it</h2>
           <ul class="robot__list">
-            <li>It risks 0.5% of the practice account on each trade. To change that, click the chart, press <strong>F7</strong>, and change <strong>Risk on each trade</strong>. The most it accepts is 2%.</li>
-            <li>To stop it, right-click the chart, then <strong>Expert List → Remove</strong>. The robot no longer looks after a trade that is still open, so close that trade yourself.</li>
+            <li>To change the risk, click the robot's chart, press <strong>F7</strong>, and change <strong>Risk on each trade</strong>.</li>
+            <li>To stop it, right-click the chart, then <strong>Expert List → Remove</strong>. The robot no longer looks after its open trades and waiting orders, so close and delete those yourself.</li>
           </ul>
         </section>
 

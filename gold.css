@@ -27,6 +27,7 @@
 .robot__list { list-style: disc; display: grid; gap: 10px; margin: 12px 0 20px; padding-left: 22px; line-height: 1.55; }
 ol.robot__list { list-style: decimal; }
 .robot__list:last-child { margin-bottom: 0; }
+.robot__admin { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 /* About this strategy, under each one in the list */
 .pick .about { margin: 8px 0 0 26px; }
 .pick .about summary { display: inline-flex; gap: 8px; padding: 9px 16px; border: 1px solid var(--line-2); border-radius: 999px; font-size: .88rem; font-weight: 600; }
