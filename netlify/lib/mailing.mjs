@@ -111,7 +111,7 @@ async function sentToday() {
   return { all: count(lists.flat(), "sent"), main: count(lists[1], "main") };
 }
 /* Everyone who may get alerts, with the ones they chose. Strategies go to the admin only until members may choose them. The admin gets them too when they go to members. pro: Nerd Pro or the admin.
-   notices: the alerts for the notification. For the admin these include every strategy, ticked or not, and the ones in ADMIN_ONLY, which are not emailed. reviews: true for the admin, unless the setups aren't saved.
+   notices: the alerts for the notification. For the admin these include every strategy, ticked or not, and the ones in ADMIN_ONLY, which are not emailed. reviews: true for the admin.
    mail: false if they stopped these emails. That doesn't stop notifications, which each device turns off by itself */
 async function goldPeople(to, alerts) {
   const [open, admins, people, out, outAll, chosen] = await Promise.all([
@@ -125,9 +125,9 @@ async function goldPeople(to, alerts) {
   const adminIds = new Set(admins.map(idOf)), may = (m, a) => !strategyOf(a) || (!adminOnly(a) && (open === "all" || (open === "pro" && m.pro))) || adminIds.has(m.uid);
   const all = [...people, ...admins.map((d) => ({ uid: idOf(d), email: d.fields.email?.stringValue || "", name: d.fields.full_name?.stringValue || "", pro: true }))];
   return [...new Map(all.map((m) => [m.uid, m])).values()].map((m) => {
-    const admin = adminIds.has(m.uid), choice = { ...toChoice(choices.get(m.uid)), ...(admin && { strategies: EVERY }) }, reviews = admin && open !== "me";
+    const admin = adminIds.has(m.uid), choice = { ...toChoice(choices.get(m.uid)), ...(admin && { strategies: EVERY }) };
     const notices = alerts.filter((a) => may(m, a) && (wants(choice, a) || (admin && strategyOf(a))));
-    return { ...m, reviews, notices, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
+    return { ...m, reviews: admin, notices, choice, mail: !!m.email && !out.has(m.uid) && !outAll.has(m.uid), alerts: alerts.filter((a) => may(m, a) && wants(choice, a)) };
   });
 }
 /* Tells members about new alerts, once, by app notification and by email. It never throws, because the alerts are already saved and on the page. */

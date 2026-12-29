@@ -95,7 +95,7 @@ async function choose(uid, me, body) {
   if (strategies.length && !me.admin && Array.isArray(body.strategies)) lists.strategies = strategies.filter((s) => s.live && body.strategies.includes(s.id)).map((s) => s.id);
   if (Object.keys(lists).length) await setGoldChoice(uid, lists);
   const choice = await goldChoice(uid, me.admin);
-  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, ...(me.admin && { all: true, extra: ADMIN_ONLY.map((s) => s.name) }), open: strategiesFor !== "me", everyone });
+  return json(200, { ...choice, strategies: choice.strategies.filter((id) => strategies.some((s) => s.id === id)), list: strategies, ...(me.admin && { all: true, extra: ADMIN_ONLY }), open: strategiesFor !== "me", everyone });
 }
 
 /* The confirmation and password emails. The answer never says whether an address has a membership. */

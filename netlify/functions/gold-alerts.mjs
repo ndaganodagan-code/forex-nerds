@@ -12,19 +12,20 @@
      not logged in   { everyone } true if free members get alerts too
      logged in       the same, and if true also the alerts: { items, seen, quiet }. Nerd Pro members read them
                      from the database, which refuses free members, so this is how those see them
+     ?setups=1       the admin only: { items }, the setups members can't see, for "Setups to review" (admin-setups.js)
 
    New H4, H1 and M15 alerts are also sent by app notification and email (alerts.html → Your alert settings),
    to each member the kinds and timeframes they chose on the Alerts page (M15 only if they ticked it).
    GAP, CRTENTRY, DAY, SCALP, TREND, PIN and BREAK are the named strategies (netlify/lib/strategies.mjs), on gold and nine forex pairs
    (those carry a symbol). Until the admin opens those to
-   members, they are only sent to the admin and not saved, because every Nerd Pro member can read signals/gold.
-   Those for the admin alone (ADMIN_ONLY there) are never saved.
+   members, they are only sent to the admin and kept out of signals/gold, because every Nerd Pro member can read signals/gold.
+   Those, and the ones for the admin alone (ADMIN_ONLY there), are saved in admin_setups/gold, which only the server can read.
    Saved in signals/gold, which only Nerd Pro members and the admin can read
    directly (firestore.rules). alerts.html shows it live.
    ===================================================================== */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { firestore, memberFromRequest, serviceAccount } from "../lib/members.mjs";
-import { GOLD_TFS, goldTo, strategiesTo, tellGold } from "../lib/mailing.mjs";
+import { GOLD_TFS, goldTo, person, strategiesTo, tellGold } from "../lib/mailing.mjs";
 import { json } from "../lib/signals.mjs";
 import { SAME_DAY, STRATEGY_PRICES, adminOnly, strategyOf } from "../lib/strategies.mjs";
 
@@ -62,10 +63,11 @@ const pack = (v) => (typeof v === "string" ? { stringValue: v } : Number.isInteg
 const packItem = (o) => ({ mapValue: { fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, pack(v)])) } });
 const field = (item, k) => { const v = item.mapValue?.fields?.[k] || {}; return v.stringValue ?? Number(v.integerValue ?? v.doubleValue); };
 
-async function save(alerts, quiet, now) {
+const MEMBERS = "signals/gold", ADMIN = "admin_setups/gold";
+async function save(path, alerts, quiet, now) {
   const sa = serviceAccount();
   for (let attempt = 0; attempt < 4; attempt++) {
-    const doc = await firestore(sa, "/signals/gold");
+    const doc = await firestore(sa, `/${path}`);
     if (!doc.ok && doc.status !== 404) throw new Error(`Reading alerts: ${doc.message || doc.status}`);
     const old = doc.body.fields?.items?.arrayValue?.values || [], known = new Set(old.map((i) => field(i, "id")));
     const fresh = alerts.filter((a) => !known.has(a.id) && known.add(a.id));
@@ -76,7 +78,7 @@ async function save(alerts, quiet, now) {
       method: "POST",
       body: JSON.stringify({ writes: [{
         update: {
-          name: `projects/${sa.project_id}/databases/(default)/documents/signals/gold`,
+          name: `projects/${sa.project_id}/databases/(default)/documents/${path}`,
           fields: { items: { arrayValue: { values: items } }, seen: pack(now), quiet: pack(quiet) }
         },
         currentDocument: doc.ok ? { updateTime: doc.body.updateTime } : { exists: false }
@@ -95,14 +97,25 @@ async function afterwards(work) {
   if (vercel?.waitUntil) vercel.waitUntil(work); else await work;
 }
 
+const itemsOf = (doc) => (doc.body?.fields?.items?.arrayValue?.values || []).map((i) => Object.fromEntries(Object.keys(i.mapValue.fields).map((k) => [k, field(i, k)])));
+
+async function forAdmin(req) {
+  const uid = await memberFromRequest(req);
+  if (!uid || !(await person(uid))?.admin) return json(403, { error: "Admins only" });
+  const doc = await firestore(serviceAccount(), `/${ADMIN}`);
+  if (!doc.ok && doc.status !== 404) throw new Error(`Reading setups: ${doc.message || doc.status}`);
+  return json(200, { items: itemsOf(doc) });
+}
+
 async function forWebsite(req) {
   try {
     if (!serviceAccount()) return json(503, { error: "FIREBASE_SERVICE_ACCOUNT isn't set." });
+    if (new URL(req.url).searchParams.has("setups")) return await forAdmin(req);
     const everyone = (await goldTo()) === "all";
     if (!everyone || !(await memberFromRequest(req))) return json(200, { everyone });
     const [doc, strategies] = await Promise.all([firestore(serviceAccount(), "/signals/gold"), strategiesTo()]);
     if (!doc.ok && doc.status !== 404) throw new Error(`Reading alerts: ${doc.message || doc.status}`);
-    const f = doc.body?.fields || {}, items = (f.items?.arrayValue?.values || []).map((i) => Object.fromEntries(Object.keys(i.mapValue.fields).map((k) => [k, field(i, k)])));
+    const f = doc.body?.fields || {}, items = itemsOf(doc);
     return json(200, { everyone, items: strategies === "all" ? items : items.filter((a) => !a.strategy), seen: Number(f.seen?.integerValue || 0), quiet: Number(f.quiet?.integerValue || 0) });
   } catch (e) {
     console.error("Showing alerts failed:", e.message);
@@ -124,10 +137,13 @@ export default async (req) => {
     if (good.length < body.alerts.length) console.warn("Gold alerts refused:", body.alerts.length - good.length);
     const quiet = Number.isFinite(body.quiet) ? Math.min(Math.max(0, Math.round(body.quiet)), 1e7) : 0;
     const hidden = good.some(strategyOf) ? good.filter((await strategiesTo()) === "me" ? strategyOf : adminOnly) : [];
-    const fresh = [...(await save(good.filter((a) => !hidden.includes(a)), quiet, now)), ...hidden];
+    const open = await save(MEMBERS, good.filter((a) => !hidden.includes(a)), quiet, now);
+    // If only the admin's list fails, they are still notified
+    const own = hidden.length ? await save(ADMIN, hidden, quiet, now).catch((e) => { console.error("Admin setups:", e.message); return hidden; }) : [];
+    const fresh = [...open, ...own];
     const news = fresh.filter((a) => (strategyOf(a) || GOLD_TFS.includes(a.tf)) && recent.has(a.id));
     if (news.length) await afterwards(tellGold(`gold-${news.map((a) => a.id).join("_")}`, news));
-    return json(200, { saved: fresh.length - hidden.length });
+    return json(200, { saved: open.length });
   } catch (e) {
     console.error("Gold alerts failed:", e.message);
     return json(502, { error: "Not saved. Try again." });

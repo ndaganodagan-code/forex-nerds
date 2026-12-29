@@ -164,7 +164,7 @@
     $("#pickOnly").hidden = c.open; $("#pickHow").hidden = !c.open;
     boxes().forEach((b) => { if (!only || only.includes(b.name)) b.checked = c[b.name].includes(b.value); });
     /* The admin always has every strategy, so there is nothing to tick or save */
-    $("#pickAll").hidden = !c.all; $("#pickExtra").textContent = c.extra?.length ? ` You also get notifications for ${c.extra.join(", ")}, which members never see.` : ""; if (c.all) $("#pickHow").hidden = true;
+    $("#pickAll").hidden = !c.all; $("#pickExtra").textContent = c.extra?.length ? ` You also get notifications for ${c.extra.map((s) => s.name).join(", ")}, which members never see.` : ""; if (c.all) $("#pickHow").hidden = true;
     $("#fStrats .pick__save").hidden = !!c.all;
     if (c.all) boxes().forEach((b) => { if (b.name === "strategies") b.disabled = true; });
     const count = (n, all) => (n ? `You chose ${n} of ${all}` : "None chosen yet");

@@ -108,8 +108,8 @@ const groups = [GOLD, FOREX];
 export const STRATEGIES = LIST.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.total - a.total);
 
 /* The admin gets a notification for every strategy, new ones too, with nothing to tick: asked by the admin on 29 December 2026.
-   These are for the admin alone. They are never listed or saved, because Nerd Pro members can read the saved alerts */
-export const ADMIN_ONLY = [{ id: "FX-GAP-H1", name: "Nerd Fast Gap", live: true, adminOnly: true }];
+   These are for the admin alone. Members never see them, so they are saved apart (gold-alerts.mjs). Test result: the one from 27 December 2026, up to December 2026 */
+export const ADMIN_ONLY = [{ id: "FX-GAP-H1", name: "Nerd Fast Gap", rule: "H1 fair value gap in the direction of the trend", total: -382.9, trades: 4436, wins: 32, live: true, adminOnly: true }];
 
 /* The nine forex pairs. An alert without a symbol is gold */
 export const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "GBPJPY", "EURJPY"];
